@@ -27,6 +27,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Task
         public string Description { get { return _description; } }
         public DateOnly DueDate { get { return _dueDate; } }
         public DateOnly CreationTime { get { return _creationTime; } }
+        public long Id { get { return _id; } }
+
 
         public bool editTitle(string title)
         {
