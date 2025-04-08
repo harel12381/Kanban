@@ -22,9 +22,9 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         {
             return new Response<Boolean>( boards.DelBoard(userID, boardID));
         }
-        public Response<BoardSL> LimitCol(long userID, long boardID, int col, int limit) 
+        public Response<Boolean> LimitCol(long userID, long boardID, int col, int limit) 
         {
-            return new Response<BoardSL>( new BoardSL(boards.LimitCol(userID, boardID,col,limit)));
+            return new Response<Boolean>(boards.LimitCol(userID, boardID,col,limit));
         }
         public Response<LinkedList<TaskSL>> ListCol(long userID, int col) 
         {
