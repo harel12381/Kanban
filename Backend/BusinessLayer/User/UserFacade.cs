@@ -8,10 +8,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
     internal class UserFacade
     {
-        public static UserBL login (string email, string password)
-        {
+        private Dictionary<string, UserBL> users;
+        private object authFac;
 
+        public UserFacade(object authFac) 
+        {
+            this.authFac = authFac;
         }
-        public static UserBL register (string email, string password) {
+        public UserBL Login(string email, string password)
+        {
+            return null;
+        }
+        public UserBL Register(string email, string password) 
+        {
+            return null;
+        }
     }
 }

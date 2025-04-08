@@ -38,7 +38,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             {
                 return false;
             }
-            if ( newPassword.Length < 6 ||  newPassword.Length > 20)
+            if ( newPassword.Length < 6 || newPassword.Length > 20)
                 return false;
 
             bool hasUpper = false;
@@ -47,9 +47,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
 
             foreach (char c in newPassword)
             {
-                if( char.IsDigit(c)) hasDigit = true;
-                else if( char.IsLower(c)) hasLower = true;
-                else if ( char.IsUpper(c)) hasUpper = true;
+                if(char.IsDigit(c)) hasDigit = true;
+                else if(char.IsLower(c)) hasLower = true;
+                else if (char.IsUpper(c)) hasUpper = true;
 
                 if ( hasDigit && hasLower && hasUpper )
                 {
