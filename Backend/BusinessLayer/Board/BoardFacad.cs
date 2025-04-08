@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
     internal class BoardFacad
     {
         private Dictionary<long, LinkedList<BoardBL>> boards;
-        private object authFac;
+        private AuthFacade authFac;
         private long nextID;
 
-        public BoardFacad(object authFac) 
+        public BoardFacad(AuthFacade authFac) 
         {
             boards = new Dictionary<long, LinkedList<BoardBL>>();
             this.authFac = authFac;

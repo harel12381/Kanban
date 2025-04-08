@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Task
 {
@@ -12,16 +13,16 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Task
         private Dictionary<long, LinkedList<TaskBL>> _inProgres;
         private Dictionary<long, LinkedList<TaskBL>> _done;
         private Dictionary<long, long[]> _tasksByID; 
-        private object authFac;
+        private AuthFacade authFacade;
         private long _nextID;
         
-        public TaskFasade(object AuthFacade)
+        public TaskFasade(AuthFacade AuthFacade)
         {
             _backlog = new Dictionary<long, LinkedList<TaskBL>>();
             _inProgres = new Dictionary<long, LinkedList<TaskBL>>();
             _done = new Dictionary<long, LinkedList<TaskBL>>();
             _tasksByID = new Dictionary<long, long[]>();
-            authFac = AuthFacade;
+            authFacade = AuthFacade;
             _nextID = 0;
         }
 
