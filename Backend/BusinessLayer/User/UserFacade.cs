@@ -10,11 +10,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
     {
         private Dictionary<string, UserBL> users;
         private object authFac;
-
         public UserFacade(object authFac) 
         {
             this.authFac = authFac;
         }
+        
         public UserBL Login(string email, string password)
         {
             return null;
@@ -22,6 +22,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         public UserBL Register(string email, string password) 
         {
             return null;
+        }
+        public bool logout(long id) 
+        {
+            return false;
         }
     }
 }
