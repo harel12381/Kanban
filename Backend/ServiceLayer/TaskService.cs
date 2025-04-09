@@ -3,17 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using IntroSE.Kanban.Backend.BusinessLayer.Task;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     internal class TaskService
     {
-        private TaskFasade Tasks;
+        private BoardFacade boards;
 
-        public TaskService(TaskFasade task)
+        public TaskService(BoardFacade boards)
         {
-            Tasks = task;
+            this.boards = boards;
         }
 
         public Response<TaskSL> addTask(long boardID, DateOnly dueDate, string title, string descripition)

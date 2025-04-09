@@ -9,8 +9,8 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     internal class BoardService
     {
-        private BoardFacad boards;
-        public BoardService(BoardFacad boards)
+        private BoardFacade boards;
+        public BoardService(BoardFacade boards)
         {
             this.boards = boards;
         }

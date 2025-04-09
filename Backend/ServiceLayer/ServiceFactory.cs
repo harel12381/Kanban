@@ -15,10 +15,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private static AuthFacade authFacade = new AuthFacade();
         private static UserFacade userFacade = new UserFacade(authFacade);
         private static TaskFasade taskFacade = new TaskFasade(authFacade);
-        private static BoardFacad boardFacade = new BoardFacad(authFacade);
+        private static BoardFacade BoardFacadee = new BoardFacade(authFacade);
 
         private TaskService taskService = new TaskService(taskFacade);
         private UserService userService = new UserService(userFacade);
-        private BoardService boardService = new BoardService(boardFacade);
+        private BoardService boardService = new BoardService(BoardFacadee);
     }
 }

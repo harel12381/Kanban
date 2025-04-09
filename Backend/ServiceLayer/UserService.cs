@@ -24,9 +24,9 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return new Response<UserSL>( new UserSL(userFacade.Login(email, pass)));
            
         }
-        public Response<Boolean> logout(long id) 
+        public Response<object> logout(long id) 
         {
-            return new Response<Boolean>(userFacade.logout(id));
+            return new Response<object>();
         }
 
     }

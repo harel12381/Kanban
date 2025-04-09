@@ -7,13 +7,13 @@ using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
-    internal class BoardFacad
+    internal class BoardFacade
     {
         private Dictionary<long, LinkedList<BoardBL>> boards;
         private AuthFacade authFac;
         private long nextID;
 
-        public BoardFacad(AuthFacade authFac) 
+        public BoardFacade(AuthFacade authFac) 
         {
             boards = new Dictionary<long, LinkedList<BoardBL>>();
             this.authFac = authFac;
