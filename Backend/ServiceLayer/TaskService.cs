@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
-using IntroSE.Kanban.Backend.BusinessLayer.Task;
+using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
@@ -17,39 +18,24 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             this.boards = boards;
         }
 
-        public Response<TaskSL> addTask(long boardID, DateOnly dueDate, string title, string descripition)
+        public string AddTask(long boardID,string title, string descripition, DateOnly dueDate)
         {
-            return null;
+            return JsonSerializer.Serialize(new Response<TaskSL>());
         }
 
-        public Response<TaskSL> editTitle(long taskID, string title)
+        public string DelTask(long taskID)
         {
-            return null;
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
-        public Response<TaskSL> editDescripition(long taskID, string descripition)
+        public string ProgressTask(long taskID, int currentStatus, int destinaitionStatus)
         {
-            return null;
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
-        public Response<TaskSL> editDueDate(long taskID, DateOnly dueDate)
+        public string EditTask(long boardID, long taskID, string title, string desc, DateOnly dueDate) 
         {
-            return null;
-        }
-
-        public Response<Boolean> removeTask(long taskID)
-        {
-            return null;
-        }
-
-        public Response<TaskSL> changeStatus(long taskID, int currentStatus, int destinaitionStatus)
-        {
-            return null;
-        }
-
-        public LinkedList<TaskSL> listCol(int col, LinkedList<long> boardID)
-        {
-            return null;
+            return JsonSerializer.Serialize(new Response<TaskSL>());
         }
     }
 }

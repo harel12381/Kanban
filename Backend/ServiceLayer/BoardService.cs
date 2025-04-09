@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
@@ -14,21 +15,22 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         {
             this.boards = boards;
         }
-        public Response<BoardSL> AddBoard(long userID, string name) 
+        public string AddBoard(long userID, string name) 
         {
-            return new Response<BoardSL>( new BoardSL(boards.AddBoard(userID, name)));
+            
+            return JsonSerializer.Serialize(new Response<BoardSL>());
         }
-        public Response<Boolean> DelBoard(long userID, long boardID) 
+        public string DelBoard(long userID, long boardID) 
         {
-            return new Response<Boolean>( boards.DelBoard(userID, boardID));
+            return JsonSerializer.Serialize(new Response<object>());
         }
-        public Response<Boolean> LimitCol(long userID, long boardID, int col, int limit) 
+        public string LimitCol(long userID, long boardID, int col, int limit) 
         {
-            return new Response<Boolean>(boards.LimitCol(userID, boardID,col,limit));
+            return JsonSerializer.Serialize(new Response<object>());
         }
-        public Response<LinkedList<TaskSL>> ListCol(long userID, int col) 
+        public string ListCol(long userID, int col) 
         {
-            return null;
+            return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>());
         }
 
 

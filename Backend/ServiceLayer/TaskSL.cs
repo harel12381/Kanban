@@ -13,7 +13,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         public string description;
         public DateOnly creationTime;
         public DateOnly duoDate;
-        private long id { get; }
+        private long id;
 
 
         public TaskSL(TaskBL task)

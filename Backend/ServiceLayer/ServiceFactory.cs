@@ -10,15 +10,16 @@ using IntroSE.Kanban.Backend.BusinessLayer.User;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class ServiceFactory
+    public class ServiceFactory
     {
-        private static AuthFacade authFacade = new AuthFacade();
-        private static UserFacade userFacade = new UserFacade(authFacade);
-        private static TaskFasade taskFacade = new TaskFasade(authFacade);
-        private static BoardFacade BoardFacadee = new BoardFacade(authFacade);
 
-        private TaskService taskService = new TaskService(taskFacade);
-        private UserService userService = new UserService(userFacade);
-        private BoardService boardService = new BoardService(BoardFacadee);
+
+        private AuthFacade authFacade;
+        private UserFacade userFacade;
+        private BoardFacade BoardFacadee;
+
+        private TaskService taskService;
+        private UserService userService;
+        private BoardService boardService;
     }
 }

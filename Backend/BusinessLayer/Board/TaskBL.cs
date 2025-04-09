@@ -14,6 +14,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private readonly DateOnly _creationTime;
         private DateOnly _dueDate;
 
+        public string Title { get => _title;
+            set { if (value.Length >= 1 && value.Length <= 50) { throw new ArgumentException("not valid"); } _title = value; }
+        }
         public TaskBL(string title, string description, long id, DateOnly dueDate)
         {
             _title = title;
@@ -23,22 +26,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             _dueDate = dueDate;
         }
 
-        public string Title { get { return _title; } }
         public string Description { get { return _description; } }
         public DateOnly DueDate { get { return _dueDate; } }
         public DateOnly CreationTime { get { return _creationTime; } }
         public long Id { get { return _id; } }
 
 
-        public bool editTitle(string title)
+        public void editTitle(string title)
         {
-            if (title.Length >= 1 && title.Length <= 50)
-            {
-                _title = title;
-                return true;
-            }
-            
-            return false;
+           Title = title;
         }
         public bool editDescription(string description)
         {
