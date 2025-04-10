@@ -18,7 +18,7 @@ namespace BackendTests
         /// <param name="uid"> long representing the user's id </param>
         /// <param name="name"> string representing the board name  </param>
         /// <returns> Success\Failed message as a string </returns>
-        public static string AddBoardTest(BoardService bs, long uid, string name) 
+        internal static string AddBoardTest(BoardService bs, long uid, string name) 
         {
             string jsonRes = bs.AddBoard(uid, name);
             Response<BoardSL> res = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes);
@@ -39,7 +39,7 @@ namespace BackendTests
         /// <param name="uid"> long representing the user's id  </param>
         /// <param name="bid"> long representing the board's id  </param>
         /// <returns> Success\Failed message as a string </returns>
-        public static string DelBoardTest(BoardService bs, long uid, long bid) 
+        internal static string DelBoardTest(BoardService bs, long uid, long bid) 
         {
             string jsonRes = bs.DelBoard(uid, bid);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
@@ -62,7 +62,7 @@ namespace BackendTests
         /// <param name="col"> int representing the colomn to be limited: 0 for 'Backlog', 1 for 'In progress' and 2 for 'Done'. </param>
         /// <param name="limit"> int representing the max number of tasks in the column </param>
         /// <returns> Success\Failed message as a string  </returns>
-        public static string LimitColTest(BoardService bs, long uid, long bid, int col, int limit) 
+        internal static string LimitColTest(BoardService bs, long uid, long bid, int col, int limit) 
         {
             string jsonRes = bs.LimitCol(uid, bid, col, limit);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
@@ -83,7 +83,7 @@ namespace BackendTests
         /// <param name="uid"> long representing the user's id </param>
         /// <param name="col"> int representing the relevant column </param>
         /// <returns> Returns a list of the tasks in the specified column. </returns>
-        public string GetBoardTest(BoardService bs, long uid, long bid)
+        internal string GetBoardTest(BoardService bs, long uid, long bid)
 
         {
             string jsonRes = bs.GetBoard(uid, bid);
@@ -100,7 +100,7 @@ namespace BackendTests
         /// <param name="bs">BoardService instance</param>
         /// <param name="uid">long representing the user's id</param>
         /// <returns>Success/Failed message as a string</returns>
-        public string ListBoardsTest(BoardService bs, long uid)
+        internal string ListBoardsTest(BoardService bs, long uid)
         {
 
             string jsonRes = bs.ListBoards(uid);
@@ -119,7 +119,7 @@ namespace BackendTests
         /// <param name="bid">long representing the board's id</param>
         /// <param name="col">int representing the relevant column</param>
         /// <returns>Success/Failed message as a string</returns>
-        public static string ListColTest(BoardService bs, long uid, long bid, int col) 
+        internal static string ListColTest(BoardService bs, long uid, long bid, int col) 
         {
             string jsonRes = bs.ListBoardCol(uid, bid, col);
             Response<LinkedList<TaskSL>> res = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes);
