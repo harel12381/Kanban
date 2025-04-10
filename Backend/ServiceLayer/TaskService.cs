@@ -23,12 +23,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<TaskSL>());
         }
 
-        public string DelTask(long taskID)
+        public string DelTask(long boardID, long taskID)
         {
             return JsonSerializer.Serialize(new Response<object>());
         }
 
-        public string ProgressTask(long taskID, int currentStatus, int destinaitionStatus)
+        public string ProgressTask(long boardID,long taskID)
         {
             return JsonSerializer.Serialize(new Response<object>());
         }
