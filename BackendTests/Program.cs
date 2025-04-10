@@ -27,9 +27,17 @@ namespace BackendTests
         {
             Console.Write("Valid Registration: ");
             Console.WriteLine(UserSvTests.ValidRegisration(us));
+
+            Console.WriteLine("Invalid Registration: ");
             Console.WriteLine(UserSvTests.InvalidRegisration(us));
+
+            Console.WriteLine("Repeating Registration: ");
             Console.WriteLine(UserSvTests.RepeatingRegisration(us));
+
+            Console.WriteLine("Uniue email Registration: ");
             Console.WriteLine(UserSvTests.UniqueEmailRegistration(us));
+
+            Console.WriteLine("Logout successfully: ");
             Console.WriteLine(UserSvTests.LogoutSucessfull(us));
 
         }
