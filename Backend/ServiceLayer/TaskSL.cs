@@ -7,7 +7,7 @@ using IntroSE.Kanban.Backend.BusinessLayer.Board;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class TaskSL
+    public class TaskSL
     {
         public string title;
         public string description;
@@ -16,7 +16,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private long id;
 
 
-        public TaskSL(TaskBL task)
+        internal TaskSL(TaskBL task)
         {
             this.title = task.Title;
             this.description = task.Description;
