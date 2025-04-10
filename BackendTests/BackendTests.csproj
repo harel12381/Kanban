@@ -7,4 +7,14 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Backend\Backend.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="BoradSvTest\" />
+    <Folder Include="UserSvTest\" />
+    <Folder Include="TaskSvTest\" />
+  </ItemGroup>
+
 </Project>
