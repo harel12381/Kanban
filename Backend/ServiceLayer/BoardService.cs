@@ -33,7 +33,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         public string ListBoards(long userID)
         {
 
-            return JsonSerializer.Serialize(new Response<List<BoardSL>>());
+            return JsonSerializer.Serialize(new Response<LinkedList<BoardSL>>());
         }
         public string LimitCol(long userID, long boardID, int col, int limit)
         {

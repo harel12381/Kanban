@@ -27,18 +27,35 @@ namespace BackendTests
         {
             Console.Write("Valid Registration: ");
             Console.WriteLine(UserSvTests.ValidRegisration(us));
-            Console.WriteLine(UserSvTests.InvalidRegisration(us));
-            Console.WriteLine(UserSvTests.RepeatingRegisration(us));
-            Console.WriteLine(UserSvTests.UniqueEmailRegistration(us));
-            Console.WriteLine(UserSvTests.LogoutSucessfull(us));
 
+            Console.Write("Invalid Registration: ");
+            Console.WriteLine(UserSvTests.InvalidRegisration(us));
+
+            Console.Write("Repeating Registration: ");
+            Console.WriteLine(UserSvTests.RepeatingRegisration(us));
+
+            Console.Write("Uniue email Registration: ");
+            Console.WriteLine(UserSvTests.UniqueEmailRegistration(us));
+
+            Console.Write("Logout successfully: ");
+            Console.WriteLine(UserSvTests.LogoutSucessfull(us));
         }
 
         static void TaskServiceTesting(TaskService ts,BoardService bs, UserService us) 
         {
+            Console.Write("Test Editing Done Task: ");
             Console.WriteLine(TaskSvTests.TestEditingDoneTask(ts, us, bs));
+            Console.Write("Test Editing Task Successfull: ");
             Console.WriteLine(TaskSvTests.TestEditingTaskSuccessfull(ts, us, bs));
-
+            Console.Write("Test Editing Task Unsuccessfull: ");
+            Console.WriteLine(TaskSvTests.TestEditingTaskUnsuccessfull(ts, us, bs));
+            Console.Write("Test Pull All In Progress: ");
+            Console.WriteLine(TaskSvTests.TestPullAllInProgress(ts, us, bs));
+            Console.Write("Test Add Task: ");
+            Console.WriteLine(TaskSvTests.TestAddTaskSucessful(ts, us, bs));
+            Console.Write("Test Get Task: ");
+            Console.WriteLine(TaskSvTests.TestGetTaskSucessful(ts, us, bs));
         }
+
     }
 }
