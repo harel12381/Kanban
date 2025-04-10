@@ -33,7 +33,7 @@ namespace BackendTests
         public static string TestLogout(UserService us, long uid)
         {
             string jsonRes = us.Logout(uid);
-            Response<Boolean> res = JsonSerializer.Deserialize<Response<Boolean>>(jsonRes);
+            Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
             if (res.errorMsg != null)
                 return $"Logout with the uid:{uid} Failed with return value:{res.returnVal}";
             else

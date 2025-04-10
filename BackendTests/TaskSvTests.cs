@@ -9,10 +9,10 @@ using Microsoft.VisualBasic;
 
 namespace BackendTests
 {
-    internal class TaskTests
+    internal class TaskSvTests
     {
         /// <summary>
-        /// Adds a task to the specified board.
+        /// Tests adding a task to the specified board.
         /// </summary>
         /// <param name="taskSV">The TaskService instance.</param>
         /// <param name="boardID">The ID of the board to which the task will be added.</param>
