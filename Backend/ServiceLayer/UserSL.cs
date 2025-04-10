@@ -7,12 +7,12 @@ using IntroSE.Kanban.Backend.BusinessLayer.User;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class UserSL
+    public class UserSL
     {
         private readonly long _id;
         private string _email;
         
-        public UserSL(UserBL user) 
+        internal UserSL(UserBL user) 
         {
             _id = user.Id;
             _email = user.Email;

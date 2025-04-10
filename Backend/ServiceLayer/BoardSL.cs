@@ -8,19 +8,19 @@ using IntroSE.Kanban.Backend.BusinessLayer.Board;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class BoardSL
+    public class BoardSL
     {
         public string name;
         public int[] colLimit;
-        private long _id { get;} 
+        private long id;
 
-        public BoardSL(BoardBL board)
+        internal BoardSL(BoardBL board)
         {
             this.name = board.Name;
             this.colLimit = board.ColLim;
-            this._id = board.Id;
+            this.id = board.Id;
         }
-
+        public long Id {get=>id;}
 
     }
 }

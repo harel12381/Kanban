@@ -19,12 +19,14 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 
             return JsonSerializer.Serialize(new Response<UserSL>());
         }
-        public string login(string email, string pass)
+        public string Login(string email, string pass)
         {
-            return JsonSerializer.Serialize(new Response<UserSL>());
+            //created for testing purposes
+            UserSL a = new UserSL(new UserBL(1, email, pass));
+            return JsonSerializer.Serialize(new Response<UserSL>(a));
            
         }
-        public string logout(long id) 
+        public string Logout(long id) 
         {
             return JsonSerializer.Serialize(new Response<object>());
         }
