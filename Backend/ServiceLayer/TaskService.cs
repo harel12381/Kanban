@@ -9,11 +9,11 @@ using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class TaskService
+    public class TaskService
     {
         private BoardFacade boards;
 
-        public TaskService(BoardFacade boards)
+        internal TaskService(BoardFacade boards)
         {
             this.boards = boards;
         }

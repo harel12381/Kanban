@@ -8,10 +8,10 @@ using IntroSE.Kanban.Backend.BusinessLayer.Board;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class BoardService
+    public class BoardService
     {
         private BoardFacade boards;
-        public BoardService(BoardFacade boards)
+        internal BoardService(BoardFacade boards)
         {
             this.boards = boards;
         }

@@ -7,10 +7,10 @@ using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
-    internal class UserService
+    public class UserService
     {
         private UserFacade userFacade;
-        public UserService(UserFacade userFacade)
+        internal UserService(UserFacade userFacade)
         {
             this.userFacade = userFacade;
         }
