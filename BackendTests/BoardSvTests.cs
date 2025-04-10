@@ -52,14 +52,35 @@ namespace BackendTests
             }
         }
 
-        public static string ListColTest(BoardService bs, long uid, int col) 
+        public string GetBoardTest(BoardService bs, long uid, long bid)
         {
-            string jsonRes = bs.ListCol(uid, col);
+            string jsonRes = bs.GetBoard(uid, bid);
             Response<LinkedList<TaskSL>> res = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes);
             if (res.errorMsg != null)
-                return $"ListCol for userID:{uid} and col: {col} Failed with return value {res.returnVal}";
+                return $"GetBoard for userID:{uid} and boardID:{bid} Failed with return value {res.returnVal}";
             else
-                return $"ListCol for userID:{uid} and col: {col} Succeeded with return value {res.returnVal}";
+                return $"GetBoard for userID:{uid} and boardID:{bid} Succeeded with return value {res.returnVal}";
+        }
+
+        public string ListBoardsTest(BoardService bs, long uid)
+        {
+
+            string jsonRes = bs.ListBoards(uid);
+            Response<LinkedList<TaskSL>> res = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes);
+            if (res.errorMsg != null)
+                return $"ListBoards for userID:{uid} Failed with return value {res.returnVal}";
+            else
+                return $"ListBoards for userID:{uid} Succeeded with return value {res.returnVal}";
+        }
+
+        public static string ListColTest(BoardService bs, long uid, long bid, int col) 
+        {
+            string jsonRes = bs.ListBoardCol(uid, bid, col);
+            Response<LinkedList<TaskSL>> res = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes);
+            if (res.errorMsg != null)
+                return $"ListBoardCol for userID:{uid} boardID:{bid} and col: {col} Failed with return value {res.returnVal}";
+            else
+                return $"ListBoardCol for userID:{uid} boardID:{bid} and col: {col} Succeeded with return value {res.returnVal}";
         }
        
     }

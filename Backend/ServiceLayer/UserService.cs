@@ -21,7 +21,9 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         }
         public string Login(string email, string pass)
         {
-            return JsonSerializer.Serialize(new Response<UserSL>());
+            //created for testing purposes
+            UserSL a = new UserSL(new UserBL(1, email, pass));
+            return JsonSerializer.Serialize(new Response<UserSL>(a));
            
         }
         public string Logout(long id) 

@@ -12,15 +12,15 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     {
         public string name;
         public int[] colLimit;
-        private long _id { get;} 
+        private long id;
 
         internal BoardSL(BoardBL board)
         {
             this.name = board.Name;
             this.colLimit = board.ColLim;
-            this._id = board.Id;
+            this.id = board.Id;
         }
-
+        public long Id {get=>id;}
 
     }
 }

@@ -10,7 +10,21 @@ namespace BackendTests
 {
     internal class UserSvTests
     {
-        public static string TestRegister(UserService us, string email, string password)
+        static string mail = "me@me.com";
+        static string validPW = "imYourPass123";
+        static string validPW2 = "imYourPass987";
+
+        static string invalidPW = "test";
+        static string wrongPW = "imNotYourPass123";
+
+        /// <summary>
+        /// A func that test if a register failed or succedded
+        /// </summary>
+        /// <param name="us">UserService instance</param>
+        /// <param name="email">string of email</param>
+        /// <param name="password">string of password</param>
+        /// <returns>Succes/Fail message as string</returns>
+        private static string TestRegister(UserService us, string email, string password)
         {
             string jsonRes = us.Register(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize <Response<UserSL>>(jsonRes);
@@ -20,7 +34,14 @@ namespace BackendTests
                 return $"Registration with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
         }
 
-        public static string TestLogin(UserService us, string email, string password)
+        /// <summary>
+        /// A func that test if a login failed or succedded
+        /// </summary>
+        /// <param name="us">UserService instance</param>
+        /// <param name="email">string of email</param>
+        /// <param name="password">string of password</param>
+        /// <returns>Succes/Fail message as string</returns>
+        private static string TestLogin(UserService us, string email, string password)
         {
             string jsonRes = us.Login(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
@@ -29,8 +50,13 @@ namespace BackendTests
             else
                 return $"Login with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
         }
-
-        public static string TestLogout(UserService us, long uid)
+        /// <summary>
+        /// A func that test if a logout failed or succedded
+        /// </summary>
+        /// <param name="us">UserService instance</param>
+        /// <param name="uid">long: user id</param>
+        /// <returns>Succes/Fail message as string </returns>
+        private static string TestLogout(UserService us, long uid)
         {
             string jsonRes = us.Logout(uid);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
@@ -38,6 +64,74 @@ namespace BackendTests
                 return $"Logout with the uid:{uid} Failed with return value:{res.returnVal}";
             else
                 return $"Logout with the uid:{uid} Succeeded with return value:{res.returnVal}";
+        }
+
+
+
+
+
+        /// <summary>
+        /// test valid registration
+        /// </summary>
+        /// <param name="us"> A UserService instance</param>
+        /// <returns>Succes/Fail message as string</returns>
+        public static string ValidRegisration(UserService us) 
+        {
+            return TestRegister(us, mail, validPW);
+        }
+
+        /// <summary>
+        /// test invalid password registration
+        /// </summary>
+        /// <param name="us">A UserService instance</param>
+        /// <returns>Succes/Fail message as string</returns>
+        public static string InvalidRegisration(UserService us) 
+        {
+            return TestRegister(us, mail, invalidPW);
+        }
+
+        /// <summary>
+        /// test repeating registration with same email
+        /// </summary>
+        /// <param name="us">A UserService instance</param>
+        /// <returns>Succes/Fail message as string</returns>
+        public static string RepeatingRegisration(UserService us) 
+        {
+            TestRegister(us, mail, validPW);
+            return TestRegister(us, mail, validPW);
+        }
+
+        /// <summary>
+        /// test repeating registrations with another password (test unique email)
+        /// </summary>
+        /// <param name="us">A UserService instance</param>
+        /// <returns>Succes/Fail message as string</returns>
+        public static string UniqueEmailRegistration(UserService us) 
+        {
+            TestRegister(us, mail, validPW);
+            return TestRegister(us, mail, validPW2);
+        }
+
+        /// <summary>
+        /// test logout functionality
+        /// because the business layer is not yet implmented the function throws and exception.
+        /// so we used a randon id that will show up .
+        /// </summary>
+        /// <param name="us">A UserService instance</param>
+        /// <returns>Succes/Fail message as string</returns>
+        public static string LogoutSucessfull(UserService us) 
+        {
+            try
+            {
+                //a valid login (getting a certain UserSL) (not implemented yet, will throw exeption)
+                UserSL u = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(mail, validPW)).returnVal;
+                return TestLogout(us, u.Id);
+            }
+            catch (Exception ex)
+            {
+                //a randon userID cause the above is not implemented and throws exceptions
+                return TestLogout(us, 123);
+            }
 
         }
 

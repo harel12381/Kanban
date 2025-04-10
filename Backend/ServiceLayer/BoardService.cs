@@ -20,15 +20,26 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             
             return JsonSerializer.Serialize(new Response<BoardSL>());
         }
+        public string GetBoard(long userID, long boardID)
+        {
+
+            return JsonSerializer.Serialize(new Response<BoardSL>());
+        }
         public string DelBoard(long userID, long boardID) 
         {
             return JsonSerializer.Serialize(new Response<object>());
+        }
+
+        public string ListBoards(long userID)
+        {
+
+            return JsonSerializer.Serialize(new Response<List<BoardSL>>());
         }
         public string LimitCol(long userID, long boardID, int col, int limit) 
         {
             return JsonSerializer.Serialize(new Response<object>());
         }
-        public string ListCol(long userID, int col) 
+        public string ListBoardCol(long userID, long boardID, int col) 
         {
             return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>());
         }

@@ -27,10 +27,19 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         {
             return JsonSerializer.Serialize(new Response<object>());
         }
+        public string GetTask(long boardID, long taskID)
+        {
+            return JsonSerializer.Serialize(new Response<TaskSL>());
+        }
 
         public string ProgressTask(long boardID,long taskID)
         {
             return JsonSerializer.Serialize(new Response<object>());
+        }
+
+        public string GetAllInProgress(long userID) 
+        {
+            return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>());
         }
 
         public string EditTask(long boardID, long taskID, string title, string desc, DateOnly dueDate) 
