@@ -65,19 +65,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
         }
 
-        public bool editTitle(string title)
+        public bool EditTitle(string title)
         {
            Title = title;
             return title.Equals(Title);
         }
 
-        public bool editDescription(string description)
+        public bool EditDescription(string description)
         {
             Description = description;
             return description.Equals(description);
         }
 
-        public bool editDueDate(DateOnly dueDate)
+        public bool EditDueDate(DateOnly dueDate)
         {
             DueDate = dueDate;
             return dueDate.Equals(DueDate);
