@@ -16,7 +16,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         public UserBL (long id, string password, string email)
         {
             if (!IsValidPassword(password))
-                throw ArgumentException("not a valid password");
+                throw new ArgumentException("not a valid password");
             this.id = id;
             this.password = password;
             Email = email;
