@@ -29,7 +29,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             {
                 loggedIn = authFacade.IsLoggedIn(users[email].Id);
             }
-            catch (Exception ex) 
+            catch
             {
                 throw new ArgumentException("email or password is incorrect");
             }
@@ -56,6 +56,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             nextID++;
             return newUser;
         }
+
         public void logout(string email) 
         {
             if (users.ContainsKey(email))
