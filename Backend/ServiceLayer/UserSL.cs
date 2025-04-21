@@ -9,13 +9,13 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class UserSL
     {
-        private readonly long _id;
-        private string _email;
+        private readonly long id;
+        private string email;
         
         internal UserSL(UserBL user) 
         {
-            _id = user.Id;
-            _email = user.Email;
+            id = user.Id;
+            email = user.Email;
         }
         public long Id { get; }
         public string Email { get; }
