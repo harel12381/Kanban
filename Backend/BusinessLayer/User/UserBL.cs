@@ -13,7 +13,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private string password;
         private string email;
 
-        public UserBL (long id, string password, string email)
+        public UserBL (long id, string email, string password)
         {
             if (!IsValidPassword(password))
                 throw new ArgumentException("not a valid password");
@@ -23,7 +23,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         }
 
         
-        public long Id { get; }
+        public long Id { get => id; }
         public string Email 
         { 
             get => email; 
