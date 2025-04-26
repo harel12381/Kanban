@@ -42,7 +42,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             set
             {
-                if (value.Length <= 300)
+                if (value.Length > 300)
                     throw new ArgumentException("Description not valid");
                 
                 description = value;
@@ -65,22 +65,26 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
         }
 
-        public bool EditTitle(string title)
+        public void EditTask(string title, string description, DateOnly dueDate)
+        {
+            EditTitle(title);
+            EditDescription(description);
+            EditDueDate(dueDate);
+        }
+
+        public void EditTitle(string title)
         {
            Title = title;
-            return title.Equals(Title);
         }
 
-        public bool EditDescription(string description)
+        public void EditDescription(string description)
         {
             Description = description;
-            return description.Equals(description);
         }
 
-        public bool EditDueDate(DateOnly dueDate)
+        public void EditDueDate(DateOnly dueDate)
         {
             DueDate = dueDate;
-            return dueDate.Equals(DueDate);
         }
     }
 }
