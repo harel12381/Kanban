@@ -9,54 +9,67 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
     internal class UserBL
     {
-        // Fields
-        private readonly long _id;
-        private string _password;
-        private string _email;
+        private readonly long id;
+        private string password;
+        private string email;
 
-        // Constractor
-        public UserBL (long id, string password, string email)
+        public UserBL (long id, string email, string password)
         {
-            _id = id;
-            _password = password;
-            _email = email;
+            if (!IsValidPassword(password))
+                throw new ArgumentException("not a valid password");
+            this.id = id;
+            this.password = password;
+            Email = email;
         }
 
-        // Properties
-        public long Id { get; } // Id property.
-        public string Email { get; set; } // Email property
-
-         
-        // Methods
-        public bool login (string password)
-        {
-            return _password == password;
+        
+        public long Id { get => id; }
+        public string Email 
+        { 
+            get => email; 
+            set 
+            {
+                if (!value.Contains('@') || !value.Contains('.') || value.Length < 3)
+                        throw new ArgumentException("email must be of sort \"name@mail.postfix\"");
+                email = value;
+            } 
         }
-        public bool changePassword (string newPassword)
+    
+
+        public bool Login (string password)
         {
-            if ( newPassword.Equals(_password))
-            {
+            return this.password.Equals(password);
+        }
+
+        private bool IsValidPassword(string password) 
+        {
+            if (password.Length < 6 || password.Length > 20)
                 return false;
-            }
-            if ( newPassword.Length < 6 || newPassword.Length > 20)
-                return false;
 
-            bool hasUpper = false;
-            bool hasLower = false;
-            bool hasDigit = false;
-
-            foreach (char c in newPassword)
+            bool upper = false, lower = false, digit = false;
+            foreach (char c in password) 
             {
-                if(char.IsDigit(c)) hasDigit = true;
-                else if(char.IsLower(c)) hasLower = true;
-                else if (char.IsUpper(c)) hasUpper = true;
-
-                if ( hasDigit && hasLower && hasUpper )
-                {
-                    _password = newPassword;
+                if (char.IsUpper(c)) upper = true;
+                if (char.IsLower(c)) lower = true;
+                if (char.IsDigit(c)) digit = true;
+                if (upper && lower && digit)
                     return true;
-                } 
             }
+            return false;
+            
+        }
+        
+        public bool ChangePassword (string newPassword)
+        {
+            if ( newPassword.Equals(this.password))
+                throw new ArgumentException("new password can't be the same as old one.");
+
+            if (IsValidPassword(newPassword))
+            {
+                password = newPassword;
+                return true;
+            }
+
             return false;
         }
     }
