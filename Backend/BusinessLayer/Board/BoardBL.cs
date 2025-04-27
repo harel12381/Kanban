@@ -13,7 +13,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private readonly long boardID;
         private string name;
         private int[] colLim; 
-        //private LinkedList<TaskBL>[] columns;
         private long nextTaskID;
         private Dictionary<long, TaskBL>[] columns;
 
@@ -50,31 +49,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             if (columns[0].Count == colLim[0])
                 throw new InvalidOperationException("Too many tasks!");
-            try
-            {
-                TaskBL newTask = new TaskBL(nextTaskID, title, description, dueDate);
-                columns[0].Add(nextTaskID, newTask); 
-                nextTaskID++;
-                return newTask;
-            }
-            catch (Exception ex)
-            {
-                if (ex.Message.Contains("Title"))
-                    throw new ArgumentException("Task title must be between 1 to 50. ");
-                if (ex.Message.Contains("Description"))
-                    throw new ArgumentException("Task description is too long.");
-                if (ex.Message.Contains("date"))
-                    throw new ArgumentException("You cannot choose a past date.");
-                throw;
-            }
+            TaskBL newTask = new TaskBL(nextTaskID, title, description, dueDate);
+            columns[0].Add(nextTaskID, newTask);
+            nextTaskID++;
+            return newTask;
         }
         
         public TaskBL EditTask(long taskId, DateOnly dueDate, string title, string description)
         {
             if (columns[2].ContainsKey(taskId))
                 throw new ArgumentException("A task that is done cannot be editted.");
-
-
+            for (int i = 0; i < columns.Length-1; i++)
+                if (columns[i].ContainsKey(taskId))
+                    return columns[i][taskId].EditTask(title, description, dueDate);
+            throw new KeyNotFoundException("Task does not exist in the board.");
         }
 
         public void DelTask(long taskId)
@@ -97,7 +85,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             if (columns[2].ContainsKey(taskId))
                 throw new ArgumentException("Cannot progres a task on the last column.");
             
-            if (!columns[2].ContainsKey(taskId) && !columns[2].ContainsKey(taskId))
+            if (!columns[0].ContainsKey(taskId) && !columns[1].ContainsKey(taskId))
                 throw new Exception("Task does not exist in the board.");
             
             TaskBL temp;
@@ -119,7 +107,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("Column number not in range");
             return columns[col];
         }
-        public void SetLimit(int col, int lim) 
+        public void SetColLimit(int col, int lim) 
         {
             if (col > 2 || col < 0)
                 throw new ArgumentException("Not a valid coloumn.");
