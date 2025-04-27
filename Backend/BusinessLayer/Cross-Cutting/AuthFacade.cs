@@ -17,17 +17,36 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
 
         public bool IsLoggedIn(long userId)
         {
-            return false;
+            if (!userStatus.ContainsKey(userId)) // userId is not in the system
+            {
+                throw new InvalidOperationException("User does not exist in the system.");
+            }
+            return userStatus[userId];
         }
 
         public void Login(long userId)
         {
-            return;
+            bool loggedIn = false;
+            try
+            {
+                loggedIn = userStatus[userId];
+            }
+            catch (KeyNotFoundException ex) // registration
+            {
+                userStatus[userId] = true;
+            }
+            if (loggedIn)
+                throw new InvalidOperationException("user already logged in");
+            userStatus[userId] = true;
         }
 
         public void Logout(long userId)
-        {
-            return;
+        { 
+            if (!userStatus[userId]) // user is NOT logged in 
+            {
+                throw new InvalidOperationException("User must be logged in first!");
+            }
+            userStatus[userId] = false;
         }
     }
 }
