@@ -59,10 +59,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             if (columns[2].ContainsKey(taskId))
                 throw new ArgumentException("A task that is done cannot be editted.");
+            TaskBL toEdit = null;
             for (int i = 0; i < columns.Length-1; i++)
                 if (columns[i].ContainsKey(taskId))
-                    return columns[i][taskId].EditTask(title, description, dueDate);
-            throw new KeyNotFoundException("Task does not exist in the board.");
+                {
+                    toEdit = columns[i][taskId];
+                    break;
+                }
+            toEdit.EditTask(title, description, dueDate);
+            if(toEdit == null)
+                throw new KeyNotFoundException("Task does not exist in the board.");
+            return toEdit;
         }
 
         public void DelTask(long taskId)
