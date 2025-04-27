@@ -79,58 +79,29 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateOnly dueDate)
         {
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    return board.AddTask(title, desc, dueDate);
-
-            throw new InvalidOperationException("Board does not exsist");
+            return GetBoard(uid, bid).AddTask(title, desc, dueDate);
         }
 
-        public TaskBL DelTask(long uid, long bid, long tid)
+        public void DelTask(long uid, long bid, long tid)
         {
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    board.DelTask(tid);
-
-            throw new InvalidOperationException("Board does not exsist");
+            GetBoard(uid, bid).DelTask(tid);
         }
 
         public TaskBL EditTask(long uid, long bid, long tid, DateOnly dueDate, String title, String desc)
         {
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    board.EditTask(tid, dueDate, title, desc);
-            
-            throw new InvalidOperationException("Board does not exsist");
+            return GetBoard(uid, bid).EditTask(tid, dueDate, title, desc);
         }
 
         public void ProgressTask(long uid, long bid, long tid)
         {
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    board.ProgressTask(tid);
-
-            throw new InvalidOperationException("Board does not exsist");
+            GetBoard(uid, bid).ProgressTask(tid);
         }
 
         public TaskBL GetTask(long uid, long bid, long tid)
         {
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    return board.GetTask(tid);
-
-            throw new InvalidOperationException("Board does not exsist");
+            return GetBoard(uid, bid).GetTask(tid);
         }
+
         public void SetColLimit(long uid, long bid, int col, int limit) 
         {
             if (!boards.ContainsKey(uid))
