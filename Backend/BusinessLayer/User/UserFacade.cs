@@ -57,7 +57,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             return newUser;
         }
 
-        public void logout(string email) 
+        public void Logout(string email) 
         {
             if (users.ContainsKey(email))
                 throw new InvalidOperationException("user does not exist");

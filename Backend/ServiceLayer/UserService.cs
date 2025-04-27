@@ -9,25 +9,49 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class UserService
     {
-        private UserFacade userFacade;
+        private readonly UserFacade userFacade;
         internal UserService(UserFacade userFacade)
         {
             this.userFacade = userFacade;
         }
         public string Register(string email, string pass) 
         {
-
-            return JsonSerializer.Serialize(new Response<UserSL>());
+            UserSL newUser;
+            try
+            {
+                newUser = new UserSL(userFacade.Register(email, pass));
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<UserSL>(ex.Message));
+            }
+            return JsonSerializer.Serialize(new Response<UserSL>(newUser));
         }
         public string Login(string email, string pass)
         {
-            //created for testing purposes
-            UserSL a = new UserSL(new UserBL(1, email, pass));
-            return JsonSerializer.Serialize(new Response<UserSL>(a));
+            UserSL user;
+            try
+            {
+                user = new UserSL(userFacade.Login(email, pass));
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(ex.Message);
+            }
+            return JsonSerializer.Serialize(new Response<UserSL>(user));
            
         }
-        public string Logout(long id) 
+        public string Logout(string email) 
         {
+            try
+            {
+                userFacade.Logout(email);
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<object>(ex.Message));
+            }
+
             return JsonSerializer.Serialize(new Response<object>());
         }
 
