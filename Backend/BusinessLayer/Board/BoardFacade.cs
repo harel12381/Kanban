@@ -36,14 +36,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public BoardBL AddBoard(long uid, string name) 
         {
+            if (!authFac.IsLoggedIn(uid))
+                throw new InvalidOperationException("User isn't logged in");
 
-            //add a chack for invalid uID
-            foreach (BoardBL board in boards[uid]) {
-                if (board.Name == name)
-                    throw new ArgumentException("There cannot be two boards with the same name");
-            }
+            if (!boards.ContainsKey(uid))
+                boards[uid] = new LinkedList<BoardBL>();
 
-            BoardBL newBoard = new BoardBL(name, nextID);
+            if (boards[uid] != null)
+                foreach (BoardBL board in boards[uid])
+                    if (board.Name == name)
+                        throw new ArgumentException("There cannot be two boards with the same name");
+
+            BoardBL newBoard = new BoardBL(nextID, name);
             boards[uid].AddLast(newBoard);
             nextID++;
 
@@ -52,17 +56,23 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public void DelBoard(long uid, long bid) 
         {
-            if (!boards.ContainsKey(uid))
-                throw new AggregateException("User does not exsist or have no boards");
+            boards[uid].Remove(GetBoard(uid, bid));
+        }
+
+        public LinkedList<BoardBL> ListBoards(long uid)
+        {
+            UserExceptionCheck(uid);
+
+            return boards[uid];
+        }
+
+        public BoardBL GetBoard(long uid, long bid)
+        {
+            UserExceptionCheck(uid);
 
             foreach (BoardBL board in boards[uid])
-            {
                 if (board.Id == bid)
-                {
-                    boards[uid].Remove(board);
-                    return;
-                }
-            }
+                    return board;
 
             throw new ArgumentException("Board does not exsist");
         }
