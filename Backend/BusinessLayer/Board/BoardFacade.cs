@@ -1,26 +1,22 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
-using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
     internal class BoardFacade
     {
-        private Dictionary<long, LinkedList<BoardBL>> boards;
+        private Dictionary<long, Dictionary<long,BoardBL>> boards;
         private AuthFacade authFac;
         private long nextID;
 
         public BoardFacade(AuthFacade authFac) 
         {
-            boards = new Dictionary<long, LinkedList<BoardBL>>();
+            boards = new Dictionary<long, Dictionary<long,BoardBL>>();
             this.authFac = authFac;
             nextID = 0;
         }
@@ -40,15 +36,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("User isn't logged in");
 
             if (!boards.ContainsKey(uid))
-                boards[uid] = new LinkedList<BoardBL>();
+                boards[uid] = new Dictionary<long,BoardBL>();
 
             if (boards[uid] != null)
-                foreach (BoardBL board in boards[uid])
+                foreach (BoardBL board in boards[uid].Values)
                     if (board.Name == name)
                         throw new ArgumentException("There cannot be two boards with the same name");
 
             BoardBL newBoard = new BoardBL(nextID, name);
-            boards[uid].AddLast(newBoard);
+            boards[uid][nextID] = newBoard;
             nextID++;
 
             return newBoard;
@@ -56,25 +52,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public void DelBoard(long uid, long bid) 
         {
-            boards[uid].Remove(GetBoard(uid, bid));
+            UserExceptionCheck(uid);
+            if (!boards[uid].ContainsKey(bid))
+                throw new InvalidOperationException("User does not have such board");
+            boards[uid].Remove(bid);
         }
 
-        public LinkedList<BoardBL> ListBoards(long uid)
+        public Dictionary<long, BoardBL> ListBoards(long uid)
         {
             UserExceptionCheck(uid);
-
             return boards[uid];
         }
 
         public BoardBL GetBoard(long uid, long bid)
         {
             UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    return board;
-
-            throw new ArgumentException("Board does not exsist");
+            if (!boards[uid].ContainsKey(bid))
+                throw new InvalidOperationException("User does not have such board");
+            return boards[uid][bid];
         }
 
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateOnly dueDate)
