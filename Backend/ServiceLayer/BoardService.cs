@@ -24,7 +24,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch(Exception e)
             {
-                return JsonSerializer.Serialize(new Response<BoardBL>(e.Message));
+                return JsonSerializer.Serialize(new Response<BoardSL>(e.Message));
             }
             return JsonSerializer.Serialize(new Response<BoardSL>(newBoard));
         }
