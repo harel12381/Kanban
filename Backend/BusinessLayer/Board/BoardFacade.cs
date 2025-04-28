@@ -102,17 +102,22 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             GetBoard(uid, bid).SetColLimit(col, limit);
         }
 
-        public LinkedList<TaskBL> ListBoardCol(long uid, int col) 
+        public LinkedList<TaskBL> GetAllInProgress(long uid)
         {
             UserExceptionCheck(uid);
-
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
             
             foreach (BoardBL board in boards[uid].Values)
-                foreach (TaskBL Task in board.ListBoardCol(col).Values)
-                    list.AddLast(Task);
-
+                if (board.ListBoardCol(1).Count != 0)
+                    foreach (TaskBL task in ListBoardCol(uid, board.Id, 1).Values)
+                        list.AddLast(task);
+                    
             return list;
+        }
+
+        public Dictionary<long, TaskBL> ListBoardCol(long uid, long bid, int col) 
+        {
+            return GetBoard(uid, bid).ListBoardCol(col);
         }
 
     }
