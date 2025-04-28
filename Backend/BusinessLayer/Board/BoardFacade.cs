@@ -5,7 +5,6 @@ using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
-using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
@@ -82,24 +81,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public void DelTask(long uid, long bid, long tid)
         {
             GetBoard(uid, bid).DelTask(tid);
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    return board.AddTask(title, desc, dueDate);
-
-            throw new InvalidOperationException("Board does not exsist");
-        }
-
-        public TaskBL DelTask(long uid, long bid, long tid)
-        {
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    board.DelTask(tid);
-
-            throw new InvalidOperationException("Board does not exsist");
         }
 
         public TaskBL EditTask(long uid, long bid, long tid, DateOnly dueDate, String title, String desc)
@@ -110,13 +91,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public void ProgressTask(long uid, long bid, long tid)
         {
             GetBoard(uid, bid).ProgressTask(tid);
-            UserExceptionCheck(uid);
-
-            foreach (BoardBL board in boards[uid])
-                if (board.Id == bid)
-                    board.ProgressTask(tid);
-
-            throw new InvalidOperationException("Board does not exsist");
         }
 
         public TaskBL GetTask(long uid, long bid, long tid)
