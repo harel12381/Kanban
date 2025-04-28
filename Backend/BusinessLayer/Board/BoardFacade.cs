@@ -61,7 +61,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public Dictionary<long, BoardBL> ListBoards(long uid)
         {
             UserExceptionCheck(uid);
-
             return boards[uid];
         }
 
