@@ -5,7 +5,6 @@ using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
-using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
@@ -62,7 +61,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public Dictionary<long, BoardBL> ListBoards(long uid)
         {
             UserExceptionCheck(uid);
-
             return boards[uid];
         }
 
