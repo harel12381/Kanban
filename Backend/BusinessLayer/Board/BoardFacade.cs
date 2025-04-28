@@ -108,7 +108,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
             
-            foreach (BoardBL board in boards[uid])
+            foreach (BoardBL board in boards[uid].Values)
                 foreach (TaskBL Task in board.ListBoardCol(col).Values)
                     list.AddLast(Task);
 
