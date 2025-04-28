@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using Microsoft.VisualBasic;
+using IntroSE.Kanban.Backend.BusinessLayer.User;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
@@ -18,33 +19,94 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             this.boards = boards;
         }
 
-        public string AddTask(long boardID,string title, string descripition, DateOnly dueDate)
+        public string AddTask(long userID, long boardID, string title, string descripition, DateOnly dueDate)
         {
-            return JsonSerializer.Serialize(new Response<TaskSL>());
+            TaskSL newTask;
+            try
+            {
+                newTask = new TaskSL(boards.AddTask(userID, boardID, title, descripition, dueDate));
+            }
+            catch(Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<TaskSL>(e.Message));
+            }
+
+            return JsonSerializer.Serialize(new Response<TaskSL>(newTask));
         }
 
-        public string DelTask(long boardID, long taskID)
+        public string DelTask(long userID,long boardID, long taskID)
         {
+            try
+            {
+                boards.DelTask(userID, boardID, taskID);
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+
             return JsonSerializer.Serialize(new Response<object>());
         }
-        public string GetTask(long boardID, long taskID)
+
+        public string GetTask(long userID, long boardID, long taskID)
         {
-            return JsonSerializer.Serialize(new Response<TaskSL>());
+            TaskSL newTask;
+            try
+            {
+                newTask = new TaskSL(boards.GetTask(userID, boardID, taskID));
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<TaskSL>(e.Message));
+            }
+
+            return JsonSerializer.Serialize(new Response<TaskSL>(newTask));
         }
 
-        public string ProgressTask(long boardID,long taskID)
+        public string ProgressTask(long userID, long boardID,long taskID)
         {
+            try
+            {
+                boards.ProgressTask(userID, boardID, taskID);
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+
             return JsonSerializer.Serialize(new Response<object>());
         }
 
-        public string GetAllInProgress(long userID) 
+        public string ListBoardCol(long userID, int col) 
         {
-            return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>());
+            LinkedList<TaskSL> list = new LinkedList<TaskSL>();
+            try
+            {
+                foreach (TaskBL task in boards.ListBoardCol(userID, col))
+                {
+                    list.AddLast(new TaskSL(task));
+                }
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>(e.Message));
+            }
+            return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>(list));
         }
 
-        public string EditTask(long boardID, long taskID, string title, string desc, DateOnly dueDate) 
+        public string EditTask(long userID, long boardID, long taskID, string title, string desc, DateOnly dueDate) 
         {
-            return JsonSerializer.Serialize(new Response<TaskSL>());
+            TaskSL newTask;
+            try
+            {
+                newTask = new TaskSL(boards.EditTask(userID, boardID, taskID ,dueDate, title, desc));
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<TaskSL>(e.Message));
+            }
+
+            return JsonSerializer.Serialize(new Response<TaskSL>(newTask));
         }
     }
 }
