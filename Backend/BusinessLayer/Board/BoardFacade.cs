@@ -99,35 +99,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public void SetColLimit(long uid, long bid, int col, int limit) 
         {
-            if (!boards.ContainsKey(uid))
-                throw new AggregateException("User does not exsist or have no boards");
-
-            foreach (BoardBL board in boards[uid])
-            {
-                if (board.Id == bid)
-                {
-                    boards[uid].SetColLimit(col, limit);
-                    return;
-                }
-            }
-
-            throw new ArgumentException("Board does not exsist");
+            GetBoard(uid, bid).SetColLimit(col, limit);
         }
 
-        public LinkedList<UserBL> ListCol(long uid, int col) 
+        public LinkedList<TaskBL> ListBoardCol(long uid, int col) 
         {
-            if (!boards.ContainsKey(uid))
-                throw new AggregateException("User does not exsist or have no boards");
+            UserExceptionCheck(uid);
 
-            LinkedList<UserBL> list = new LinkedList<UserBL>();
+            LinkedList<TaskBL> list = new LinkedList<TaskBL>();
             
-            foreach (BoardBL board in boards[uid])
-            {
-                foreach (UserBL Task in board.ListBoardCol(col))
-                {
+            foreach (BoardBL board in boards[uid].Values)
+                foreach (TaskBL Task in board.ListBoardCol(col).Values)
                     list.AddLast(Task);
-                }
-            }
 
             return list;
         }
