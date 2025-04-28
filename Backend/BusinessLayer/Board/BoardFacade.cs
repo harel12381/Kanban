@@ -76,7 +76,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateOnly dueDate)
         {
-<<<<<<< Updated upstream
             UserExceptionCheck(uid);
 
             foreach (BoardBL board in boards[uid])
@@ -95,19 +94,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     board.DelTask(tid);
 
             throw new InvalidOperationException("Board does not exsist");
-=======
-            return GetBoard(uid, bid).AddTask(title, desc, dueDate);
-        }
-
-        public void DelTask(long uid, long bid, long tid)
-        {
-            GetBoard(uid, bid).DelTask(tid);
->>>>>>> Stashed changes
         }
 
         public TaskBL EditTask(long uid, long bid, long tid, DateOnly dueDate, String title, String desc)
         {
-<<<<<<< Updated upstream
             UserExceptionCheck(uid);
 
             foreach (BoardBL board in boards[uid])
@@ -115,14 +105,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     board.EditTask(tid, dueDate, title, desc);
             
             throw new InvalidOperationException("Board does not exsist");
-=======
-            return GetBoard(uid, bid).EditTask(tid, dueDate, title, desc);
->>>>>>> Stashed changes
         }
 
         public void ProgressTask(long uid, long bid, long tid)
         {
-<<<<<<< Updated upstream
             UserExceptionCheck(uid);
 
             foreach (BoardBL board in boards[uid])
@@ -130,14 +116,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     board.ProgressTask(tid);
 
             throw new InvalidOperationException("Board does not exsist");
-=======
-            GetBoard(uid, bid).ProgressTask(tid);
->>>>>>> Stashed changes
         }
 
         public TaskBL GetTask(long uid, long bid, long tid)
         {
-<<<<<<< Updated upstream
             UserExceptionCheck(uid);
 
             foreach (BoardBL board in boards[uid])
@@ -146,11 +128,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             throw new InvalidOperationException("Board does not exsist");
         }
-=======
-            return GetBoard(uid, bid).GetTask(tid);
-        }
-
->>>>>>> Stashed changes
         public void SetColLimit(long uid, long bid, int col, int limit) 
         {
             if (!boards.ContainsKey(uid))
