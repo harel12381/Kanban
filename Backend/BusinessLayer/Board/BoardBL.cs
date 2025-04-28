@@ -116,6 +116,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             colLim[col] = lim;
         }
 
+        public TaskBL GetTask(long taskId)
+        {
+            for (int i = 0; i < columns.Length;i++)
+                if (columns[i].ContainsKey(taskId))
+                    return columns[i][taskId];
+            throw new InvalidOperationException("Task does not exist on the board.");
+        }
+
 
     }
 }
