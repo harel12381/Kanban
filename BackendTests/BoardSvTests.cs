@@ -71,7 +71,6 @@ namespace BackendTests
         /// <param name="col"> int representing the relevant column </param>
         /// <returns> Returns a list of the tasks in the specified column. </returns>
         internal string GetBoardTest(BoardService bs, long uid, long bid)
-
         {
             string jsonRes = bs.GetBoard(uid, bid);
             Response<BoardSL> res = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes);
@@ -89,7 +88,6 @@ namespace BackendTests
         /// <returns>Success/Failed message as a string</returns>
         internal string ListBoardsTest(BoardService bs, long uid)
         {
-
             string jsonRes = bs.ListBoards(uid);
             Response<Dictionary<long, BoardSL>> res = JsonSerializer.Deserialize<Response<Dictionary<long, BoardSL>>>(jsonRes);
             if (res.errorMsg != null)
