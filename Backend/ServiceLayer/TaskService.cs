@@ -7,6 +7,7 @@ using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using Microsoft.VisualBasic;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
+using System.Security.Cryptography;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
@@ -77,12 +78,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<object>());
         }
 
-        public string ListBoardCol(long userID, int col) 
+        public string GetAllInProgress(long userID) 
         {
             LinkedList<TaskSL> list = new LinkedList<TaskSL>();
             try
             {
-                foreach (TaskBL task in boards.ListBoardCol(userID, col))
+                foreach (TaskBL task in boards.GetAllInProgress(userID))
                 {
                     list.AddLast(new TaskSL(task));
                 }
