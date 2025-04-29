@@ -10,13 +10,6 @@ namespace BackendTests
 {
     internal class UserSvTests
     {
-        static string mail = "me@me.com";
-        static string validPW = "imYourPass123";
-        static string validPW2 = "imYourPass987";
-
-        static string invalidPW = "test";
-        static string wrongPW = "imNotYourPass123";
-
         /// <summary>
         /// A func that test if a register failed or succedded
         /// </summary>
@@ -70,6 +63,9 @@ namespace BackendTests
 
 
 
+
+
+
         /// <summary>
         /// test valid registration
         /// </summary>
@@ -77,7 +73,7 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string ValidRegisration(UserService us) 
         {
-            return TestRegister(us, mail, validPW);
+            return TestRegister(us, "ValidRegisration@email.com", "ImValidPass123");
         }
 
         /// <summary>
@@ -87,7 +83,7 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string InvalidRegisration(UserService us) 
         {
-            return TestRegister(us, mail, invalidPW);
+            return TestRegister(us, "InvalidRegisration@email.com", "invalid");
         }
 
         /// <summary>
@@ -97,8 +93,8 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string RepeatingRegisration(UserService us) 
         {
-            TestRegister(us, mail, validPW);
-            return TestRegister(us, mail, validPW);
+            TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123");
+            return TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123");
         }
 
         /// <summary>
@@ -108,8 +104,8 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string UniqueEmailRegistration(UserService us) 
         {
-            TestRegister(us, mail, validPW);
-            return TestRegister(us, mail, validPW2);
+            TestRegister(us, "UniqueEmailRegistration@email.com", "ImValidPass123");
+            return TestRegister(us, "UniqueEmailRegistration@email.com", "ImValidPass987");
         }
 
         /// <summary>
@@ -121,10 +117,10 @@ namespace BackendTests
         {
             //a valid login (getting a certain UserSL)
 
-            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(mail, validPW));
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LogoutSucessfull@email.com", "ImValidPass123"));
             if (res.errorMsg != null)
                 //Exception if the UserSL constactor faild
-                return $"Error in LogoutSucessfull in Creation of UserSL with arttibutes {mail}, {validPW}. with error message: {res.errorMsg}";
+                return $"Error in LogoutSucessfull in Creation of UserSL with arttibutes \"LogoutSucessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
             
             return TestLogout(us, res.returnVal.Email);
             
@@ -137,15 +133,43 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string LogoutUnsucessfull(UserService us) 
         {
-            //a valid login (getting a certain UserSL)
-
-            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(mail, validPW));
+            //a valid login (getting a certain UserSL
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LogoutUnsucessfull@email.com", "ImValidPass123"));
             if (res.errorMsg != null)
                 //Exception if the UserSL constactor faild
-                return $"Error in LogoutUnsucessfull in Creation of UserSL with arttibutes {mail}, {validPW}. with error message: {res.errorMsg}";
+                return $"Error in LogoutUnsucessfull in Creation of UserSL with arttibutes \"LogoutUnsucessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
             TestLogout(us, res.returnVal.Email);
-            return "SHOULD FAIL: " + TestLogout(us, res.returnVal.Email);
-            
+            if (TestLogout(us, res.returnVal.Email).Contains("Failed"))
+                return $"LogoutUnsucessfull SUCCESS: Failed Sucessfully after logging out twice";
+            else
+                return $"LogoutUnsucessfull FAIL: succeeded even though it should have failed";
+        }
+
+        public static string LoginSuccessfull(UserService us) 
+        {
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LoginSuccessfull@email.com", "ImValidPass123"));
+            if (res.errorMsg != null)
+                //Exception if the UserSL constactor faild
+                return $"Error in LoginSuccessfull in Creation of UserSL with arttibutes LoginSuccessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
+            string logout = TestLogout(us, res.returnVal.Email);
+            if (logout.Contains("Failed"))
+                return $"LoginSuccessfull logout attempt faild with internal error message: {logout}";
+            return TestLogin(us,res.returnVal.Email, "ImValidPass123");
+        }
+        public static string LoginUnsuccessfull(UserService us) 
+        {
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LoginUnsuccessfull@email.com", "ImValidPass123"));
+            if (res.errorMsg != null)
+                //Exception if the UserSL constactor faild
+                return $"Error in LoginSuccessfull in Creation of UserSL with arttibutes LoginUnsuccessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
+            string logout = TestLogout(us, res.returnVal.Email);
+            if (logout.Contains("Failed"))
+                return $"LoginSuccessfull logout attempt faild with internal error message: {logout}";
+            string login = TestLogin(us, res.returnVal.Email, "ImValidPass123");
+            if (login.Contains("Failed"))
+                return $"LoginUnsuccessfull SUCCESS: failed as should when trying to log in with different password";
+            else
+                return $"LoginUnsuccessfull FAILED: logged in successfuly even though the password is incorrect";
         }
 
     }
