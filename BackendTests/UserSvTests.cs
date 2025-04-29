@@ -27,9 +27,9 @@ namespace BackendTests
         private static string TestRegister(UserService us, string email, string password)
         {
             string jsonRes = us.Register(email, password);
-            Response<UserSL> res = JsonSerializer.Deserialize <Response<UserSL>>(jsonRes);
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
             if (res.errorMsg != null)
-                return $"Registration with the email:{email} and the password:{password} Failed with return value:{res.returnVal}";
+                return $"Registration with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
             else
                 return $"Registration with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
         }
@@ -46,7 +46,7 @@ namespace BackendTests
             string jsonRes = us.Login(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
             if (res.errorMsg != null)
-                return $"Login with the email:{email} and the password:{password} Failed with return value:{res.returnVal}";
+                return $"Login with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
             else
                 return $"Login with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
         }
@@ -54,16 +54,16 @@ namespace BackendTests
         /// A func that test if a logout failed or succedded
         /// </summary>
         /// <param name="us">UserService instance</param>
-        /// <param name="uid">long: user id</param>
+        /// <param name="mail">long: user email</param>
         /// <returns>Succes/Fail message as string </returns>
-        private static string TestLogout(UserService us, long uid)
+        private static string TestLogout(UserService us, string mail)
         {
-            string jsonRes = us.Logout(uid);
+            string jsonRes = us.Logout(mail);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
             if (res.errorMsg != null)
-                return $"Logout with the uid:{uid} Failed with return value:{res.returnVal}";
+                return $"Logout with the uid:{mail} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
             else
-                return $"Logout with the uid:{uid} Succeeded with return value:{res.returnVal}";
+                return $"Logout with the uid:{mail} Succeeded with return value:{res.returnVal}";
         }
 
 
@@ -113,26 +113,39 @@ namespace BackendTests
         }
 
         /// <summary>
-        /// test logout functionality
-        /// because the business layer is not yet implmented the function throws and exception.
-        /// so we used a randon id that will show up .
+        /// test logout functionality when everything should 
         /// </summary>
         /// <param name="us">A UserService instance</param>
         /// <returns>Succes/Fail message as string</returns>
         public static string LogoutSucessfull(UserService us) 
         {
-            try
-            {
-                //a valid login (getting a certain UserSL) (not implemented yet, will throw exeption)
-                UserSL u = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(mail, validPW)).returnVal;
-                return TestLogout(us, u.Id);
-            }
-            catch (Exception ex)
-            {
-                //a randon userID cause the above is not implemented and throws exceptions
-                return TestLogout(us, 123);
-            }
+            //a valid login (getting a certain UserSL)
 
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(mail, validPW));
+            if (res.errorMsg != null)
+                //Exception if the UserSL constactor faild
+                return $"Error in LogoutSucessfull in Creation of UserSL with arttibutes {mail}, {validPW}. with error message: {res.errorMsg}";
+            
+            return TestLogout(us, res.returnVal.Email);
+            
+        }
+
+        /// <summary>
+        /// test logout functionality when everything should 
+        /// </summary>
+        /// <param name="us">A UserService instance</param>
+        /// <returns>Succes/Fail message as string</returns>
+        public static string LogoutUnsucessfull(UserService us) 
+        {
+            //a valid login (getting a certain UserSL)
+
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(mail, validPW));
+            if (res.errorMsg != null)
+                //Exception if the UserSL constactor faild
+                return $"Error in LogoutUnsucessfull in Creation of UserSL with arttibutes {mail}, {validPW}. with error message: {res.errorMsg}";
+            TestLogout(us, res.returnVal.Email);
+            return "SHOULD FAIL: " + TestLogout(us, res.returnVal.Email);
+            
         }
 
     }
