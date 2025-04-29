@@ -106,7 +106,7 @@ namespace BackendTests
         /// <param name="bid">long representing the board's id</param>
         /// <param name="col">int representing the relevant column</param>
         /// <returns>Success/Failed message as a string</returns>
-        internal static string ListColTest(BoardService bs, long uid, long bid, int col) 
+        internal static string ListBoardColTest(BoardService bs, long uid, long bid, int col) 
         {
             string jsonRes = bs.ListBoardCol(uid, bid, col);
             Response<Dictionary<long, TaskSL>> res = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonRes);
