@@ -27,13 +27,9 @@ namespace BackendTests
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
             if (res.errorMsg != null)
-            {
                 return $"AddTask for boardID: {boardID} and title: {title} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
-            }
             else
-            {
                 return $"AddTask for boardID: {boardID} and title: {title} Succeeded with the return value {res.returnVal}";
-            }
         }
 
         /// <summary>
@@ -50,13 +46,9 @@ namespace BackendTests
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
             if (res.errorMsg != null)
-            {
                 return $"DelTask for boardID: {boardID} and taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
-            }
             else
-            {
                 return $"DelTask for boardID: {boardID} and taskID: {taskID} Succeeded with the return value {res.returnVal}";
-            }
         }
 
         /// <summary>
@@ -73,13 +65,9 @@ namespace BackendTests
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
             if (res.errorMsg != null)
-            {
-                return $"GetTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
-            }
+                return $"GetTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";            
             else
-            {
                 return $"GetTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.returnVal}";
-            }
         }
 
 
@@ -97,13 +85,9 @@ namespace BackendTests
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
 
             if (res.errorMsg != null)
-            {
                 return $"ProgressTask for boardID: {boardID} and taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
-            }
             else
-            {
                 return $"ProgressTask for boardID: {boardID} and taskID: {taskID} Succeeded with the return value {res.returnVal}";
-            }
         }
 
 
@@ -118,14 +102,9 @@ namespace BackendTests
             string jsonRes = taskSV.GetAllInProgress(userID);
             Response<LinkedList<TaskSL>> res = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes);
             if (res.errorMsg != null)
-            {
                 return $"GetAllInProgress for userID: {userID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
-            }
             else
-            {
                 return $"GetAllInProgress for userID: {userID} Succeeded with the return value {res.returnVal}";
-            }
-
         }
 
         /// <summary>
@@ -145,13 +124,9 @@ namespace BackendTests
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
             if (res.errorMsg != null)
-            {
                 return $"EditTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
-            }
             else
-            {
                 return $"EditTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.returnVal}";
-            }
         }
 
 
@@ -204,7 +179,9 @@ namespace BackendTests
             Response<object> res2 = JsonSerializer.Deserialize<Response<object>>(progTaskJson2);
             if (res2.errorMsg != null)
                 return $"On 'ProgressTask' function: Failed to progress to 'done' coloumn, with the error message: {res1.errorMsg}";
-            return EditTaskTest(taskSV, u.returnVal.Id,b.returnVal.Id, t.returnVal.Id,validTitle2, validDesc2, validDue2);
+            
+            string editStatus = EditTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id, validTitle2, validDesc2, validDue2);
+            return editStatus.Contains("Failed") ? "EditTaskTest succeeded - didn't edit done task." : "EditTaskTest failed - did edit a done task!";
         }
 
 
