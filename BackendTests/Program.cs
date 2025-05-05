@@ -76,9 +76,9 @@ namespace BackendTests
             Console.WriteLine("Test repeating board name:");
             Console.WriteLine(BoardSvTests.RepeatingBoardNameTest(us, bs));
             Console.WriteLine("Test column limit");
-            Console.WriteLine(BoardSvTests.ColumnLimitTest(us, bs, ts));
+            Console.WriteLine(BoardSvTests.SetLimitColTest(us, bs, ts));
             Console.WriteLine("test Column Limit default");
-            Console.WriteLine(BoardSvTests.ColumnLimitTestDefault(us, bs));
+            Console.WriteLine(BoardSvTests.ColumnLimitDefaultTest(us, bs));
         }
 
     }
