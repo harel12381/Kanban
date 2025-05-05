@@ -17,7 +17,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             this.boards = boards;
         }
 
-        public string AddTask(long userID, long boardID, string title, string descripition, DateOnly dueDate)
+        public string AddTask(long userID, long boardID, string title, string descripition, DateTime dueDate)
         {
             TaskSL newTask;
             try
@@ -92,7 +92,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>(list));
         }
 
-        public string EditTask(long userID, long boardID, long taskID, string title, string desc, DateOnly dueDate) 
+        public string EditTask(long userID, long boardID, long taskID, string title, string desc, DateTime dueDate) 
         {
             TaskSL newTask;
             try

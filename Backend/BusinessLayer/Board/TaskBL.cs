@@ -12,15 +12,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private string title;
         private string description;
         private readonly long id;
-        private readonly DateOnly creationTime;
-        private DateOnly dueDate;
+        private readonly DateTime creationTime;
+        private DateTime dueDate;
 
-        public TaskBL(long id, string title, string description, DateOnly dueDate)
+        public TaskBL(long id, string title, string description, DateTime dueDate)
         {
             Title = title;
             Description = description;
             this.id = id;
-            creationTime = DateOnly.FromDateTime(DateTime.Now);
+            creationTime = DateTime.Now;
             DueDate = dueDate;
         }
 
@@ -51,21 +51,21 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public long Id { get => id; }
 
-        public DateOnly CreationTime { get => creationTime; }
+        public DateTime CreationTime { get => creationTime; }
 
-        public DateOnly DueDate { 
+        public DateTime DueDate { 
             get => dueDate; 
             
             set
             {
-                if (value.CompareTo(DateOnly.FromDateTime(DateTime.Now)) < 0)
+                if (value.CompareTo(DateTime.Now) < 0)
                     throw new ArgumentException("You cannot select a date in the past");
 
                 dueDate = value;
             }
         }
 
-        public void EditTask(string title, string description, DateOnly dueDate)
+        public void EditTask(string title, string description, DateTime dueDate)
         {
             EditTitle(title);
             EditDescription(description);
@@ -82,7 +82,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Description = description;
         }
 
-        public void EditDueDate(DateOnly dueDate)
+        public void EditDueDate(DateTime dueDate)
         {
             DueDate = dueDate;
         }

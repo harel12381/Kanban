@@ -118,7 +118,7 @@ namespace BackendTests
         static string pass = "ImApassword123";
         static string title = "Title";
         static string description = "Description";
-        static DateOnly dueDate = new DateOnly(2027,1,1);
+        static DateTime dueDate = new DateTime(2027,1,1);
 
         /// <summary>
         /// The function tests whether adding a board with a duplicate name fails as expected.

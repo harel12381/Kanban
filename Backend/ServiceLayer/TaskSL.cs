@@ -12,8 +12,8 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private long id;
         public string Title { get; set; }
         public string Description { get; set; }
-        public DateOnly CreationTime { get; set; }
-        public DateOnly DueDate { get; set; }
+        public DateTime CreationTime { get; set; }
+        public DateTime DueDate { get; set; }
         public long Id { get => id; private set { this.id = value; } }
 
         //for Json deserialization
