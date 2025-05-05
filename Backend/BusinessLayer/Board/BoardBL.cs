@@ -41,7 +41,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
         public int[] ColLim { get => colLim;}
 
-        public TaskBL AddTask (string title, string description, DateOnly dueDate)
+        public TaskBL AddTask (string title, string description, DateTime dueDate)
         {
             if (colLim[0] != -1 && columns[0].Count >= colLim[0])
                 throw new InvalidOperationException("Too many tasks!");
@@ -51,7 +51,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return newTask;
         }
         
-        public TaskBL EditTask(long taskId, DateOnly dueDate, string title, string description)
+        public TaskBL EditTask(long taskId, DateTime dueDate, string title, string description)
         {
             if (columns[2].ContainsKey(taskId))
                 throw new ArgumentException("A task that is done cannot be editted.");
