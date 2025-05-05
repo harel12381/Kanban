@@ -55,10 +55,14 @@ namespace BackendTests
             Console.WriteLine(TaskSvTests.TestEditingTaskUnsuccessfull(ts, us, bs));
             Console.Write("Test Pull All In Progress: ");
             Console.WriteLine(TaskSvTests.TestPullAllInProgress(ts, us, bs));
-            Console.Write("Test Add Task: ");
+            Console.Write("Test Add Task Successfully: ");
             Console.WriteLine(TaskSvTests.TestAddTaskSucessful(ts, us, bs));
-            Console.Write("Test Get Task: ");
+            Console.Write("Test Add Task Unsuccessfully: ");
+            Console.WriteLine(TaskSvTests.TestAddTaskUnsucessful(ts, us, bs));
+            Console.Write("Test Get Task Successfully: ");
             Console.WriteLine(TaskSvTests.TestGetTaskSucessful(ts, us, bs));
+            Console.Write("Test Get Task Unsuccessfully: ");
+            Console.WriteLine(TaskSvTests.TestGetTaskUnsucessful(ts, us, bs));
         }
 
         static void BoardSreviceTesting(TaskService ts, BoardService bs, UserService us)
