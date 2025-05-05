@@ -17,15 +17,17 @@ namespace BackendTests
             //userService 
             Console.WriteLine("Testing UserService:");
             UserServiceTesting(user);
-            
-            //Console.WriteLine();
-            ////taskService
-            //Console.WriteLine("Testing TaskService:");
-            //TaskServiceTesting(task,board,user);
-            
+
+            //boardService
             Console.WriteLine();
             Console.WriteLine("testing board Service:");
             BoardSreviceTesting(task,board,user);
+
+            //taskService
+            Console.WriteLine();
+            Console.WriteLine("Testing TaskService:");
+            TaskServiceTesting(task, board, user);
+
         }
         static void UserServiceTesting(UserService us) 
         {
@@ -77,11 +79,11 @@ namespace BackendTests
 
         static void BoardSreviceTesting(TaskService ts, BoardService bs, UserService us)
         {
-            Console.WriteLine("Test repeating board name:");
+            Console.Write("Test repeating board name: ");
             Console.WriteLine(BoardSvTests.RepeatingBoardNameTest(us, bs));
-            Console.WriteLine("Test column limit");
+            Console.Write("Test column limit: ");
             Console.WriteLine(BoardSvTests.SetLimitColTest(us, bs, ts));
-            Console.WriteLine("test Column Limit default");
+            Console.Write("test Column Limit default: ");
             Console.WriteLine(BoardSvTests.ColumnLimitDefaultTest(us, bs));
         }
 
