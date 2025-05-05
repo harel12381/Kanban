@@ -11,7 +11,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     {
         private long id;
         private string email;
-        public long Id { get => id; private set { id = value; } }
+        public long Id { get => id; set { id = value; } }
         public string Email { get=> email; set { email = value; } }
         
         //for Json deserialization

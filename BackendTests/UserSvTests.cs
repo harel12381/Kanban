@@ -93,7 +93,9 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string RepeatingRegisration(UserService us) 
         {
-            TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123");
+            string firstReg = TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123");
+            if (firstReg.Contains("Failed"))
+                return " RepeatingRegisration Test Failed, first registration failed";
             return TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123").Contains("Failed")? "RepeatingRegisration Test Succeeded with a fail message" : "RepeatingRegisration Test Failed with a success message";
         }
 
