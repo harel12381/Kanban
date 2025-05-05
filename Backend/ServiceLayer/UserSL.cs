@@ -13,7 +13,8 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private string email;
         public long Id { get => id; private set { id = value; } }
         public string Email { get=> email; set { email = value; } }
-
+        
+        //for Json deserialization
         public UserSL() { }
 
         internal UserSL(UserBL user) 

@@ -10,9 +10,13 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class BoardSL
     {
-        public string name;
-        public int[] colLimit;
         private long id;
+        public string name { get; set; }
+        public int[] colLimit { get; set; }
+        public long Id { get => id; private set { this.id = value; } }
+
+        //for Json deserialization
+        public BoardSL() { }
 
         internal BoardSL(BoardBL board)
         {
@@ -20,7 +24,5 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             this.colLimit = board.ColLim;
             this.id = board.Id;
         }
-        public long Id {get=>id;}
-
     }
 }

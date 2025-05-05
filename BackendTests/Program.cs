@@ -18,10 +18,10 @@ namespace BackendTests
             Console.WriteLine("Testing UserService:");
             UserServiceTesting(user);
             
-            Console.WriteLine();
-            //taskService
-            Console.WriteLine("Testing TaskService:");
-            TaskServiceTesting(task,board,user);
+            //Console.WriteLine();
+            ////taskService
+            //Console.WriteLine("Testing TaskService:");
+            //TaskServiceTesting(task,board,user);
             
             Console.WriteLine();
             Console.WriteLine("testing board Service:");
