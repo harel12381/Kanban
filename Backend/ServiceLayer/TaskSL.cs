@@ -11,8 +11,8 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     {
         public string title;
         public string description;
-        public DateOnly creationTime;
-        public DateOnly duoDate;
+        public DateTime creationTime;
+        public DateTime duoDate;
         private readonly long id;
         public long Id { get => id; }
 

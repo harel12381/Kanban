@@ -21,7 +21,7 @@ namespace BackendTests
         /// <param name="title">The title of the task.</param>
         /// <param name="description">The description of the task.</param>
         /// <returns> A string indicating whether the task was added successfully. </returns>
-        internal static string AddTaskTest(TaskService taskSV,long userID, long boardID, string title, string description, DateOnly dueDate)
+        internal static string AddTaskTest(TaskService taskSV,long userID, long boardID, string title, string description, DateTime dueDate)
         {
             string jsonRes = taskSV.AddTask(userID, boardID, title, description, dueDate);
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
@@ -118,7 +118,7 @@ namespace BackendTests
         /// <param name="title">The new title for the task.</param>
         /// <param name="description">The new description for the task.</param>
         /// <returns>A string indicating whether the task was edited successfully.</returns>
-        internal static string EditTaskTest(TaskService taskSV, long userID, long boardID, long taskID, string title, string description, DateOnly dueDate)
+        internal static string EditTaskTest(TaskService taskSV, long userID, long boardID, long taskID, string title, string description, DateTime dueDate)
         {
             string jsonRes = taskSV.EditTask(userID, boardID, taskID, title, description, dueDate);
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
@@ -140,9 +140,9 @@ namespace BackendTests
         static string validDesc = "Im A description";
         static string validDesc2 = "Im A description2";
         static string invalidDesc = new string('B', 301);
-        static DateOnly validDue = new DateOnly(2029, 1, 1);
-        static DateOnly validDue2 = new DateOnly(2028, 1, 1);
-        static DateOnly invalidDue = new DateOnly(2020, 1, 1);
+        static DateTime validDue = new DateTime(2029, 1, 1);
+        static DateTime validDue2 = new DateTime(2028, 1, 1);
+        static DateTime invalidDue = new DateTime(2020, 1, 1);
 
 
         /// <summary>
