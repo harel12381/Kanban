@@ -22,9 +22,9 @@ namespace BackendTests
             string jsonRes = us.Register(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
             if (res.errorMsg != null)
-                return $"Registration with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+                return $"FAIL - Registration with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
             else
-                return $"Registration with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
+                return $"SUCCESS - Registration with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
         }
 
         /// <summary>
@@ -39,9 +39,9 @@ namespace BackendTests
             string jsonRes = us.Login(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
             if (res.errorMsg != null)
-                return $"Login with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+                return $"FAIL - Login with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
             else
-                return $"Login with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
+                return $"SUCCESS - Login with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
         }
         /// <summary>
         /// A func that test if a logout failed or succedded
@@ -54,9 +54,9 @@ namespace BackendTests
             string jsonRes = us.Logout(mail);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
             if (res.errorMsg != null)
-                return $"Logout with the uid:{mail} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+                return $"FAIL - Logout with the uid:{mail} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
             else
-                return $"Logout with the uid:{mail} Succeeded with return value:{res.returnVal}";
+                return $"SUCCESS - Logout with the uid:{mail} Succeeded with return value:{res.returnVal}";
         }
 
 
@@ -83,7 +83,7 @@ namespace BackendTests
         /// <returns>Succes/Fail message as string</returns>
         public static string InvalidRegisration(UserService us) 
         {
-            return TestRegister(us, "InvalidRegisration@email.com", "invalid").Contains("Failed")? "InvalidRegisration Test Succeeded with a fail response" : "InvalidRegisration Test Failed, succeeded when it should've failed";
+            return TestRegister(us, "InvalidRegisration@email.com", "invalid").Contains("Failed")? "SUCCESS - InvalidRegisration Test Succeeded with a fail response" : "FAIL - InvalidRegisration Test Failed, succeeded when it should've failed";
         }
 
         /// <summary>
@@ -95,8 +95,8 @@ namespace BackendTests
         {
             string firstReg = TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123");
             if (firstReg.Contains("Failed"))
-                return " RepeatingRegisration Test Failed, first registration failed";
-            return TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123").Contains("Failed")? "RepeatingRegisration Test Succeeded with a fail message" : "RepeatingRegisration Test Failed with a success message";
+                return "RepeatingRegisration Test Failed, first registration failed";
+            return TestRegister(us, "RepeatingRegisration@email.com", "ImValidPass123").Contains("Failed")? "SUCCESS - RepeatingRegisration Test Succeeded with a fail message" : "FAIL - RepeatingRegisration Test Failed with a success message";
         }
 
         /// <summary>
@@ -107,7 +107,7 @@ namespace BackendTests
         public static string UniqueEmailRegistration(UserService us) 
         {
             TestRegister(us, "UniqueEmailRegistration@email.com", "ImValidPass123");
-            return TestRegister(us, "UniqueEmailRegistration@email.com", "ImValidPass987").Contains("Failed")? "UniqueEmailRegistration Test Succeeded with a fail message": "UniqueEmailRegistration Test Failed with a success message";
+            return TestRegister(us, "UniqueEmailRegistration@email.com", "ImValidPass987").Contains("Failed")? "SUCCESS - UniqueEmailRegistration Test Succeeded with a fail message" : "FAIL - UniqueEmailRegistration Test Failed with a success message";
         }
 
         /// <summary>
@@ -142,10 +142,11 @@ namespace BackendTests
                 return $"Error in LogoutUnsucessfull in Creation of UserSL with arttibutes \"LogoutUnsucessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
             if (TestLogout(us, res.returnVal.Email).Contains("Failed"))
                 return $"LoginSuccessfull internal logout proccess faild";
+            
             if (TestLogout(us, res.returnVal.Email).Contains("Failed"))
-                return $"LogoutUnsucessfull SUCCESS: Failed Sucessfully after logging out twice";
+                return $"SUCCESS - LogoutUnsucessfull succeeded: Failed Sucessfully after logging out twice";
             else
-                return $"LogoutUnsucessfull FAIL: succeeded even though it should have failed";
+                return $"FAIL - LogoutUnsucessfull FAIL: succeeded even though it should have failed";
         }
 
         public static string LoginSuccessfull(UserService us) 
@@ -170,9 +171,9 @@ namespace BackendTests
                 return $"LoginUnsuccessfull logout attempt faild with internal error message: {logout}";
             string login = TestLogin(us, res.returnVal.Email, "ImValidPass987");
             if (login.Contains("Failed"))
-                return $"LoginUnsuccessfull SUCCESS: failed as should when trying to log in with different password";
+                return $"SUCCESS - LoginUnsuccessfull succeeded: failed as should when trying to log in with different password";
             else
-                return $"LoginUnsuccessfull FAILED: logged in successfuly even though the password is incorrect";
+                return $"FAIL - LoginUnsuccessfull FAILED: logged in successfuly even though the password is incorrect";
         }
 
     }
