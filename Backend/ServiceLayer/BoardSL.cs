@@ -13,7 +13,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private long id;
         public string name { get; set; }
         public int[] colLimit { get; set; }
-        public long Id { get => id; private set { this.id = value; } }
+        public long Id { get => id; set { this.id = value; } }
 
         //for Json deserialization
         public BoardSL() { }

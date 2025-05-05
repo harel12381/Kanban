@@ -235,7 +235,7 @@ namespace BackendTests
             if (t.errorMsg != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
 
-            string editStatus = EditTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id, validTitle2, validDesc2, validDue2);
+            string editStatus = EditTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id, invalidTitle, invalidDesc, invalidDue);
             return editStatus.Contains("Failed") ? "EditTaskTest succeeded - didn't edit task with wrong input." : "EditTaskTest failed - did edit the task with the wrong input!";
         }
 
@@ -353,7 +353,7 @@ namespace BackendTests
         /// <returns> Success\Failed message as a string </returns>
         public static string TestAddTaskUnsucessful(TaskService taskSV, UserService us, BoardService bs)
         {
-            string registerJson = us.Register("bla_5@gmail.com", "Ee555555");
+            string registerJson = us.Register("bla_5b@gmail.com", "Ee555555");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
             if (u.errorMsg != null)
                 return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
@@ -363,7 +363,7 @@ namespace BackendTests
             if (b.errorMsg != null)
                 return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
             
-            string addStatus = AddTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            string addStatus = AddTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, invalidTitle, invalidDesc, invalidDue);
             return addStatus.Contains("Failed") ? "AddTaskTest succeeded - didn't add the task." : "AddTaskTest failed - did edit the task!";
         }
 
@@ -406,7 +406,7 @@ namespace BackendTests
         /// <returns>Success/Failed message as a string</returns>
         public static string TestGetTaskUnsucessful(TaskService taskSV, UserService us, BoardService bs)
         {
-            string registerJson = us.Register("bla_6@gmail.com", "Ff666666");
+            string registerJson = us.Register("bla_6b@gmail.com", "Ff666666");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
             if (u.errorMsg != null)
                 return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
