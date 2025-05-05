@@ -43,6 +43,16 @@ namespace BackendTests
 
             Console.Write("Logout successfully: ");
             Console.WriteLine(UserSvTests.LogoutSucessfull(us));
+            
+            Console.Write("Logout Unsuccessful: ");
+            Console.WriteLine(UserSvTests.LogoutUnsucessfull(us));
+
+            Console.Write("Login successfully: ");
+            Console.WriteLine(UserSvTests.LoginSuccessfull(us));
+
+            Console.Write("Login Unsuccessfully: ");
+            Console.WriteLine(UserSvTests.LoginUnsuccessfull(us));
+
         }
 
         static void TaskServiceTesting(TaskService ts,BoardService bs, UserService us) 
