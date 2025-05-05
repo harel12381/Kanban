@@ -163,7 +163,7 @@ namespace BackendTests
             for (int i = 0; i < 5; i++)
                 ts.AddTask(u.Id, b.Id, title + i, description + i, dueDate);
 
-            String result = TaskSvTests.AddTaskTest(ts, b.Id, dueDate, description + "a", title + "a");
+            String result = TaskSvTests.AddTaskTest(ts, u.Id,b.Id, title + "a", description + "a", dueDate);
             return result.Contains("Failed") ? "SetLimitColTest Sucsess" : "SetLimitColTest Failed";
         }
 

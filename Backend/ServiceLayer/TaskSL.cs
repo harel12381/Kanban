@@ -9,19 +9,22 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class TaskSL
     {
-        public string title;
-        public string description;
-        public DateTime creationTime;
-        public DateTime duoDate;
-        private readonly long id;
-        public long Id { get => id; }
+        private long id;
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public DateTime CreationTime { get; set; }
+        public DateTime DueDate { get; set; }
+        public long Id { get => id; private set { this.id = value; } }
 
+        //for Json deserialization
+        public TaskSL() { }
+        
         internal TaskSL(TaskBL task)
         {
-            this.title = task.Title;
-            this.description = task.Description;
-            this.creationTime = task.CreationTime;
-            this.duoDate = task.DueDate;
+            this.Title = task.Title;
+            this.Description = task.Description;
+            this.CreationTime = task.CreationTime;
+            this.DueDate = task.DueDate;
             this.id = task.Id;
         }
     }
