@@ -90,17 +90,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"Task with id {id} edited successfully.");
         }
 
-        public void EditTitle(string title)
+        private void EditTitle(string title)
         {
            Title = title;
         }
 
-        public void EditDescription(string description)
+        private void EditDescription(string description)
         {
             Description = description;
         }
 
-        public void EditDueDate(DateTime dueDate)
+        private void EditDueDate(DateTime dueDate)
         {
             DueDate = dueDate;
         }
