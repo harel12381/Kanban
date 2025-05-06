@@ -73,7 +73,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return boards[uid][bid];
         }
 
-<<<<<<< HEAD
         public long GetBoardId(long userID,string name)
         {
             if (!boards.ContainsKey(userID))
@@ -86,10 +85,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             throw new InvalidOperationException("User does not have such board");
         }
 
-        public TaskBL AddTask(long uid, long bid, String title, String desc, DateOnly dueDate)
-=======
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateTime dueDate)
->>>>>>> develop
         {
             return GetBoard(uid, bid).AddTask(title, desc, dueDate);
         }
