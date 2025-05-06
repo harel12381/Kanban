@@ -119,7 +119,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             authFacade.Logout(users[email].Id);
             Log.Info($"User with email {email} successfully logged out.");
         }
-        
+
         /// <summary>
         /// Retrieves the unique ID associated with the specified e‑mail.
         /// </summary>
@@ -128,7 +128,21 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <exception cref="InvalidOperationException">Thrown when the user does not exist.</exception>
         public long GetUserId(string email)
         {
-            return users.ContainsKey(email) ? users[email].Id : throw new InvalidOperationException("user does not exist");
+            if (!users.ContainsKey(email))
+            {
+                Log.Error($"Critical error: User ID retrieval failed: User with email {email} does not exist.");
+                throw new InvalidOperationException("User does not exist");
+            }
+            if (authFacade.IsLoggedIn(users[email].Id))
+            {
+                Log.Info($"User ID retrived for email {email} with ID {users[email].Id}.");
+                return users[email].Id;
+            }
+            else
+            {
+                Log.Error($"Critical error: User ID retrieval failed: User with email {email} is not logged in.");
+                throw new InvalidOperationException("User is not logged in");
+            }
         }
     }
 }
