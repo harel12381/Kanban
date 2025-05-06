@@ -99,6 +99,20 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<Dictionary<long, TaskSL>>(list));
         }
 
+        public string GetBoardId(long uid, string boardName)
+        {
+            long boardId;
+            try
+            {
+                boardId = boards.GetBoardId(uid,boardName);
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<long>(ex.Message));
+            }
+            return JsonSerializer.Serialize(new Response<long>(boardId));
+        }
+
 
     }
 }
