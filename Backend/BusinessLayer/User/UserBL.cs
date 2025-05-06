@@ -9,6 +9,11 @@ using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
+    /// <summary>
+    /// Business‑layer representation of a system user.<br/>
+    /// Validates credentials, handles authentication state via <see cref="Login"/>, and supports
+    /// user‑initiated password changes.
+    /// </summary>
     internal class UserBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
@@ -17,6 +22,16 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private string password;
         private string email;
 
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UserBL"/> class.
+        /// </summary>
+        /// <param name="id">Unique numeric identifier assigned by the system.</param>
+        /// <param name="email">User's e‑mail address (must contain an <c>@</c> and a dot).</param>
+        /// <param name="password">Initial password that must satisfy length and complexity rules.</param>
+        /// <exception cref="ArgumentException">
+        /// Thrown when <paramref name="password"/> fails complexity requirements or <paramref name="email"/> is invalid.
+        /// </exception>
         public UserBL (long id, string email, string password)
         {
             if (!IsValidPassword(password))
@@ -30,8 +45,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             Log.Info($"User with email {email} and id {id} created successfully.");
         }
 
-        
+        /// <summary>
+        /// Gets the immutable user identifier.
+        /// </summary>
         public long Id { get => id; }
+        
+        /// <summary>
+        /// Gets or sets the user's e‑mail address.
+        /// </summary>
+        /// <exception cref="ArgumentException">Thrown when the supplied address is not in a valid format.</exception>
         public string Email 
         { 
             get => email; 
@@ -45,8 +67,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                 email = value;
             } 
         }
-    
 
+        /// <summary>
+        /// Attempts to log the user in by validating the supplied password.
+        /// </summary>
+        /// <param name="password">Password to verify.</param>
+        /// <returns><c>true</c> if the password matches; otherwise, <c>false</c>.</returns>
         public bool Login (string password)
         {
             return this.password.Equals(password);
@@ -69,7 +95,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             return false;
             
         }
-        
+
+        /// <summary>
+        /// Changes the user's password, enforcing the same complexity rules used at registration.
+        /// </summary>
+        /// <param name="newPassword">The new password value.</param>
+        /// <returns><c>true</c> if the password was changed; <c>false</c> if it failed validation.</returns>
+        /// <exception cref="ArgumentException">Thrown when the new password is identical to the current one.</exception>
         public bool ChangePassword (string newPassword)
         {
             if (newPassword.Equals(this.password))

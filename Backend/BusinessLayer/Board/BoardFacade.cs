@@ -10,6 +10,11 @@ using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
+    /// <summary>
+    /// Facade responsible for all board‑related operations that originate from the Service‑Layer.
+    /// It aggregates every <see cref="BoardBL"/> belonging to a user, validates that the caller is logged‑in
+    /// via <see cref="AuthFacade"/>, and delegates the actual work to the underlying business objects.
+    /// </summary>
     internal class BoardFacade
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
@@ -18,6 +23,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private AuthFacade authFac;
         private long nextID;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BoardFacade"/> class.
+        /// </summary>
+        /// <param name="authFac">Shared authentication component used to verify user login status.</param>
         public BoardFacade(AuthFacade authFac) 
         {
             boards = new Dictionary<long, Dictionary<long,BoardBL>>();
@@ -40,6 +49,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
         }
 
+        /// <summary>
+        /// Creates a new board for the given user.
+        /// </summary>
+        /// <param name="uid">Identifier of the owning user (must be logged‑in).</param>
+        /// <param name="name">Case‑insensitive board name. Must be unique per user.</param>
+        /// <returns>The newly created <see cref="BoardBL"/>.</returns>
+        /// <exception cref="InvalidOperationException">User is not logged‑in.</exception>
+        /// <exception cref="ArgumentException">Board name already exists for this user.</exception>
         public BoardBL AddBoard(long uid, string name) 
         {
             if (!authFac.IsLoggedIn(uid))
@@ -69,6 +86,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return newBoard;
         }
 
+        /// <summary>
+        /// Deletes a specific board owned by the user.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier to delete.</param>
+        /// <exception cref="InvalidOperationException">Board does not exist or user not logged‑in.</exception>
         public void DelBoard(long uid, long bid) 
         {
             UserExceptionCheck(uid);
@@ -81,6 +104,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"User with id {uid} deleted board with id {bid}.");
         }
 
+        /// <summary>
+        /// Lists all boards that belong to the user.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <returns>A dictionary mapping board IDs to <see cref="BoardBL"/> instances.</returns>
+        /// <exception cref="InvalidOperationException">User is not logged‑in or has no boards.</exception>
         public Dictionary<long, BoardBL> ListBoards(long uid)
         {
             UserExceptionCheck(uid);
@@ -88,6 +117,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return boards[uid];
         }
 
+        /// <summary>
+        /// Retrieves a specific board.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>The requested <see cref="BoardBL"/>.</returns>
+        /// <exception cref="InvalidOperationException">Board not found or user not logged‑in.</exception>
         public BoardBL GetBoard(long uid, long bid)
         {
             UserExceptionCheck(uid);
@@ -100,6 +136,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return boards[uid][bid];
         }
 
+        /// <summary>
+        /// Looks up a board ID by its name for a particular user.
+        /// </summary>
+        /// <param name="userID">User identifier (must be logged‑in).</param>
+        /// <param name="name">Board name.</param>
+        /// <returns>The board's unique identifier.</returns>
+        /// <exception cref="InvalidOperationException">No board with that name exists.</exception>
         public long GetBoardId(long userID,string name)
         {
             UserExceptionCheck(userID);
@@ -115,36 +158,87 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             throw new InvalidOperationException("User does not have such board");
         }
 
+        /// <summary>
+        /// Adds a new task to the Backlog column of a given board.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="title">Task title.</param>
+        /// <param name="desc">Task description.</param>
+        /// <param name="dueDate">Task due date.</param>
+        /// <returns>The created <see cref="TaskBL"/>.</returns>
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateTime dueDate)
         {
             return GetBoard(uid, bid).AddTask(title, desc, dueDate);
         }
 
+        /// <summary>
+        /// Deletes a task from a specified board.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="tid">Task identifier.</param>
         public void DelTask(long uid, long bid, long tid)
         {
             GetBoard(uid, bid).DelTask(tid);
         }
 
+        /// <summary>
+        /// Edits the core fields of a task.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="tid">Task identifier.</param>
+        /// <param name="dueDate">New due date.</param>
+        /// <param name="title">New title.</param>
+        /// <param name="desc">New description.</param>
+        /// <returns>The updated <see cref="TaskBL"/>.</returns>
         public TaskBL EditTask(long uid, long bid, long tid, DateTime dueDate, String title, String desc)
         {
             return GetBoard(uid, bid).EditTask(tid, dueDate, title, desc);
         }
 
+        /// <summary>
+        /// Moves a task forward one column.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="tid">Task identifier.</param>
         public void ProgressTask(long uid, long bid, long tid)
         {
             GetBoard(uid, bid).ProgressTask(tid);
         }
 
+
+        /// <summary>
+        /// Retrieves a single task from a board.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="tid">Task identifier.</param>
+        /// <returns>The requested <see cref="TaskBL"/>.</returns>
         public TaskBL GetTask(long uid, long bid, long tid)
         {
             return GetBoard(uid, bid).GetTask(tid);
         }
 
+        /// <summary>
+        /// Sets the maximum number of tasks allowed in a column.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <param name="limit">New limit (‑1 for unlimited).</param>
         public void SetColLimit(long uid, long bid, int col, int limit) 
         {
             GetBoard(uid, bid).SetColLimit(col, limit);
         }
 
+        /// <summary>
+        /// Returns every task that is currently in the In‑Progress column (1) across all of the user's boards.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <returns>Linked list of tasks in progress.</returns>
         public LinkedList<TaskBL> GetAllInProgress(long uid)
         {
             UserExceptionCheck(uid);
@@ -159,6 +253,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return list;
         }
 
+        /// <summary>
+        /// Lists the tasks in a specific column of a board.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <returns>Dictionary mapping task IDs to tasks.</returns>
         public Dictionary<long, TaskBL> ListBoardCol(long uid, long bid, int col) 
         {
             return GetBoard(uid, bid).ListBoardCol(col);
