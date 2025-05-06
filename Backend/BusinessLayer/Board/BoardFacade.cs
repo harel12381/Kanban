@@ -1,15 +1,19 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
+using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
     internal class BoardFacade
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private Dictionary<long, Dictionary<long,BoardBL>> boards;
         private AuthFacade authFac;
         private long nextID;
@@ -19,32 +23,47 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             boards = new Dictionary<long, Dictionary<long,BoardBL>>();
             this.authFac = authFac;
             nextID = 0;
+            Log.Info("BoardFacade created successfully.");
         }
 
         private void UserExceptionCheck(long uid)
         {
             if (!authFac.IsLoggedIn(uid))
+            {
+                Log.Error($"Critical error: User with id {uid} isn't logged in.");
                 throw new InvalidOperationException("User isn't logged in");
-
+            }
             if (!boards.ContainsKey(uid))
+            {
+                Log.Error($"Critical error: User with {uid} have no boards.");
                 throw new InvalidOperationException("User have no boards");
+            }
         }
 
         public BoardBL AddBoard(long uid, string name) 
         {
             if (!authFac.IsLoggedIn(uid))
+            {
+                Log.Error($"Critical error: User with id {uid} isn't logged in.");
                 throw new InvalidOperationException("User isn't logged in");
-
+            }
             if (!boards.ContainsKey(uid))
-                boards[uid] = new Dictionary<long,BoardBL>();
+            {
+                Log.Info($"User with id {uid} adding board for the first time, did not have board hashmap - created a new one.");
+                boards[uid] = new Dictionary<long, BoardBL>();
+            }
 
             if (boards[uid] != null)
                 foreach (BoardBL board in boards[uid].Values)
                     if (string.Equals(board.Name, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Log.Error($"Critical error: There cannot be two boards with the same name {name}.");
                         throw new ArgumentException("There cannot be two boards with the same name");
+                    }
 
             BoardBL newBoard = new BoardBL(nextID, name);
             boards[uid][nextID] = newBoard;
+            Log.Info($"User with id {uid} added a new board with id {nextID} and name {name}.");
             nextID++;
 
             return newBoard;
@@ -54,13 +73,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             UserExceptionCheck(uid);
             if (!boards[uid].ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
                 throw new InvalidOperationException("User does not have such board");
+            }
             boards[uid].Remove(bid);
+            Log.Info($"User with id {uid} deleted board with id {bid}.");
         }
 
         public Dictionary<long, BoardBL> ListBoards(long uid)
         {
             UserExceptionCheck(uid);
+            Log.Info($"User with id {uid} listed all boards.");
             return boards[uid];
         }
 
@@ -68,7 +92,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             UserExceptionCheck(uid);
             if (!boards[uid].ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
                 throw new InvalidOperationException("User does not have such board");
+            }
+            Log.Info($"User with id {uid} got board with id {bid}.");
             return boards[uid][bid];
         }
 
@@ -78,8 +106,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             foreach (BoardBL board in boards[userID].Values)
                 if (board.Name == name)
+                {
+                    Log.Info($"User with id {userID} got the ID of the board with name {name}.");
                     return board.Id;
-
+                }
+            
+            Log.Error($"Critical error: User with id {userID} does not have board with name {name}.");
             throw new InvalidOperationException("User does not have such board");
         }
 
@@ -122,7 +154,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 if (board.ListBoardCol(1).Count != 0)
                     foreach (TaskBL task in ListBoardCol(uid, board.Id, 1).Values)
                         list.AddLast(task);
-                    
+
+            Log.Info($"User with id {uid} listed all tasks in progress.");
             return list;
         }
 

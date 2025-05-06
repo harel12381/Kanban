@@ -1,6 +1,10 @@
 ﻿using IntroSE.Kanban.Backend.ServiceLayer;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Reflection;
+using log4net;
+using log4net.Config;
+
 namespace BackendTests
 {
     internal class Program
@@ -8,6 +12,9 @@ namespace BackendTests
 
         static void Main(string[] args)
         {
+            var logReposetory = LogManager.GetRepository(Assembly.GetEntryAssembly());
+            XmlConfigurator.Configure(logReposetory, new FileInfo("..\\..\\..\\..\\Backend\\log4net.config"));
+
             ServiceFactory sv = new ServiceFactory();
             UserService user = sv.UserService;
             BoardService board = sv.BoardService;
