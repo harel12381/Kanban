@@ -73,6 +73,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return boards[uid][bid];
         }
 
+<<<<<<< HEAD
         public long GetBoardId(long userID,string name)
         {
             if (!boards.ContainsKey(userID))
@@ -86,6 +87,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateOnly dueDate)
+=======
+        public TaskBL AddTask(long uid, long bid, String title, String desc, DateTime dueDate)
+>>>>>>> develop
         {
             return GetBoard(uid, bid).AddTask(title, desc, dueDate);
         }
@@ -95,7 +99,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             GetBoard(uid, bid).DelTask(tid);
         }
 
-        public TaskBL EditTask(long uid, long bid, long tid, DateOnly dueDate, String title, String desc)
+        public TaskBL EditTask(long uid, long bid, long tid, DateTime dueDate, String title, String desc)
         {
             return GetBoard(uid, bid).EditTask(tid, dueDate, title, desc);
         }

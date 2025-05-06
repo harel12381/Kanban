@@ -17,15 +17,17 @@ namespace BackendTests
             //userService 
             Console.WriteLine("Testing UserService:");
             UserServiceTesting(user);
-            
-            Console.WriteLine();
-            //taskService
-            Console.WriteLine("Testing TaskService:");
-            TaskServiceTesting(task,board,user);
-            
+
+            //boardService
             Console.WriteLine();
             Console.WriteLine("testing board Service:");
             BoardSreviceTesting(task,board,user);
+
+            //taskService
+            Console.WriteLine();
+            Console.WriteLine("Testing TaskService:");
+            TaskServiceTesting(task, board, user);
+
         }
         static void UserServiceTesting(UserService us) 
         {
@@ -43,6 +45,16 @@ namespace BackendTests
 
             Console.Write("Logout successfully: ");
             Console.WriteLine(UserSvTests.LogoutSucessfull(us));
+            
+            Console.Write("Logout Unsuccessful: ");
+            Console.WriteLine(UserSvTests.LogoutUnsucessfull(us));
+
+            Console.Write("Login successfully: ");
+            Console.WriteLine(UserSvTests.LoginSuccessfull(us));
+
+            Console.Write("Login Unsuccessfully: ");
+            Console.WriteLine(UserSvTests.LoginUnsuccessfull(us));
+
         }
 
         static void TaskServiceTesting(TaskService ts,BoardService bs, UserService us) 
@@ -55,20 +67,24 @@ namespace BackendTests
             Console.WriteLine(TaskSvTests.TestEditingTaskUnsuccessfull(ts, us, bs));
             Console.Write("Test Pull All In Progress: ");
             Console.WriteLine(TaskSvTests.TestPullAllInProgress(ts, us, bs));
-            Console.Write("Test Add Task: ");
+            Console.Write("Test Add Task Successfully: ");
             Console.WriteLine(TaskSvTests.TestAddTaskSucessful(ts, us, bs));
-            Console.Write("Test Get Task: ");
+            Console.Write("Test Add Task Unsuccessfully: ");
+            Console.WriteLine(TaskSvTests.TestAddTaskUnsucessful(ts, us, bs));
+            Console.Write("Test Get Task Successfully: ");
             Console.WriteLine(TaskSvTests.TestGetTaskSucessful(ts, us, bs));
+            Console.Write("Test Get Task Unsuccessfully: ");
+            Console.WriteLine(TaskSvTests.TestGetTaskUnsucessful(ts, us, bs));
         }
 
         static void BoardSreviceTesting(TaskService ts, BoardService bs, UserService us)
         {
-            Console.WriteLine("Test repeating board name:");
+            Console.Write("Test repeating board name: ");
             Console.WriteLine(BoardSvTests.RepeatingBoardNameTest(us, bs));
-            Console.WriteLine("Test column limit");
-            Console.WriteLine(BoardSvTests.ColumnLimitTest(us, bs, ts));
-            Console.WriteLine("test Column Limit default");
-            Console.WriteLine(BoardSvTests.ColumnLimitTestDefault(us, bs));
+            Console.Write("Test column limit: ");
+            Console.WriteLine(BoardSvTests.SetLimitColTest(us, bs, ts));
+            Console.Write("test Column Limit default: ");
+            Console.WriteLine(BoardSvTests.ColumnLimitDefaultTest(us, bs));
         }
 
     }

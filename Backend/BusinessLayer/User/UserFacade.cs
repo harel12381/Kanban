@@ -59,7 +59,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
 
         public void Logout(string email) 
         {
-            if (users.ContainsKey(email))
+            if (!users.ContainsKey(email))
                 throw new InvalidOperationException("user does not exist");
             authFacade.Logout(users[email].Id);
         }
