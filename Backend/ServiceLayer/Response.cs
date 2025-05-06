@@ -8,22 +8,22 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class Response<T>
     {
-        public string? errorMsg { get; set; }
-        public T? returnVal { get; set; }
+        public string? ErrorMessage { get; set; }
+        public T? ReturnValue { get; set; }
 
         public Response() { }
         
-        public Response(string errorMsg) { 
-            this.errorMsg = errorMsg;
+        public Response(string ErrorMessage) { 
+            this.ErrorMessage = ErrorMessage;
         }
-        public Response(string errorMsg, T returnVal) 
+        public Response(string ErrorMessage, T ReturnValue) 
         {
-            this.errorMsg = errorMsg;
-            this.returnVal = returnVal;
+            this.ErrorMessage = ErrorMessage;
+            this.ReturnValue = ReturnValue;
         }
-        public Response(T returnVal) 
+        public Response(T ReturnValue) 
         {
-            this.returnVal = returnVal;
+            this.ReturnValue = ReturnValue;
         }
     }
 }

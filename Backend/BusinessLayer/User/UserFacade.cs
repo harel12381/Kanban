@@ -93,5 +93,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             authFacade.Logout(users[email].Id);
             Log.Info($"User with email {email} successfully logged out.");
         }
+        public long GetUserId(string email)
+        {
+            return users.ContainsKey(email) ? users[email].Id : throw new InvalidOperationException("user does not exist");
+        }
     }
 }

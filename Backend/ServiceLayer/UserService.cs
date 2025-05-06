@@ -55,5 +55,18 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<object>());
         }
 
+        public string GetUserId(string email)
+        {
+            long id;
+            try
+            {
+                id = userFacade.GetUserId(email);
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<long> ());
+            }
+            return JsonSerializer.Serialize (new Response<long> (id));
+        }
     }
 }

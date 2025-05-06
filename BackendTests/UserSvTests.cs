@@ -21,10 +21,10 @@ namespace BackendTests
         {
             string jsonRes = us.Register(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - Registration with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - Registration with the email:{email} and the password:{password} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - Registration with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
+                return $"SUCCESS - Registration with the email:{email} and the password:{password} Succeeded with return value:{res.ReturnValue}";
         }
 
         /// <summary>
@@ -38,10 +38,10 @@ namespace BackendTests
         {
             string jsonRes = us.Login(email, password);
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - Login with the email:{email} and the password:{password} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - Login with the email:{email} and the password:{password} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - Login with the email:{email} and the password:{password} Succeeded with return value:{res.returnVal}";
+                return $"SUCCESS - Login with the email:{email} and the password:{password} Succeeded with return value:{res.ReturnValue}";
         }
         /// <summary>
         /// A func that test if a logout failed or succedded
@@ -53,10 +53,10 @@ namespace BackendTests
         {
             string jsonRes = us.Logout(mail);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - Logout with the uid:{mail} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - Logout with the uid:{mail} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - Logout with the uid:{mail} Succeeded with return value:{res.returnVal}";
+                return $"SUCCESS - Logout with the uid:{mail} Succeeded with return value:{res.ReturnValue}";
         }
 
 
@@ -120,11 +120,11 @@ namespace BackendTests
             //a valid login (getting a certain UserSL)
 
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LogoutSucessfull@email.com", "ImValidPass123"));
-            if (res.errorMsg != null)
+            if (res.ErrorMessage != null)
                 //Exception if the UserSL constactor faild
-                return $"Error in LogoutSucessfull in Creation of UserSL with arttibutes \"LogoutSucessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
+                return $"Error in LogoutSucessfull in Creation of UserSL with arttibutes \"LogoutSucessfull@email.com\", \"ImValidPass123\". with error message: {res.ErrorMessage}";
             
-            return TestLogout(us, res.returnVal.Email);
+            return TestLogout(us, res.ReturnValue.Email);
             
         }
 
@@ -137,13 +137,13 @@ namespace BackendTests
         {
             //a valid login (getting a certain UserSL
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LogoutUnsucessfull@email.com", "ImValidPass123"));
-            if (res.errorMsg != null)
+            if (res.ErrorMessage != null)
                 //Exception if the UserSL constactor faild
-                return $"Error in LogoutUnsucessfull in Creation of UserSL with arttibutes \"LogoutUnsucessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
-            if (TestLogout(us, res.returnVal.Email).Contains("Failed"))
+                return $"Error in LogoutUnsucessfull in Creation of UserSL with arttibutes \"LogoutUnsucessfull@email.com\", \"ImValidPass123\". with error message: {res.ErrorMessage}";
+            if (TestLogout(us, res.ReturnValue.Email).Contains("Failed"))
                 return $"LoginSuccessfull internal logout proccess faild";
             
-            if (TestLogout(us, res.returnVal.Email).Contains("Failed"))
+            if (TestLogout(us, res.ReturnValue.Email).Contains("Failed"))
                 return $"SUCCESS - LogoutUnsucessfull succeeded: Failed Sucessfully after logging out twice";
             else
                 return $"FAIL - LogoutUnsucessfull FAIL: succeeded even though it should have failed";
@@ -152,24 +152,24 @@ namespace BackendTests
         public static string LoginSuccessfull(UserService us) 
         {
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LoginSuccessfull@email.com", "ImValidPass123"));
-            if (res.errorMsg != null)
+            if (res.ErrorMessage != null)
                 //Exception if the UserSL constactor faild
-                return $"Error in LoginSuccessfull in Creation of UserSL with arttibutes \"LoginSuccessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
-            string logout = TestLogout(us, res.returnVal.Email);
+                return $"Error in LoginSuccessfull in Creation of UserSL with arttibutes \"LoginSuccessfull@email.com\", \"ImValidPass123\". with error message: {res.ErrorMessage}";
+            string logout = TestLogout(us, res.ReturnValue.Email);
             if (logout.Contains("Failed"))
                 return $"LoginSuccessfull logout attempt faild with internal error message: {logout}";
-            return TestLogin(us,res.returnVal.Email, "ImValidPass123");
+            return TestLogin(us,res.ReturnValue.Email, "ImValidPass123");
         }
         public static string LoginUnsuccessfull(UserService us) 
         {
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("LoginUnsuccessfull@email.com", "ImValidPass123"));
-            if (res.errorMsg != null)
+            if (res.ErrorMessage != null)
                 //Exception if the UserSL constactor faild
-                return $"Error in LoginUnsuccessfull in Creation of UserSL with arttibutes \"LoginUnsuccessfull@email.com\", \"ImValidPass123\". with error message: {res.errorMsg}";
-            string logout = TestLogout(us, res.returnVal.Email);
+                return $"Error in LoginUnsuccessfull in Creation of UserSL with arttibutes \"LoginUnsuccessfull@email.com\", \"ImValidPass123\". with error message: {res.ErrorMessage}";
+            string logout = TestLogout(us, res.ReturnValue.Email);
             if (logout.Contains("Failed"))
                 return $"LoginUnsuccessfull logout attempt faild with internal error message: {logout}";
-            string login = TestLogin(us, res.returnVal.Email, "ImValidPass987");
+            string login = TestLogin(us, res.ReturnValue.Email, "ImValidPass987");
             if (login.Contains("Failed"))
                 return $"SUCCESS - LoginUnsuccessfull succeeded: failed as should when trying to log in with different password";
             else

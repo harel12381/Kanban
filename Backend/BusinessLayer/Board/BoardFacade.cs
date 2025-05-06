@@ -33,7 +33,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} isn't logged in.");
                 throw new InvalidOperationException("User isn't logged in");
             }
-            if (!boards.ContainsKey(uid) || boards[uid] == null)
+            if (!boards.ContainsKey(uid))
             {
                 Log.Error($"Critical error: User with {uid} have no boards.");
                 throw new InvalidOperationException("User have no boards");
@@ -98,6 +98,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
             Log.Info($"User with id {uid} got board with id {bid}.");
             return boards[uid][bid];
+        }
+
+        public long GetBoardId(long userID,string name)
+        {
+            if (!boards.ContainsKey(userID))
+                throw new InvalidOperationException("User does not have any boards");
+
+            foreach (BoardBL board in boards[userID].Values)
+                if (board.Name == name)
+                    return board.Id;
+
+            throw new InvalidOperationException("User does not have such board");
         }
 
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateTime dueDate)
