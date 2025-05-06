@@ -74,8 +74,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public long GetBoardId(long userID,string name)
         {
-            if (!boards.ContainsKey(userID))
-                throw new InvalidOperationException("User does not have any boards");
+            UserExceptionCheck(userID);
 
             foreach (BoardBL board in boards[userID].Values)
                 if (board.Name == name)
