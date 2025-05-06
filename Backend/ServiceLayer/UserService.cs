@@ -64,7 +64,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception ex)
             {
-                return JsonSerializer.Serialize(new Response<long> ());
+                return JsonSerializer.Serialize(new Response<long>(ex.Message));
             }
             return JsonSerializer.Serialize (new Response<long> (id));
         }
