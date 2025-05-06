@@ -1,20 +1,25 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
+using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
     internal class UserFacade
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private long nextID;
         private Dictionary<string, UserBL> users;
         private AuthFacade authFacade;
        
         public UserFacade(AuthFacade authFacade) 
         {
+            Log.Info("Creating UserFacade instance.");
             nextID = 0;
             this.authFacade = authFacade;
             users = new Dictionary<string, UserBL>();
