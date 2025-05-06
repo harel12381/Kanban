@@ -21,11 +21,11 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         
         internal TaskSL(TaskBL task)
         {
+            this.id = task.Id;
+            this.CreationTime = task.CreationTime;
             this.Title = task.Title;
             this.Description = task.Description;
-            this.CreationTime = task.CreationTime;
             this.DueDate = task.DueDate;
-            this.id = task.Id;
         }
     }
 
