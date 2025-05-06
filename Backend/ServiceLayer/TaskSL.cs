@@ -15,7 +15,17 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     public class TaskSL
     {
         private long id;
+
+        /// <summary>
+        /// Unique task identifier.
+        /// </summary>
+        public long Id { get => id; set { this.id = value; } }
        
+        /// <summary>
+        /// Timestamp at which the task was created in the business layer.
+        /// </summary>
+        public DateTime CreationTime { get; set; }
+
         /// <summary>
         /// Task title (1‑50 characters).
         /// </summary>
@@ -27,19 +37,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         public string Description { get; set; }
         
         /// <summary>
-        /// Timestamp at which the task was created in the business layer.
-        /// </summary>
-        public DateTime CreationTime { get; set; }
-
-        /// <summary>
         /// Task due date.
         /// </summary>
         public DateTime DueDate { get; set; }
 
-        /// <summary>
-        /// Unique task identifier.
-        /// </summary>
-        public long Id { get => id; set { this.id = value; } }
 
 
         /// <summary>
