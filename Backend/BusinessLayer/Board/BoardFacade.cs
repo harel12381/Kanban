@@ -40,7 +40,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             if (boards[uid] != null)
                 foreach (BoardBL board in boards[uid].Values)
-                    if (board.Name == name)
+                    if (string.Equals(board.Name, name, StringComparison.OrdinalIgnoreCase))
                         throw new ArgumentException("There cannot be two boards with the same name");
 
             BoardBL newBoard = new BoardBL(nextID, name);
