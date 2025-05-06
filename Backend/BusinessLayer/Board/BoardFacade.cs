@@ -106,8 +106,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             foreach (BoardBL board in boards[userID].Values)
                 if (board.Name == name)
+                {
+                    Log.Info($"User with id {userID} got the ID of the board with name {name}.");
                     return board.Id;
-
+                }
+            
+            Log.Error($"Critical error: User with id {userID} does not have board with name {name}.");
             throw new InvalidOperationException("User does not have such board");
         }
 
