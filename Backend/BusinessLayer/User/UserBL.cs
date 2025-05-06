@@ -1,14 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
     internal class UserBL
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private readonly long id;
         private string password;
         private string email;
@@ -16,10 +20,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         public UserBL (long id, string email, string password)
         {
             if (!IsValidPassword(password))
+            {
+                Log.Error($"Critical error: Creation of user faild, password {password} is invalid.");
                 throw new ArgumentException("not a valid password");
+            }
             this.id = id;
             this.password = password;
             Email = email;
+            Log.Info($"User with email {email} and id {id} created successfully.");
         }
 
         
@@ -30,7 +38,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             set 
             {
                 if (!value.Contains('@') || !value.Contains('.') || value.Length < 3)
-                        throw new ArgumentException("email must be of sort \"name@mail.postfix\"");
+                {
+                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid.");
+                    throw new ArgumentException("email must be of sort \"name@mail.postfix\"");
+                }
                 email = value;
             } 
         }
@@ -61,15 +72,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         
         public bool ChangePassword (string newPassword)
         {
-            if ( newPassword.Equals(this.password))
+            if (newPassword.Equals(this.password))
+            {
+                Log.Error($"Critical error: Attempt to change password to the same value {newPassword}.");
                 throw new ArgumentException("new password can't be the same as old one.");
-
+            }
             if (IsValidPassword(newPassword))
             {
+                Log.Info($"User {email} changed password successfully.");
                 password = newPassword;
                 return true;
             }
-
+            Log.Error($"Critical error: Attempt to change password to an invalid value {newPassword}.");
             return false;
         }
     }

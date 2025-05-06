@@ -23,7 +23,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
         {
             if (!userStatus.ContainsKey(userId)) // userId is not in the system
             {
-                Log.Fatal("Critical error: User does not exist in the system.");
+                Log.Error("Critical error: User does not exist in the system.");
                 throw new InvalidOperationException("User does not exist in the system.");
             }
             return userStatus[userId];
@@ -44,7 +44,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
             }
             if (loggedIn)
             {
-                Log.Fatal($"Critical error: Attempt to log in an already logged in user {userId}.");
+                Log.Error($"Critical error: Attempt to log in an already logged in user {userId}.");
                 throw new InvalidOperationException("user already logged in");
             }
             userStatus[userId] = true;
@@ -56,7 +56,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
             Log.Info($"Attempting logout for user {userId}.");
             if (!userStatus[userId]) // user is NOT logged in 
             {
-                Log.Fatal($"Critical error: Attempt to log out user {userId} who is not logged in.");
+                Log.Error($"Critical error: Attempt to log out user {userId} who is not logged in.");
                 throw new InvalidOperationException("User must be logged in first!");
             }
             userStatus[userId] = false;
