@@ -63,5 +63,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                 throw new InvalidOperationException("user does not exist");
             authFacade.Logout(users[email].Id);
         }
+        public long GetUserId(string email)
+        {
+            return users.ContainsKey(email) ? users[email].Id : throw new InvalidOperationException("user does not exist");
+        }
     }
 }
