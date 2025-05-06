@@ -11,6 +11,13 @@ using log4net;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
+    /// <summary>
+    /// Dependency‑injection helper that wires together all facades (<see cref="AuthFacade"/>,
+    /// <see cref="UserFacade"/>, <see cref="BoardFacade"/>) and their corresponding service‑layer
+    /// wrappers (<see cref="UserService"/>, <see cref="BoardService"/>, <see cref="TaskService"/>).
+    /// Consumer code obtains an instance of this factory and accesses the strongly‑typed Service
+    /// properties to interact with the backend.
+    /// </summary>
     public class ServiceFactory
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
@@ -23,6 +30,9 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private UserService userService;
         private BoardService boardService;
 
+        /// <summary>
+        /// Initializes the full object graph of facades and services.
+        /// </summary>
         public ServiceFactory()
         {
             authFacade = new AuthFacade();
@@ -35,16 +45,24 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             Log.Info("ServiceFactory initilized");
         }
 
+        /// <summary>
+        /// Provides access to task‑related service operations.
+        /// </summary>
         public TaskService TaskService
         {
             get => taskService;
         }
-
+        /// <summary>
+        /// Provides access to user‑related service operations.
+        /// </summary>
         public UserService UserService
         {
             get => userService; 
         }
 
+        /// <summary>
+        /// Provides access to board‑related service operations.
+        /// </summary>
         public BoardService BoardService
         {
             get => boardService;
