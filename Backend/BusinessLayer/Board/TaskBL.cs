@@ -19,6 +19,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private readonly DateTime creationTime;
         private DateTime dueDate;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TaskBL"/> class.
+        /// </summary>
+        /// <param name="id">Unique identifier that stays constant for the task's lifetime.</param>
+        /// <param name="title">Task title (1‑50 characters).</param>
+        /// <param name="description">Task description (≤ 300 characters).</param>
+        /// <param name="dueDate">Task due date (must be in the future).</param>
+        /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
         public TaskBL(long id, string title, string description, DateTime dueDate)
         {
             Title = title;
@@ -29,6 +37,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"Task with title {title} id {id} created successfully.");
         }
 
+        /// <summary>
+        /// Gets or sets the task title.
+        /// </summary>
+        /// <exception cref="ArgumentException">Title length must be between 1 and 50 characters.</exception>
         public string Title
         {
             get => title;
@@ -45,7 +57,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Info($"Task with id {id} title changed to {title}.");
             }
         }
-
+        /// <summary>
+        /// Gets or sets the task description.
+        /// </summary>
+        /// <exception cref="ArgumentException">Description length must not exceed 300 characters.</exception>
         public string Description {
             get => description;
 
@@ -61,11 +76,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Info($"Task with id {id} description changed to {description}.");
             }
         }
-
+        /// <summary>
+        /// Gets the task's unique identifier.
+        /// </summary>
         public long Id { get => id; }
 
+        /// <summary>
+        /// Gets the timestamp at which the task was created.
+        /// </summary>
         public DateTime CreationTime { get => creationTime; }
 
+        /// <summary>
+        /// Gets or sets the task due date.
+        /// </summary>
+        /// <exception cref="ArgumentException">Due date cannot be set to a past time.</exception>
         public DateTime DueDate { 
             get => dueDate; 
             
@@ -82,6 +106,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
         }
 
+        /// <summary>
+        /// Edits the task's title, description, and due‑date in one call.
+        /// </summary>
+        /// <param name="title">New title.</param>
+        /// <param name="description">New description.</param>
+        /// <param name="dueDate">New due date.</param>
         public void EditTask(string title, string description, DateTime dueDate)
         {
             EditTitle(title);

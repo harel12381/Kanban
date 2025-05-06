@@ -17,6 +17,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private Dictionary<string, UserBL> users;
         private AuthFacade authFacade;
 
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UserFacade"/> class.
+        /// </summary>
+        /// <param name="authFacade">Authentication façade used to record log‑in state across the system.</param>
         public UserFacade(AuthFacade authFacade)
         {
             nextID = 0;
@@ -25,6 +30,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             Log.Info("UserFacade initialized.");
         }
 
+        /// <summary>
+        /// Attempts to log an existing user into the system.
+        /// </summary>
+        /// <param name="email">User's e‑mail address.</param>
+        /// <param name="password">Password to verify.</param>
+        /// <returns>The corresponding <see cref="UserBL"/> on successful authentication.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user does not exist or is already logged‑in.</exception>
+        /// <exception cref="ArgumentException">Thrown when the password is incorrect.</exception>
         public UserBL Login(string email, string password)
         {
             Log.Info($"Attempting to log in user with email: {email}");
@@ -64,6 +77,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             }
         }
 
+        /// <summary>
+        /// Registers a new user and automatically logs them in.
+        /// </summary>
+        /// <param name="email">Desired e‑mail address (must be unique).</param>
+        /// <param name="password">Desired password.</param>
+        /// <returns>The newly created <see cref="UserBL"/> instance.</returns>
+        /// <exception cref="InvalidOperationException">Thrown if a user with the same e‑mail already exists.</exception>
+        /// <exception cref="ArgumentException">Propagated from <see cref="UserBL"/> when credentials are invalid.</exception>
         public UserBL Register(string email, string password)
         {
             Log.Info($"Attempting to register user with email: {email}");
@@ -81,6 +102,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             return newUser;
         }
 
+        /// <summary>
+        /// Logs an existing user out of the system.
+        /// </summary>
+        /// <param name="email">E‑mail address of the user to log out.</param>
+        /// <exception cref="InvalidOperationException">Thrown when the user does not exist.</exception>
         public void Logout(string email)
         {
             Log.Info($"Attempting to log out user with email: {email}");
@@ -93,6 +119,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             authFacade.Logout(users[email].Id);
             Log.Info($"User with email {email} successfully logged out.");
         }
+        
+        /// <summary>
+        /// Retrieves the unique ID associated with the specified e‑mail.
+        /// </summary>
+        /// <param name="email">The user's e‑mail address.</param>
+        /// <returns>The numeric user ID.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user does not exist.</exception>
         public long GetUserId(string email)
         {
             return users.ContainsKey(email) ? users[email].Id : throw new InvalidOperationException("user does not exist");
