@@ -21,10 +21,10 @@ namespace BackendTests
         {
             string jsonRes = bs.AddBoard(uid, name);
             Response<BoardSL> res = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes);
-            if (res.errorMsg != null)   
-                return $"FAIL - AddBoard for userID: {uid} and name: {name} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)   
+                return $"FAIL - AddBoard for userID: {uid} and name: {name} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - AddBoard for userID: {uid} and name: {name} Succeeded with return value {res.returnVal}";
+                return $"SUCCESS - AddBoard for userID: {uid} and name: {name} Succeeded with return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -38,10 +38,10 @@ namespace BackendTests
         {
             string jsonRes = bs.DelBoard(uid, bid);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - DelBoard for userID: {uid} and boardID: {bid} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - DelBoard for userID: {uid} and boardID: {bid} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - DelBoard for userID: {uid} and name: {bid} Succeeded with return value {res.returnVal}";
+                return $"SUCCESS - DelBoard for userID: {uid} and name: {bid} Succeeded with return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -57,10 +57,10 @@ namespace BackendTests
         {
             string jsonRes = bs.SetLimitCol(uid, bid, col, limit);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - LimitCol for userID:{uid}, boardID: {bid}, col: {col} and limit: {limit} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - LimitCol for userID:{uid}, boardID: {bid}, col: {col} and limit: {limit} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - LimitCol for userID:{uid}, boardID: {bid}, col: {col} and limit: {limit} Succeeded with return value {res.returnVal}";
+                return $"SUCCESS - LimitCol for userID:{uid}, boardID: {bid}, col: {col} and limit: {limit} Succeeded with return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -74,10 +74,10 @@ namespace BackendTests
         {
             string jsonRes = bs.GetBoard(uid, bid);
             Response<BoardSL> res = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - GetBoard for userID:{uid} and boardID:{bid} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - GetBoard for userID:{uid} and boardID:{bid} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - GetBoard for userID:{uid} and boardID:{bid} Succeeded with return value {res.returnVal}";
+                return $"SUCCESS - GetBoard for userID:{uid} and boardID:{bid} Succeeded with return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -90,10 +90,10 @@ namespace BackendTests
         {
             string jsonRes = bs.ListBoards(uid);
             Response<Dictionary<long, BoardSL>> res = JsonSerializer.Deserialize<Response<Dictionary<long, BoardSL>>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - ListBoards for userID:{uid} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - ListBoards for userID:{uid} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - ListBoards for userID:{uid} Succeeded with return value {res.returnVal}";
+                return $"SUCCESS - ListBoards for userID:{uid} Succeeded with return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -108,10 +108,10 @@ namespace BackendTests
         {
             string jsonRes = bs.ListBoardCol(uid, bid, col);
             Response<Dictionary<long, TaskSL>> res = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - ListBoardCol for userID:{uid} boardID:{bid} and col: {col} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - ListBoardCol for userID:{uid} boardID:{bid} and col: {col} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - ListBoardCol for userID:{uid} boardID:{bid} and col: {col} Succeeded with return value {res.returnVal}";
+                return $"SUCCESS - ListBoardCol for userID:{uid} boardID:{bid} and col: {col} Succeeded with return value {res.ReturnValue}";
         }
 
 
@@ -129,14 +129,14 @@ namespace BackendTests
         public static string RepeatingBoardNameTest(UserService us, BoardService bs)
         {
              Response<UserSL> userResp = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("RepeatingBoardNameTest@email.com", pass));
-             if (userResp.errorMsg != null) 
-                 return $"Error in RepeatingBoardNameTest in Creation of UserSL with arttibutes RepeatingBoardNameTest@email.com, {pass}. with error message: {userResp.errorMsg}";
+             if (userResp.ErrorMessage != null) 
+                 return $"Error in RepeatingBoardNameTest in Creation of UserSL with arttibutes RepeatingBoardNameTest@email.com, {pass}. with error message: {userResp.ErrorMessage}";
             
-            Response<BoardSL> boardResp = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(userResp.returnVal.Id, "BoardName"));
-            if (boardResp.errorMsg != null)
-                return $"Error in RepeatingBoardNameTest in Creation of BoardSL with arttibutes {userResp.returnVal.Id}, BoardName. with error message: {boardResp.errorMsg}";
+            Response<BoardSL> boardResp = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(userResp.ReturnValue.Id, "BoardName"));
+            if (boardResp.ErrorMessage != null)
+                return $"Error in RepeatingBoardNameTest in Creation of BoardSL with arttibutes {userResp.ReturnValue.Id}, BoardName. with error message: {boardResp.ErrorMessage}";
 
-            return AddBoardTest(bs, userResp.returnVal.Id, "BoardName").Contains("Failed") ? "SUCCESS - RepeatingBoardNameTest Sucsess" : "FAIL - RepeatingBoardNameTest Failed";
+            return AddBoardTest(bs, userResp.ReturnValue.Id, "BoardName").Contains("Failed") ? "SUCCESS - RepeatingBoardNameTest Sucsess" : "FAIL - RepeatingBoardNameTest Failed";
         }
 
         /// <summary>
@@ -150,15 +150,15 @@ namespace BackendTests
         public static string SetLimitColTest(UserService us, BoardService bs, TaskService ts)
         {
             Response<UserSL> userResp = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SetLimitColTest@email.com", pass));
-            if (userResp.errorMsg != null)
-                return $"Error in SetLimitColTest in Creation of UserSL with attributes SetLimitColTest@email.com, {pass}. with error message: {userResp.errorMsg}";
+            if (userResp.ErrorMessage != null)
+                return $"Error in SetLimitColTest in Creation of UserSL with attributes SetLimitColTest@email.com, {pass}. with error message: {userResp.ErrorMessage}";
 
-            Response<BoardSL> boardResp = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(userResp.returnVal.Id, "BoardName"));
-            if (boardResp.errorMsg != null)
-                return $"Error in SetLimitColTest in Creation of BoardSL with attributes {userResp.returnVal.Id}, BoardName. with error message: {boardResp.errorMsg}";
+            Response<BoardSL> boardResp = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(userResp.ReturnValue.Id, "BoardName"));
+            if (boardResp.ErrorMessage != null)
+                return $"Error in SetLimitColTest in Creation of BoardSL with attributes {userResp.ReturnValue.Id}, BoardName. with error message: {boardResp.ErrorMessage}";
 
-            UserSL u = userResp.returnVal;
-            BoardSL b = boardResp.returnVal;
+            UserSL u = userResp.ReturnValue;
+            BoardSL b = boardResp.ReturnValue;
             bs.SetLimitCol(u.Id, b.Id, 0, 5);
             for (int i = 0; i < 5; i++)
                 ts.AddTask(u.Id, b.Id, title + i, description + i, dueDate);
@@ -176,14 +176,14 @@ namespace BackendTests
         public static string ColumnLimitDefaultTest(UserService us, BoardService bs)
         {
             Response<UserSL> userResp = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("ColumnLimitTestDefault@email.com", pass));
-            if (userResp.errorMsg != null)
-                return $"Error in ColumnLimitTestDefault in Creation of UserSL with attributes ColumnLimitTestDefault@email.com, {pass}. with error message: {userResp.errorMsg}";
+            if (userResp.ErrorMessage != null)
+                return $"Error in ColumnLimitTestDefault in Creation of UserSL with attributes ColumnLimitTestDefault@email.com, {pass}. with error message: {userResp.ErrorMessage}";
 
-            Response<BoardSL> boardResp = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(userResp.returnVal.Id, "BoardName"));
-            if (boardResp.errorMsg != null)
-                return $"Error in ColumnLimitTestDefault in Creation of BoardSL with attributes {userResp.returnVal.Id}, BoardName. with error message: {boardResp.errorMsg}";
+            Response<BoardSL> boardResp = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(userResp.ReturnValue.Id, "BoardName"));
+            if (boardResp.ErrorMessage != null)
+                return $"Error in ColumnLimitTestDefault in Creation of BoardSL with attributes {userResp.ReturnValue.Id}, BoardName. with error message: {boardResp.ErrorMessage}";
 
-            BoardSL b = boardResp.returnVal;
+            BoardSL b = boardResp.ReturnValue;
             if (b.colLimit[0] == -1 && b.colLimit[1] == -1 && b.colLimit[2] == -1)
                 return "SUCCESS - ColumnLimitTestDefault Sucsess";
             else

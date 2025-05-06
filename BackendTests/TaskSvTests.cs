@@ -26,10 +26,10 @@ namespace BackendTests
             string jsonRes = taskSV.AddTask(userID, boardID, title, description, dueDate);
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
-            if (res.errorMsg != null)
-                return $"FAIL - AddTask for boardID: {boardID} and title: {title} Failed with error message: {res.errorMsg} ,return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - AddTask for boardID: {boardID} and title: {title} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - AddTask for boardID: {boardID} and title: {title} Succeeded with the return value {res.returnVal}";
+                return $"SUCCESS - AddTask for boardID: {boardID} and title: {title} Succeeded with the return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -45,10 +45,10 @@ namespace BackendTests
             string jsonRes = taskSV.DelTask(userID,boardID, taskID);
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
-            if (res.errorMsg != null)
-                return $"FAIL - DelTask for boardID: {boardID} and taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - DelTask for boardID: {boardID} and taskID: {taskID} Failed with error message: {res.ErrorMessage}, return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - DelTask for boardID: {boardID} and taskID: {taskID} Succeeded with the return value {res.returnVal}";
+                return $"SUCCESS - DelTask for boardID: {boardID} and taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -64,10 +64,10 @@ namespace BackendTests
             string jsonRes = taskSV.GetTask(userID, boardID, taskID);
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
-            if (res.errorMsg != null)
-                return $"FAIL - GetTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";            
+            if (res.ErrorMessage != null)
+                return $"FAIL - GetTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.ErrorMessage}, return value:{res.ReturnValue}";            
             else
-                return $"SUCCESS - GetTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.returnVal}";
+                return $"SUCCESS - GetTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
         }
 
 
@@ -84,10 +84,10 @@ namespace BackendTests
             string jsonRes = taskSV.ProgressTask(userID, boardID, taskID);
             Response<object> res = JsonSerializer.Deserialize<Response<object>>(jsonRes);
 
-            if (res.errorMsg != null)
-                return $"FAIL - ProgressTask for boardID: {boardID} and taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - ProgressTask for boardID: {boardID} and taskID: {taskID} Failed with error message: {res.ErrorMessage}, return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - ProgressTask for boardID: {boardID} and taskID: {taskID} Succeeded with the return value {res.returnVal}";
+                return $"SUCCESS - ProgressTask for boardID: {boardID} and taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
         }
 
 
@@ -101,10 +101,10 @@ namespace BackendTests
         {
             string jsonRes = taskSV.GetAllInProgress(userID);
             Response<LinkedList<TaskSL>> res = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes);
-            if (res.errorMsg != null)
-                return $"FAIL - GetAllInProgress for userID: {userID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - GetAllInProgress for userID: {userID} Failed with error message: {res.ErrorMessage}, return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - GetAllInProgress for userID: {userID} Succeeded with the return value {res.returnVal}";
+                return $"SUCCESS - GetAllInProgress for userID: {userID} Succeeded with the return value {res.ReturnValue}";
         }
 
         /// <summary>
@@ -123,10 +123,10 @@ namespace BackendTests
             string jsonRes = taskSV.EditTask(userID, boardID, taskID, title, description, dueDate);
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
-            if (res.errorMsg != null)
-                return $"FAIL - EditTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.errorMsg}, return value:{res.returnVal}";
+            if (res.ErrorMessage != null)
+                return $"FAIL - EditTask for boardID: {boardID}, taskID: {taskID} Failed with error message: {res.ErrorMessage}, return value:{res.ReturnValue}";
             else
-                return $"SUCCESS - EditTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.returnVal}";
+                return $"SUCCESS - EditTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
         }
 
 
@@ -157,30 +157,30 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_1@gmail.com", "Aa111111");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName1");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName1");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if(b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
+            if(b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
 
-            string addTaskJson = taskSV.AddTask(u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            string addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b.ReturnValue.Id, validTitle, validDesc, validDue);
             Response<TaskSL> t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-            if (t.errorMsg != null)
-                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
+            if (t.ErrorMessage != null)
+                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
 
-            string progTaskJson = taskSV.ProgressTask(u.returnVal.Id, b.returnVal.Id, t.returnVal.Id);
+            string progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id);
             Response<object> res1 = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
-            if (res1.errorMsg != null)
-                return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the error message: {res1.errorMsg}";
+            if (res1.ErrorMessage != null)
+                return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the error message: {res1.ErrorMessage}";
 
-            string progTaskJson2 = taskSV.ProgressTask(u.returnVal.Id, b.returnVal.Id, t.returnVal.Id);
+            string progTaskJson2 = taskSV.ProgressTask(u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id);
             Response<object> res2 = JsonSerializer.Deserialize<Response<object>>(progTaskJson2);
-            if (res2.errorMsg != null)
-                return $"On 'ProgressTask' function: Failed to progress to 'done' coloumn, with the error message: {res1.errorMsg}";
+            if (res2.ErrorMessage != null)
+                return $"On 'ProgressTask' function: Failed to progress to 'done' coloumn, with the error message: {res1.ErrorMessage}";
             
-            string editStatus = EditTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id, validTitle2, validDesc2, validDue2);
+            string editStatus = EditTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id, validTitle2, validDesc2, validDue2);
             return editStatus.Contains("Failed") ? "SUCCESS - EditTaskTest succeeded - didn't edit done task." : "FAIL - EditTaskTest failed - did edit a done task!";
         }
 
@@ -196,19 +196,19 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_2@gmail.com", "Bb222222");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName2");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName2");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if (b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
+            if (b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
 
-            string addTaskJson = taskSV.AddTask(u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            string addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b.ReturnValue.Id, validTitle, validDesc, validDue);
             Response<TaskSL> t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-            if (t.errorMsg != null)
-                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
-            return EditTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id, validTitle2, validDesc2, validDue2);
+            if (t.ErrorMessage != null)
+                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
+            return EditTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id, validTitle2, validDesc2, validDue2);
         }
 
         /// <summary>
@@ -222,20 +222,20 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_3@gmail.com", "Cc333333");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName3");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName3");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if (b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
+            if (b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
 
-            string addTaskJson = taskSV.AddTask(u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            string addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b.ReturnValue.Id, validTitle, validDesc, validDue);
             Response<TaskSL> t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-            if (t.errorMsg != null)
-                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
+            if (t.ErrorMessage != null)
+                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
 
-            string editStatus = EditTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id, invalidTitle, invalidDesc, invalidDue);
+            string editStatus = EditTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id, invalidTitle, invalidDesc, invalidDue);
             return editStatus.Contains("Failed") ? "SUCCESS - EditTaskTest succeeded - didn't edit task with wrong input." : "FAIL - EditTaskTest failed - did edit the task with the wrong input!";
         }
 
@@ -252,24 +252,24 @@ namespace BackendTests
             // User creation & validation check. 
             string registerJson = us.Register("bla_4@gmail.com", "Dd444444");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
             // Boards creation & validation checks.
-            string addBoard1Json = bs.AddBoard(u.returnVal.Id, "BoardName1");
+            string addBoard1Json = bs.AddBoard(u.ReturnValue.Id, "BoardName1");
             Response<BoardSL> b1 = JsonSerializer.Deserialize<Response<BoardSL>>(addBoard1Json);
-            if (b1.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b1.errorMsg}";
+            if (b1.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b1.ErrorMessage}";
 
-            string addBoard2Json = bs.AddBoard(u.returnVal.Id, "BoardName2");
+            string addBoard2Json = bs.AddBoard(u.ReturnValue.Id, "BoardName2");
             Response<BoardSL> b2 = JsonSerializer.Deserialize<Response<BoardSL>>(addBoard2Json);
-            if (b2.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b2.errorMsg}";
+            if (b2.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b2.ErrorMessage}";
 
-            string addBoard3Json = bs.AddBoard(u.returnVal.Id, "BoardName3");
+            string addBoard3Json = bs.AddBoard(u.ReturnValue.Id, "BoardName3");
             Response<BoardSL> b3 = JsonSerializer.Deserialize<Response<BoardSL>>(addBoard3Json);
-            if (b3.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b3.errorMsg}";
+            if (b3.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b3.ErrorMessage}";
 
             // Tasks creation & validation checks.
             string addTaskJson, progTaskJson;
@@ -280,45 +280,45 @@ namespace BackendTests
 
                 if (i < 2) // Adding to the first Board
                 {
-                    addTaskJson = taskSV.AddTask(u.returnVal.Id, b1.returnVal.Id, "validTitle1", "validDesc1", validDue);
+                    addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b1.ReturnValue.Id, "validTitle1", "validDesc1", validDue);
                     t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-                    if (t.errorMsg != null)
-                        return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
+                    if (t.ErrorMessage != null)
+                        return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
                     
-                    progTaskJson = taskSV.ProgressTask(u.returnVal.Id, b1.returnVal.Id, t.returnVal.Id);
+                    progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b1.ReturnValue.Id, t.ReturnValue.Id);
                     res = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
-                    if (res.errorMsg != null)
-                        return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the erroe message: {res.errorMsg}";
+                    if (res.ErrorMessage != null)
+                        return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the erroe message: {res.ErrorMessage}";
                     continue;
                 }
 
                 if (i >= 3 && i < 5) // Adding to the second Board
                 {
-                    addTaskJson = taskSV.AddTask(u.returnVal.Id, b2.returnVal.Id, "validTitle2", "validDesc2", validDue);
+                    addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b2.ReturnValue.Id, "validTitle2", "validDesc2", validDue);
                     t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-                    if (t.errorMsg != null)
-                        return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
+                    if (t.ErrorMessage != null)
+                        return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
 
-                    progTaskJson = taskSV.ProgressTask(u.returnVal.Id, b2.returnVal.Id, t.returnVal.Id);
+                    progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b2.ReturnValue.Id, t.ReturnValue.Id);
                     res = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
-                    if (res.errorMsg != null)
-                        return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the erroe message: {res.errorMsg}";
+                    if (res.ErrorMessage != null)
+                        return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the erroe message: {res.ErrorMessage}";
                     continue;
                 }
                 // Adding to the third Board
-               addTaskJson = taskSV.AddTask(u.returnVal.Id, b3.returnVal.Id, "validTitle3", "validDesc3", validDue);
+               addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b3.ReturnValue.Id, "validTitle3", "validDesc3", validDue);
                 t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-                if (t.errorMsg != null)
-                    return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
+                if (t.ErrorMessage != null)
+                    return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
 
                 if (i == 8) continue; // Won't progress the final task
 
-                progTaskJson = taskSV.ProgressTask(u.returnVal.Id, b3.returnVal.Id, t.returnVal.Id);
+                progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b3.ReturnValue.Id, t.ReturnValue.Id);
                 res = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
-                if (res.errorMsg != null)
-                    return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the erroe message: {res.errorMsg}";
+                if (res.ErrorMessage != null)
+                    return $"On 'ProgressTask' function: Failed to progress to 'in progress' coloumn, with the erroe message: {res.ErrorMessage}";
             }
-            return GetAllInProgressTest(taskSV, u.returnVal.Id);
+            return GetAllInProgressTest(taskSV, u.ReturnValue.Id);
         }
 
 
@@ -333,14 +333,14 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_5@gmail.com", "Ee555555");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if (b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
-            return AddTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            if (b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
+            return AddTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id, validTitle, validDesc, validDue);
         }
 
 
@@ -355,15 +355,15 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_5b@gmail.com", "Ee555555");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if (b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
+            if (b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
             
-            string addStatus = AddTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, invalidTitle, invalidDesc, invalidDue);
+            string addStatus = AddTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id, invalidTitle, invalidDesc, invalidDue);
             return addStatus.Contains("Failed") ? "SUCCESS - AddTaskTest succeeded - didn't add the task." : "FAIL - AddTaskTest failed - did edit the task!";
         }
 
@@ -380,19 +380,19 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_6@gmail.com", "Ff666666");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if (b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
+            if (b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
 
-            string addTaskJson = taskSV.AddTask(u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            string addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b.ReturnValue.Id, validTitle, validDesc, validDue);
             Response<TaskSL> t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-            if (t.errorMsg != null)
-                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
-            return GetTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id,t.returnVal.Id);
+            if (t.ErrorMessage != null)
+                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
+            return GetTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id,t.ReturnValue.Id);
         }
 
 
@@ -408,20 +408,20 @@ namespace BackendTests
         {
             string registerJson = us.Register("bla_6b@gmail.com", "Ff666666");
             Response<UserSL> u = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-            if (u.errorMsg != null)
-                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.errorMsg}";
+            if (u.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {u.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(u.returnVal.Id, "BoardName");
+            string addBoardJson = bs.AddBoard(u.ReturnValue.Id, "BoardName");
             Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
-            if (b.errorMsg != null)
-                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.errorMsg}";
+            if (b.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b.ErrorMessage}";
 
-            string addTaskJson = taskSV.AddTask(u.returnVal.Id, b.returnVal.Id, validTitle, validDesc, validDue);
+            string addTaskJson = taskSV.AddTask(u.ReturnValue.Id, b.ReturnValue.Id, validTitle, validDesc, validDue);
             Response<TaskSL> t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
-            if (t.errorMsg != null)
-                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.errorMsg}";
+            if (t.ErrorMessage != null)
+                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
 
-            string getStatus = GetTaskTest(taskSV, u.returnVal.Id, b.returnVal.Id, t.returnVal.Id - 1);
+            string getStatus = GetTaskTest(taskSV, u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id - 1);
             return getStatus.Contains("Failed") ? "SUCCESS - GetTaskTest succeeded - wasn't able to get a task." : "FAIL - GetTaskTest failed - did get a task!";
         }
     }
