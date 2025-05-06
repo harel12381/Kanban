@@ -5,16 +5,21 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
+using log4net;
+using System.Reflection;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class TaskService
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private BoardFacade boards;
 
         internal TaskService(BoardFacade boards)
         {
             this.boards = boards;
+            Log.Info("TaskService initizied");
         }
 
         public string AddTask(long userID, long boardID, string title, string descripition, DateTime dueDate)

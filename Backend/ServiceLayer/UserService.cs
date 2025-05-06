@@ -5,14 +5,19 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
+using log4net;
+using System.Reflection;
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class UserService
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private readonly UserFacade userFacade;
         internal UserService(UserFacade userFacade)
         {
             this.userFacade = userFacade;
+            Log.Info("UserService initilized");
         }
         public string Register(string email, string pass) 
         {

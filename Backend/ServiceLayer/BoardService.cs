@@ -5,15 +5,20 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
+using log4net;
+using System.Reflection;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     public class BoardService
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private BoardFacade boards;
         internal BoardService(BoardFacade boards)
         {
             this.boards = boards;
+            Log.Info($"BoardService Initilized");
         }
         public string AddBoard(long userID, string name) 
         {
@@ -24,6 +29,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch(Exception e)
             {
+                Log.Error($"Critical error: Creation of board  with name {name} for user-ID {userID} failed, with error {e.Message}");
                 return JsonSerializer.Serialize(new Response<BoardSL>(e.Message));
             }
             return JsonSerializer.Serialize(new Response<BoardSL>(newBoard));
