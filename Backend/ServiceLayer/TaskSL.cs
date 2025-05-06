@@ -7,18 +7,50 @@ using IntroSE.Kanban.Backend.BusinessLayer.Board;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
+    /// <summary>
+    /// Service‑layer <strong>data‑transfer object</strong> (DTO) that represents a task when published
+    /// to clients. It mirrors the state of a <see cref="TaskBL"/> instance but carries <em>no</em>
+    /// business logic and is therefore safe to serialize directly to JSON.
+    /// </summary>
     public class TaskSL
     {
         private long id;
+       
+        /// <summary>
+        /// Task title (1‑50 characters).
+        /// </summary>
         public string Title { get; set; }
+        
+        /// <summary>
+        /// Task description (≤ 300 characters).
+        /// </summary>
         public string Description { get; set; }
+        
+        /// <summary>
+        /// Timestamp at which the task was created in the business layer.
+        /// </summary>
         public DateTime CreationTime { get; set; }
+
+        /// <summary>
+        /// Task due date.
+        /// </summary>
         public DateTime DueDate { get; set; }
+
+        /// <summary>
+        /// Unique task identifier.
+        /// </summary>
         public long Id { get => id; set { this.id = value; } }
 
-        //for Json deserialization
-        public TaskSL() { }
-        
+
+        /// <summary>
+        /// Parameterless constructor needed for JSON deserialization.
+        /// </summary>
+        public TaskSL() { }//for Json deserialization
+
+        /// <summary>
+        /// Initializes a new <see cref="TaskSL"/> from a business‑layer <see cref="TaskBL"/>.
+        /// </summary>
+        /// <param name="task">Source task.</param>
         internal TaskSL(TaskBL task)
         {
             this.id = task.Id;
