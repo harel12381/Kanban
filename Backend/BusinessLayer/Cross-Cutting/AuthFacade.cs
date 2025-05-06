@@ -9,6 +9,11 @@ using log4net.Config;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
 {
+    /// <summary>
+    /// Provides an in‑memory authentication/authorization registry that tracks whether each user ID
+    /// is currently logged‑in. The façade is shared across business components to enforce login checks
+    /// before executing privileged actions.
+    /// </summary>
     internal class AuthFacade
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
