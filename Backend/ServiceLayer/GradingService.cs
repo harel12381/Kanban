@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Microsoft.VisualBasic;
 
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
@@ -49,10 +52,16 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     /// </summary>
     public class GradingService
     {
-
+        private ServiceFactory sv;
+        private UserService userService;
+        private BoardService boardService;
+        private TaskService taskService;
         public GradingService()
         {
-            throw new NotImplementedException();
+            this.sv = new ServiceFactory();
+            this.userService = sv.UserService;
+            this.boardService = sv.BoardService;
+            this.taskService = sv.TaskService;
         }
 
 
@@ -64,7 +73,13 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string Register(string email, string password)
         {
-            throw new NotImplementedException();
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(userService.Register(email, password));
+            if (res.ErrorMessage != null || res.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
 
@@ -76,7 +91,13 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with the user's email, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string Login(string email, string password)
         {
-            throw new NotImplementedException();
+            Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(userService.Login(email, password));
+            if (res.ErrorMessage != null || res.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>(email));
         }
 
 
@@ -87,7 +108,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string Logout(string email)
         {
-            throw new NotImplementedException();
+            return userService.Logout(email);
         }
 
         /// <summary>
@@ -100,7 +121,19 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string LimitColumn(string email, string boardName, int columnOrdinal, int limit)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            return boardService.SetLimitCol(res.ReturnValue, res2.ReturnValue, columnOrdinal, limit);
         }
 
         /// <summary>
@@ -112,8 +145,34 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with the column's limit, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string GetColumnLimit(string email, string boardName, int columnOrdinal)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            string jsonRes3 = boardService.GetBoard(res.ReturnValue, res2.ReturnValue);
+            Response<BoardSL> res3 = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>(res3.ReturnValue.colLimit[columnOrdinal]));        
         }
+
+
 
 
         /// <summary>
@@ -125,7 +184,24 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with the column's name, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string GetColumnName(string email, string boardName, int columnOrdinal)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>(((ColumnEnum)columnOrdinal).ToString()));
         }
 
 
@@ -140,7 +216,26 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string AddTask(string email, string boardName, string title, string description, DateTime dueDate)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            string jsonRes3 = taskService.AddTask(res.ReturnValue, res2.ReturnValue, title, description, dueDate);
+            Response<TaskSL> res3 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
 
@@ -155,7 +250,38 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string UpdateTaskDueDate(string email, string boardName, int columnOrdinal, int taskId, DateTime dueDate)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
+            Response<TaskSL> res3 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            string jsonRes4 = taskService.EditTask(res.ReturnValue, res2.ReturnValue, taskId, res3.ReturnValue.Title, res3.ReturnValue.Description, dueDate);
+            Response<TaskSL> res4 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes4);
+            if (res4.ErrorMessage != null || res4.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res4.ErrorMessage, res4.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
 
@@ -170,7 +296,38 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string UpdateTaskTitle(string email, string boardName, int columnOrdinal, int taskId, string title)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
+            Response<TaskSL> res3 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            string jsonRes4 = taskService.EditTask(res.ReturnValue, res2.ReturnValue, taskId, title, res3.ReturnValue.Description, res3.ReturnValue.DueDate);
+            Response<TaskSL> res4 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes4);
+            if (res4.ErrorMessage != null || res4.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res4.ErrorMessage, res4.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
 
@@ -185,7 +342,38 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string UpdateTaskDescription(string email, string boardName, int columnOrdinal, int taskId, string description)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
+            Response<TaskSL> res3 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            string jsonRes4 = taskService.EditTask(res.ReturnValue, res2.ReturnValue, taskId, res3.ReturnValue.Title, description,res3.ReturnValue.DueDate);
+            Response<TaskSL> res4 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes4);
+            if (res4.ErrorMessage != null || res4.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res4.ErrorMessage, res4.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
 
@@ -199,7 +387,31 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string AdvanceTask(string email, string boardName, int columnOrdinal, int taskId)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
+            Response<TaskSL> res3 = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            return taskService.ProgressTask(res.ReturnValue, res2.ReturnValue, taskId);
         }
 
 
@@ -212,7 +424,41 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with a list of the column's tasks, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string GetColumn(string email, string boardName, int columnOrdinal)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
+            string jsonRes3 = boardService.ListBoardCol(res.ReturnValue, res2.ReturnValue, columnOrdinal);
+            Response<Dictionary<long, TaskSL>> res3 = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
+            }
+
+            Dictionary<long, TaskSL> tasks = res3.ReturnValue;
+            TaskSL[] tasksArray = new TaskSL[tasks.Count];
+
+            int i = 0;
+            foreach (TaskSL task in tasks.Values)
+            {
+                tasksArray[i] = task;
+                i++;
+            }
+            
+            return JsonSerializer.Serialize(new Response<object>(tasksArray));
         }
 
 
@@ -224,7 +470,20 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string CreateBoard(string email, string name)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            string jsonRes2 = boardService.AddBoard(res.ReturnValue, name);
+            Response<BoardSL> res2 = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes2);
+            if (res2.ErrorMessage != null || res2.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
         }
 
 
@@ -236,7 +495,19 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string DeleteBoard(string email, string name)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, name));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            return boardService.DelBoard(res.ReturnValue, res2.ReturnValue);
         }
 
 
@@ -247,7 +518,37 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with a list of the in-progress tasks of the user, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string InProgressTasks(string email)
         {
-            throw new NotImplementedException();
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+            }
+
+            string jsonRes2 = boardService.GetAllInProgress(res.ReturnValue);
+            Response<Dictionary<long, TaskSL>> res2 = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonRes2);
+            if (res2.ErrorMessage != null || res2.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
+            }
+
+            Dictionary<long, TaskSL> tasks = res2.ReturnValue;
+            TaskSL[] tasksArray = new TaskSL[tasks.Count];
+
+            int i = 0;
+            foreach (TaskSL task in tasks.Values)
+            {
+                tasksArray[i] = task;
+                i++;
+            }
+
+            return JsonSerializer.Serialize(new Response<object>(tasksArray));
+        }
+
+                private enum ColumnEnum
+        {
+            Backlog = 0,
+            InProgress = 1,
+            Done = 2
         }
     }
 }
