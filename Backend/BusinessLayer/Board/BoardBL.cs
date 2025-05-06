@@ -9,6 +9,10 @@ using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
+    /// <summary>
+    /// Represents a Kanban board business layer object.
+    /// Handles tasks distribution across three columns: Backlog(0), In‑Progress(1) and Done(2).
+    /// </summary>
     internal class BoardBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);

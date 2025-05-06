@@ -10,6 +10,11 @@ using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
+    /// <summary>
+    /// Facade responsible for all board‑related operations that originate from the Service‑Layer.
+    /// It aggregates every <see cref="BoardBL"/> belonging to a user, validates that the caller is logged‑in
+    /// via <see cref="AuthFacade"/>, and delegates the actual work to the underlying business objects.
+    /// </summary>
     internal class BoardFacade
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);

@@ -9,6 +9,11 @@ using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
+    /// <summary>
+    /// Business‑layer representation of a Kanban task.
+    /// Handles validation of its core fields (title, description, due‑date) and
+    /// emits log4net events for every mutating operation.
+    /// </summary>
     internal class TaskBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);

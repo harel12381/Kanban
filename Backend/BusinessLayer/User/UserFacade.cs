@@ -9,6 +9,11 @@ using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
+    /// <summary>
+    /// Facade responsible for user‑related operations such as registration, log‑in/out and ID lookup.
+    /// It maintains an in‑memory map of <see cref="UserBL"/> objects and coordinates authentication
+    /// state with the shared <see cref="AuthFacade"/>.
+    /// </summary>
     internal class UserFacade
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);

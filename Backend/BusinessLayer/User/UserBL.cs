@@ -9,6 +9,11 @@ using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
 {
+    /// <summary>
+    /// Business‑layer representation of a system user.<br/>
+    /// Validates credentials, handles authentication state via <see cref="Login"/>, and supports
+    /// user‑initiated password changes.
+    /// </summary>
     internal class UserBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
