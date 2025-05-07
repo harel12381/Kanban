@@ -488,21 +488,17 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
 
             string jsonRes3 = boardService.ListBoardCol(res.ReturnValue, res2.ReturnValue, columnOrdinal);
-            Response<LinkedList<TaskSL>> res3 = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes3);
-            if (res3.ErrorMessage != null)
+            Response<Dictionary<long, TaskSL>> res3 = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonRes3);
+            if (res3.ErrorMessage != null || res3.ReturnValue == null)
             {
-                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage));
-            }
-            if (res3.ReturnValue == null)
-            {
-                return JsonSerializer.Serialize(new Response<object>("There was an erorr in get column"));
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage, res3.ReturnValue));
             }
 
-            LinkedList<TaskSL> tasks = res3.ReturnValue;
+            Dictionary<long, TaskSL> tasks = res3.ReturnValue;
             TaskSL[] tasksArray = new TaskSL[tasks.Count];
 
             int i = 0;
-            foreach (TaskSL task in tasks)
+            foreach (TaskSL task in tasks.Values)
             {
                 tasksArray[i] = task;
                 i++;
