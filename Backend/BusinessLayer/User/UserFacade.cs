@@ -45,7 +45,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <exception cref="ArgumentException">Thrown when the password is incorrect.</exception>
         public UserBL Login(string email, string password)
         {
-            email = email.ToLowerInvariant();
             Log.Info($"Attempting to log in user with email: {email}");
             if (!users.ContainsKey(email))
             {
@@ -93,7 +92,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <exception cref="ArgumentException">Propagated from <see cref="UserBL"/> when credentials are invalid.</exception>
         public UserBL Register(string email, string password)
         {
-            email = email.ToLowerInvariant();
             Log.Info($"Attempting to register user with email: {email}");
             if (users.ContainsKey(email))
             {
@@ -102,7 +100,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             }
 
             UserBL newUser = new UserBL(nextID, email, password);
-            users[newUser.Email] = newUser;
+            users[email] = newUser;
             authFacade.Login(newUser.Id);
             nextID++;
             Log.Info($"User with email {email} successfully registered with ID {newUser.Id}.");
@@ -116,7 +114,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <exception cref="InvalidOperationException">Thrown when the user does not exist.</exception>
         public void Logout(string email)
         {
-            email = email.ToLowerInvariant();
             Log.Info($"Attempting to log out user with email: {email}");
             if (!users.ContainsKey(email))
             {
@@ -136,7 +133,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <exception cref="InvalidOperationException">Thrown when the user does not exist.</exception>
         public long GetUserId(string email)
         {
-            email = email.ToLowerInvariant();
             if (!users.ContainsKey(email))
             {
                 Log.Error($"Critical error: User ID retrieval failed: User with email {email} does not exist.");
