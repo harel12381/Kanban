@@ -64,7 +64,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                     Log.Error($"Critical error: Creation of user failed, email {value} is invalid (length).");
                     throw new ArgumentException("Invalid email length.", nameof(value));
                 }
-
+                
+                if (value.Contains(' '))
+                {
+                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid (whitespace).");
+                    throw new ArgumentException("Email must not contain whitespace.", nameof(value));
+                }
+                
                 int at = value.IndexOf('@');
                 if (at <= 0 || at != value.LastIndexOf('@') || at == value.Length - 1)
                 {
