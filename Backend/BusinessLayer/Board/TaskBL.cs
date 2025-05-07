@@ -52,6 +52,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             set
             {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    Log.Error("Critical error: Creation/Edit of task failed, description is empty or whitespace.");
+                    throw new ArgumentException("Title cannot be empty or whitespace.");
+                }
+
                 if (value.Length < 1 || value.Length > 50)
                 {
                     Log.Error($"Critical error: Creation/Edit of task failed, title {value} is invalid.");
@@ -71,12 +77,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             set
             {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    Log.Error("Critical error: Creation/Edit of task failed, description is empty or whitespace.");
+                    throw new ArgumentException("Description cannot be empty or whitespace.");
+                }
+
                 if (value.Length > 300)
                 {
-                    Log.Error($"Critical error: Creation/Edit of task failed, description {value} is invalid.");
+                    Log.Error($"Critical error: Creation/Edit of task failed, description '{value}' is too long.");
                     throw new ArgumentException("Description not valid");
                 }
-                
+
                 description = value;
                 Log.Info($"Task with id {id} description changed to {description}.");
             }
