@@ -203,7 +203,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<object>(((ColumnEnum)columnOrdinal).ToString()));
         }
 
-
+                
         /// <summary>
         /// This method adds a new task.
         /// </summary>
@@ -523,18 +523,18 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
             }
 
-            string jsonRes2 = boardService.GetAllInProgress(res.ReturnValue);
-            Response<Dictionary<long, TaskSL>> res2 = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonRes2);
+            string jsonRes2 = taskService.GetAllInProgress(res.ReturnValue);
+            Response<LinkedList<TaskSL>> res2 = JsonSerializer.Deserialize<Response<LinkedList<TaskSL>>>(jsonRes2);
             if (res2.ErrorMessage != null || res2.ReturnValue == null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage, res2.ReturnValue));
             }
 
-            Dictionary<long, TaskSL> tasks = res2.ReturnValue;
+            LinkedList<TaskSL> tasks = res2.ReturnValue;
             TaskSL[] tasksArray = new TaskSL[tasks.Count];
 
             int i = 0;
-            foreach (TaskSL task in tasks.Values)
+            foreach (TaskSL task in tasks)
             {
                 tasksArray[i] = task;
                 i++;
