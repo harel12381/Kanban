@@ -55,7 +55,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             get => name; 
             set
             {
-                if (value == null || value.Length == 0)
+
+                if (string.IsNullOrWhiteSpace(value))
                 {
                     Log.Error($"Critical error: Creation of board failed, name {value} is invalid.");
                     throw new ArgumentException("Name is invalid");
