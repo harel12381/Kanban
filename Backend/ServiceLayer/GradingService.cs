@@ -93,7 +93,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(userService.Login(email, password));
             if (res.ErrorMessage != null || res.ReturnValue == null)
             {
-                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage, res.ReturnValue));
+                return JsonSerializer.Serialize(new Response<object>(null ,res.ErrorMessage));
             }
 
             return JsonSerializer.Serialize(new Response<object>(email));
@@ -543,7 +543,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<object>(tasksArray));
         }
 
-                private enum ColumnEnum
+        private enum ColumnEnum
         {
             Backlog = 0,
             InProgress = 1,
