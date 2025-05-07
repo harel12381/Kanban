@@ -156,7 +156,28 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             return JsonSerializer.Serialize(new Response<Dictionary<long, TaskSL>>(list));
         }
-        
+
+        /// <summary>
+        /// Lists all tasks that at InProgress of a user.
+        /// </summary>
+        /// <param name="userID">User identifier.</param>
+        /// <returns>JSON response containing a dictionary of task IDs to TaskSL DTOs.</returns>
+        public string GetAllInProgress(long userID)
+        {
+            Dictionary<long, TaskSL> list = new();
+            try
+            {
+                foreach (TaskBL task in boards.GetAllInProgress(userID))
+                    list[task.Id] = new TaskSL(task);
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<Dictionary<long, TaskSL>>(e.Message));
+            }
+            return JsonSerializer.Serialize(new Response<Dictionary<long, TaskSL>>(list));
+        }
+
+
         /// <summary>
         /// Returns a board's ID by its name.
         /// </summary>
