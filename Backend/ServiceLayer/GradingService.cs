@@ -217,7 +217,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<object>(null, columnNames[columnOrdinal]));
         }
 
-
+                
         /// <summary>
         /// This method adds a new task.
         /// </summary>
