@@ -49,24 +49,41 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// Gets the immutable user identifier.
         /// </summary>
         public long Id { get => id; }
-        
+
         /// <summary>
         /// Gets or sets the user's e‑mail address.
         /// </summary>
         /// <exception cref="ArgumentException">Thrown when the supplied address is not in a valid format.</exception>
-        public string Email 
-        { 
-            get => email; 
-            set 
+        public string Email
+        {
+            get => email;
+            set
             {
-                if (!value.Contains('@') || !value.Contains('.') || value.Length < 3)
+                if (string.IsNullOrWhiteSpace(value) || value.Length < 3 || value.Length > 254)
                 {
-                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid.");
-                    throw new ArgumentException("email must be of sort \"name@mail.postfix\"");
+                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid (length).");
+                    throw new ArgumentException("Invalid email length.", nameof(value));
                 }
-                email = value;
-            } 
+
+                int at = value.IndexOf('@');
+                if (at <= 0 || at != value.LastIndexOf('@') || at == value.Length - 1)
+                {
+                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid ('@' position).");
+                    throw new ArgumentException("Email must contain a single '@' in the correct position.", nameof(value));
+                }
+
+                string domain = value.Substring(at + 1);
+                int dot = domain.IndexOf('.');
+                if (dot <= 0 || dot == domain.Length - 1)
+                {
+                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid (domain part).");
+                    throw new ArgumentException("Domain must contain a '.' in the correct position.", nameof(value));
+                }
+
+                email = value.ToLowerInvariant();
+            }
         }
+
 
         /// <summary>
         /// Attempts to log the user in by validating the supplied password.
