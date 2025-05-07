@@ -93,10 +93,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             Response<UserSL> res = JsonSerializer.Deserialize<Response<UserSL>>(userService.Login(email, password));
             if (res.ErrorMessage != null || res.ReturnValue == null)
             {
-                return JsonSerializer.Serialize(new Response<object>(null ,res.ErrorMessage));
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            return JsonSerializer.Serialize(new Response<object>(email));
+            return JsonSerializer.Serialize(new Response<object>(null ,email));
         }
 
 
