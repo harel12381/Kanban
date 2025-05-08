@@ -152,6 +152,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with the column's limit, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string GetColumnLimit(string email, string boardName, int columnOrdinal)
         {
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+            
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
@@ -162,11 +168,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string jsonRes3 = boardService.GetBoard(res.ReturnValue, res2.ReturnValue);
@@ -195,6 +196,11 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with the column's name, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string GetColumnName(string email, string boardName, int columnOrdinal)
         {
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+            
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
@@ -205,11 +211,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string[] columnNames = { "backlog", "in progress", "done" };
@@ -267,6 +268,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string UpdateTaskDueDate(string email, string boardName, int columnOrdinal, int taskId, DateTime dueDate)
         {
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+            
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
@@ -277,11 +284,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
@@ -321,6 +323,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string UpdateTaskTitle(string email, string boardName, int columnOrdinal, int taskId, string title)
         {
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+            
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
@@ -331,11 +339,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
@@ -375,6 +378,11 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string UpdateTaskDescription(string email, string boardName, int columnOrdinal, int taskId, string description)
         {
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
@@ -385,11 +393,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
@@ -428,6 +431,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string AdvanceTask(string email, string boardName, int columnOrdinal, int taskId)
         {
+
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
+            
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
@@ -438,11 +447,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string jsonRes3 = taskService.GetTask(res.ReturnValue, res2.ReturnValue, taskId);
@@ -469,6 +473,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>A response with a list of the column's tasks, unless an error occurs (see <see cref="GradingService"/>)</returns>
         public string GetColumn(string email, string boardName, int columnOrdinal)
         {
+            if (columnOrdinal < 0 || columnOrdinal > 2)
+            {
+                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
+            }
 
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
@@ -480,11 +488,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
-            }
-
-            if (columnOrdinal < 0 || columnOrdinal > 2)
-            {
-                return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
 
             string jsonRes3 = boardService.ListBoardCol(res.ReturnValue, res2.ReturnValue, columnOrdinal);
