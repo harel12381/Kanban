@@ -1,0 +1,71 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.BusinessLayer.Board;
+using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
+using IntroSE.Kanban.Backend.BusinessLayer.User;
+using log4net;
+
+namespace IntroSE.Kanban.Backend.ServiceLayer
+{
+    /// <summary>
+    /// Dependency‑injection helper that wires together all facades (<see cref="AuthFacade"/>,
+    /// <see cref="UserFacade"/>, <see cref="BoardFacade"/>) and their corresponding service‑layer
+    /// wrappers (<see cref="UserService"/>, <see cref="BoardService"/>, <see cref="TaskService"/>).
+    /// Consumer code obtains an instance of this factory and accesses the strongly‑typed Service
+    /// properties to interact with the backend.
+    /// </summary>
+    public class ServiceFactory
+    {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
+        private AuthFacade authFacade;
+        private UserFacade userFacade;
+        private BoardFacade boardFacade;
+
+        private TaskService taskService;
+        private UserService userService;
+        private BoardService boardService;
+
+        /// <summary>
+        /// Initializes the full object graph of facades and services.
+        /// </summary>
+        public ServiceFactory()
+        {
+            authFacade = new AuthFacade();
+            userFacade = new UserFacade(authFacade);
+            boardFacade = new BoardFacade(authFacade);
+
+            taskService = new TaskService(boardFacade);
+            userService = new UserService(userFacade);
+            boardService = new BoardService(boardFacade);
+            Log.Info("ServiceFactory initilized");
+        }
+
+        /// <summary>
+        /// Provides access to task‑related service operations.
+        /// </summary>
+        public TaskService TaskService
+        {
+            get => taskService;
+        }
+        /// <summary>
+        /// Provides access to user‑related service operations.
+        /// </summary>
+        public UserService UserService
+        {
+            get => userService; 
+        }
+
+        /// <summary>
+        /// Provides access to board‑related service operations.
+        /// </summary>
+        public BoardService BoardService
+        {
+            get => boardService;
+        }
+    }
+}

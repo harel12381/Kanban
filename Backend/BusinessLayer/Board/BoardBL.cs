@@ -1,0 +1,252 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+using log4net;
+using Microsoft.VisualBasic;
+
+namespace IntroSE.Kanban.Backend.BusinessLayer.Board
+{
+    /// <summary>
+    /// Represents a Kanban board business layer object.
+    /// Handles tasks distribution across three columns: Backlog(0), In‑Progress(1) and Done(2).
+    /// </summary>
+    internal class BoardBL
+    {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly long boardID;
+        private string name;
+        private int[] colLim; 
+        private long nextTaskID;
+        private Dictionary<long, TaskBL>[] columns;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BoardBL"/> class.
+        /// </summary>
+        /// <param name="id">Unique identifier that will be exposed via the <see cref="Id"/> property.</param>
+        /// <param name="name">Human‑readable name for the board.</param>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is null or empty.</exception>
+        public BoardBL(long id, string name)
+        {
+            this.boardID = id;
+            Name = name;
+            colLim = new int[3];           
+            for (int i = 0; i < colLim.Length; i++)
+                colLim[i] = -1;
+            columns = new Dictionary<long, TaskBL>[3];
+            for (int i = 0; i < columns.Length; i++)
+                columns[i] = new Dictionary<long, TaskBL>();
+            nextTaskID = 0;
+            Log.Info($"Board with name {name} and id {boardID} created successfully.");
+        }
+        
+        /// <summary>
+        /// Gets the unique identifier of the board.
+        /// </summary>
+        public long Id { get => boardID; }
+
+        /// <summary>
+        /// Gets or sets the board's name.
+        /// </summary>
+        /// <exception cref="ArgumentException">Thrown when setting an invalid name value.</exception>
+        public string Name { 
+            get => name; 
+            set
+            {
+
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    Log.Error($"Critical error: Creation of board failed, name {value} is invalid.");
+                    throw new ArgumentException("Name is invalid");
+                }
+                name = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets the per‑column task limits.
+        /// A value of -1 indicates no limit.
+        /// Index <c>i</c> corresponds to column <c>i</c>.
+        /// </summary>
+        public int[] ColLim { get => colLim;}
+
+        /// <summary>
+        /// Adds a new task to the Backlog column (ordinal 0).
+        /// </summary>
+        /// <param name="title">Task title (1‑50 chars).</param>
+        /// <param name="description">Task description (&lt;=300 chars).</param>
+        /// <param name="dueDate">Task due date (must be in the future).</param>
+        /// <returns>The newly created <see cref="TaskBL"/> instance.</returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the Backlog column is at its limit as defined in <see cref="SetColLimit"/>.
+        /// </exception>
+        public TaskBL AddTask (string title, string description, DateTime dueDate)
+        {
+            if (colLim[0] != -1 && columns[0].Count >= colLim[0])
+            {
+                Log.Error($"Critical error: Creation of task failed, column backlog is full.");
+                throw new InvalidOperationException("Too many tasks!");
+            }
+            TaskBL newTask = new TaskBL(nextTaskID, title, description, dueDate);
+            columns[0].Add(nextTaskID, newTask);
+            Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
+            nextTaskID++;
+            return newTask;
+        }
+
+        /// <summary>
+        /// Edits an existing task's title, description and due date.
+        /// </summary>
+        /// <param name="taskId">Identifier of the task to edit.</param>
+        /// <param name="dueDate">New due date (must not be in the past).</param>
+        /// <param name="title">New title.</param>
+        /// <param name="description">New description.</param>
+        /// <returns>The updated <see cref="TaskBL"/> instance.</returns>
+        /// <exception cref="ArgumentException">Thrown when attempting to edit a task that is already in the Done column.</exception>
+        /// <exception cref="KeyNotFoundException">Thrown when <paramref name="taskId"/> does not exist.</exception>
+        public TaskBL EditTask(long taskId, DateTime dueDate, string title, string description)
+        {
+            if (columns[2].ContainsKey(taskId))
+            {
+                Log.Error($"Critical error: Edit of task failed, task {taskId} is done.");
+                throw new ArgumentException("A task that is done cannot be editted.");
+            }
+            TaskBL toEdit;
+            for (int i = 0; i < columns.Length-1; i++)
+                if (columns[i].ContainsKey(taskId))
+                {
+                    toEdit = columns[i][taskId];
+                    toEdit.EditTask(title, description, dueDate);
+                    Log.Info($"Task with id {taskId} in board {Name} id {Id} edited successfully.");
+                    return toEdit;
+                }
+            Log.Error($"Critical error: Edit of task failed, task {taskId} does not exist.");
+            throw new KeyNotFoundException("Task does not exist in the board.");
+        }
+
+        /// <summary>
+        /// Deletes a task from the board regardless of its column.
+        /// </summary>
+        /// <param name="taskId">Identifier of the task to delete.</param>
+        /// <exception cref="InvalidOperationException">Thrown when the task does not exist.</exception>
+        public void DelTask(long taskId)
+        {
+            for (int i = 0; i < columns.Length; i++)
+            {
+                if (columns[i].ContainsKey(taskId))
+                {
+                    columns[i].Remove(taskId);
+                    Log.Info($"Task with id {taskId} in board {Name} id {Id} deleted successfully.");
+                    return;
+                }
+            }
+            Log.Error($"Critical error: Deletion of task failed, task {taskId} does not exist.");
+            throw new InvalidOperationException("Task does not exist in the board");
+        }
+
+        /// <summary>
+        /// Moves a task to the next column in the workflow.
+        /// </summary>
+        /// <param name="taskId">Identifier of the task to progress.</param>
+        /// <exception cref="ArgumentException">Thrown when the task is already in the Done column.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the task does not exist.</exception>
+        public void ProgressTask (long taskId)
+        {
+            if (columns[2].ContainsKey(taskId))
+            {
+                Log.Error($"Critical error: Progression of task failed, task {taskId} is done.");
+                throw new ArgumentException("Cannot progres a task on the last column.");
+            }
+
+            if (!columns[0].ContainsKey(taskId) && !columns[1].ContainsKey(taskId))
+            {
+                Log.Error($"Critical error: Progression of task failed, task {taskId} does not exist.");
+                throw new InvalidOperationException("Task does not exist in the board.");
+            }
+            
+            for (int i = 0;i < columns.Length-1;i++)
+            {
+                if (columns[i].ContainsKey(taskId))
+                {
+                    columns[i + 1].Add(taskId, columns[i][taskId]);
+                    columns[i].Remove(taskId);
+                    Log.Info($"Task with id {taskId} in board {Name} id {Id} progressed successfully.");
+                    return;
+                }
+            } 
+        }
+
+        /// <summary>
+        /// Retrieves all tasks in a specific column.
+        /// </summary>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <returns>
+        /// A dictionary mapping task identifiers to <see cref="TaskBL"/> objects that reside in the requested column.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">Thrown when <paramref name="col"/> is outside the valid range.</exception>
+        public Dictionary<long, TaskBL> ListBoardCol (int col)
+        {
+            if (col < 0 || col > 2)
+            {
+                Log.Error($"Critical error: Listing of column failed in board {Name} id {Id}, column {col} does not exist.");
+                throw new InvalidOperationException("Column number not in range");
+            }
+            Log.Info($"Listing column {col} in board {Name} id {Id}.");
+            return columns[col];
+        }
+
+        /// <summary>
+        /// Sets the maximum number of tasks allowed in a column.
+        /// </summary>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <param name="lim">The new limit. A value of -1 removes the limit.</param>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="col"/> is outside the valid range or <paramref name="lim"/> is non‑positive.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the new limit is lower than the current number of tasks in the column.
+        /// </exception>
+        public void SetColLimit(int col, int lim) 
+        {
+            if (col > 2 || col < 0)
+            {
+                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, column {col} does not exist.");
+                throw new ArgumentException("Not a valid coloumn.");
+            }
+            if (lim <= 0)
+            {
+                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id} in column {col}, limit {lim} is invalid.");
+                throw new ArgumentException("Limit cannot be 0 or less.");
+            }
+
+            if (lim < columns[col].Count)
+            {
+                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id} in column {col}, limit {lim} is less than the current number of tasks.");
+                throw new InvalidOperationException("Limit must be greater than the current number of task in the column.");
+            }
+            colLim[col] = lim;
+            Log.Info($"Column limit in board {Name} id {Id} in column {col} set to {lim}.");
+        }
+
+        /// <summary>
+        /// Retrieves a task by its identifier.
+        /// </summary>
+        /// <param name="taskId">Identifier of the desired task.</param>
+        /// <returns>The <see cref="TaskBL"/> corresponding to <paramref name="taskId"/>.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the requested task does not exist.</exception>
+        public TaskBL GetTask(long taskId)
+        {
+            for (int i = 0; i < columns.Length; i++)
+                if (columns[i].ContainsKey(taskId))
+                {
+                    Log.Info($"Task with id {taskId} in board {Name} id {Id} got successfully.");
+                    return columns[i][taskId];
+                }
+
+            Log.Error($"Critical error: Getting task in board {Name} id {Id} failed, task {taskId} does not exist.");
+            throw new InvalidOperationException("Task does not exist on the board.");
+        }
+
+
+    }
+}
