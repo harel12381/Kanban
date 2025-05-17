@@ -15,7 +15,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     public class BoardSL
     {
         private long id;
-
+        private long ownerId;
         /// <summary>
         /// Board name (as provided by the user).
         /// </summary>
@@ -36,6 +36,17 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// JSON‑deserialization constructor (parameterless).
         /// </summary>
         public BoardSL() { }  //for Json deserialization
+
+        /// <summary>
+        /// Board owner Id.
+        /// </summary>
+        public long OwnerId { get=>ownerId; set { this.ownerId = value; } }
+
+        /// <summary>
+        /// Members of the board
+        /// </summary>
+        public long[] Members{ get; set; }
+
 
         /// <summary>
         /// Initializes a new <see cref="BoardSL"/> from its business‑layer counterpart.
