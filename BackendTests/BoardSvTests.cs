@@ -190,5 +190,29 @@ namespace BackendTests
                 return "FAIL - ColumnLimitTestDefault Failed";
         }
 
+        public static string GetUserBoardsTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> newUser = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("GetUserBoardsTest@mail.com", pass));
+            if (newUser.ErrorMessage != null)
+                return $"Error in GetUserBoardsTest in Creation of UserSL with attributes GetUserBoardsTest@mail.com, {pass}. with error message: {newUser.ErrorMessage}";
+           
+            for (int i = 0; i < 5; i++)
+            {
+                Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(newUser.ReturnValue.Id, "BoardName" + i));
+                if (b.ErrorMessage != null)
+                    return $"Error in GetUserBoardsTest in Creation of BoardSL with attributes {newUser.ReturnValue.Id}, BoardName{i}. with error message: {b.ErrorMessage}";
+            }
+
+            Response<long[]> boardList = JsonSerializer.Deserialize<Response<long[]>>(bs.GetUserBoards(newUser.ReturnValue.Id));
+            if (boardList.ErrorMessage != null)
+                return $"Error in GetUserBoardsTest in retriving the user boardID list with attributes {newUser.ReturnValue.Id}. with error message: {boardList.ErrorMessage}";
+            long[] boards = boardList.ReturnValue;
+            if (boards.Length != 5)
+                return $"FAIL - GetUserBoardsTest Failed, expected 5 boards, got {boards.Length}";
+            
+            return $"SUCCESS - GetUserBoardsTest Sucsess, expected 5 boards, got {boards.Length}";
+
+        }
+
     }
 }
