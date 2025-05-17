@@ -15,6 +15,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     public class TaskSL
     {
         private long id;
+        private long assigneeId;
 
         /// <summary>
         /// Unique task identifier.
@@ -41,6 +42,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// </summary>
         public DateTime DueDate { get; set; }
 
+        /// <summary>
+        /// The assignee Id (UserId)
+        /// </summary>
+        public long AssigneeId {  get=>assigneeId; set { this.assigneeId = value; } }
 
 
         /// <summary>
