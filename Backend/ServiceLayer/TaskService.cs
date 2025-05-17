@@ -168,7 +168,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 
         public string AssignTask(long assignerID, long assigneeID, long boardID, long taskID)
         {
-            return JsonSerializer.Serialize(new Response<string>());
+            return JsonSerializer.Serialize(new Response<Object>());
         }
 
     }
