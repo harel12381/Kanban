@@ -177,6 +177,49 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<long>(boardId));
         }
 
+        /// <summary>
+        /// Retrieves a list of board IDs the specified user is a member of.
+        /// </summary>
+        /// <param name="uid">User identifier.</param>
+        /// <returns>JSON response containing an array of board IDs.</returns>
+        public string GetUserBoards(long uid)
+        {
+            return JsonSerializer.Serialize(new Response<long[]>());
+        }
+
+        /// <summary>
+        /// Adds the specified user to the specified board.
+        /// </summary>
+        /// <param name="uid">User identifier.</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>Empty JSON response on success, or error.</returns>
+        public string JoinBoard(long uid, long bid)
+        {
+            return JsonSerializer.Serialize(new Response<Object>());
+        }
+
+        /// <summary>
+        /// Removes the specified user from the specified board.
+        /// </summary>
+        /// <param name="uid">User identifier.</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>Empty JSON response on success, or error.</returns>
+        public string LeaveBoard(long uid, long bid)
+        {
+            return JsonSerializer.Serialize(new Response<Object>());
+        }
+
+        /// <summary>
+        /// Transfers board ownership to the specified user.
+        /// </summary>
+        /// <param name="ownerId">Current owner's user ID.</param>
+        /// <param name="uid">New owner's user ID.</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>Empty JSON response on success, or error.</returns>
+        public string TransferBoard(long ownerId, long uid, long bid)
+        {
+            return JsonSerializer.Serialize(new Response<Object>());
+        }
 
     }
 }
