@@ -129,6 +129,15 @@ namespace BackendTests
                 return $"SUCCESS - EditTask for boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
         }
 
+        /// <summary>
+        /// Tests assigning a task to a specific user in the specified board.
+        /// </summary>
+        /// <param name="taskSV">Task Service instance.</param>
+        /// <param name="assignerID">The ID of the assigner.</param>
+        /// <param name="assigneeID">The ID of the assignee.</param>
+        /// <param name="boardID">the ID of the board.</param>
+        /// <param name="taskID">the ID of the task.</param>
+        /// <returns></returns>
         internal static string AssignTaskTest(TaskService taskSV, long assignerID, long assigneeID, long boardID, long taskID)
         {
             string jsonRes = taskSV.AssignTask(assignerID, assigneeID, boardID, taskID);
