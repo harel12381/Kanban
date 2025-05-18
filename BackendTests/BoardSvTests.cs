@@ -214,5 +214,57 @@ namespace BackendTests
 
         }
 
+        public static string SuccsessfulJoinBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccsessfulJoinBoardTestOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of owner UserSL with attributes SuccsessfulJoinBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+            
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccsessfulJoinBoardTestUser@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of UserSL with attributes SuccsessfulJoinBoardTestUser@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"FAIL - SuccsessfulJoinBoardTest Failed, Json rsponse was not null,null with errro message {joinRes.ErrorMessage}";
+
+            if (!ownerBoard.ReturnValue.Members.Contains(ownerBoard.ReturnValue.Id))
+                return $"FAIL - SuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} is not in the member list of boardId {ownerBoard.ReturnValue.Id}";
+
+            return $"SUCCESS - SuccsessfulJoinBoardTest Sucsess, userId {user.ReturnValue.Id} is in the member list of boardId {ownerBoard.ReturnValue.Id}";
+        }
+
+        public static string UnsuccsessfulJoinBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("JoinBoardTestOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in Creation of owner UserSL with attributes JoinBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("JoinBoardTestUser@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in Creation of UserSL with attributes JoinBoardTestUser@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> delRes = JsonSerializer.Deserialize<Response<Object>>(bs.DelBoard(owner.ReturnValue.Id, ownerBoard.ReturnValue.Id);
+            if (delRes.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in deletion of boardId {ownerBoard.ReturnValue.Id} with error message: {delRes.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"SUCCESS - UnsuccsessfulJoinBoardTest Sucsess, userId {user.ReturnValue.Id} failed to join boardId {ownerBoard.ReturnValue.Id}";
+
+            return $"FAIL - UnsuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} managed to join boardId {ownerBoard.ReturnValue.Id}"
+        }
+        
+
+
+
     }
 }
