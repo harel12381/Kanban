@@ -221,8 +221,8 @@ namespace BackendTests
                 return $"Error in SuccsessfulJoinBoardTest in Creation of owner UserSL with attributes SuccsessfulJoinBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
             
             Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccsessfulJoinBoardTestUser@mail.com", pass));
-            if (owner.ErrorMessage != null)
-                return $"Error in SuccsessfulJoinBoardTest in Creation of UserSL with attributes SuccsessfulJoinBoardTestUser@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+            if (user.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of UserSL with attributes SuccsessfulJoinBoardTestUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
 
             Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
             if (ownerBoard.ErrorMessage != null)
@@ -252,7 +252,7 @@ namespace BackendTests
             if (ownerBoard.ErrorMessage != null)
                 return $"Error in UnsuccsessfulJoinBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
 
-            Response<Object> delRes = JsonSerializer.Deserialize<Response<Object>>(bs.DelBoard(owner.ReturnValue.Id, ownerBoard.ReturnValue.Id);
+            Response<Object> delRes = JsonSerializer.Deserialize<Response<Object>>(bs.DelBoard(owner.ReturnValue.Id, ownerBoard.ReturnValue.Id));
             if (delRes.ErrorMessage != null)
                 return $"Error in UnsuccsessfulJoinBoardTest in deletion of boardId {ownerBoard.ReturnValue.Id} with error message: {delRes.ErrorMessage}";
 
@@ -305,6 +305,29 @@ namespace BackendTests
             return $"FAIL - UnsuccessfulLeaveBoardTest Failed, Json rsponse was null,null for ownerId {owner.ReturnValue.Id} and boardId {board.ReturnValue.Id}";
         }
 
+        public static string SuccessfullTransferBoard(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccessfullTransferBoardOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in Creation of owner UserSL with attributes SuccessfullTransferBoardOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
 
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccessfullTransferBoardUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in Creation of UserSL with attributes SuccessfullTransferBoardUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+            
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in joining a board with attributes {user.ReturnValue.Id}, ValidBoardName. with error message: {joinRes.ErrorMessage}";
+            
+            Response<Object> transferRes = JsonSerializer.Deserialize<Response<Object>>(bs.TransferBoard(owner.ReturnValue.Id,user.ReturnValue.Id,ownerBoard.ReturnValue.Id));
+            if(transferRes.ErrorMessage != null)
+                return $"FAILED - SuccessfullTransferBoard Failed - with attributes {owner.ReturnValue.Id}, {user.ReturnValue.Id}, ValidBoardName. with error message: {transferRes.ErrorMessage}";
+
+            return $"SUCCESS - SuccessfullTransferBoard Succsesseeded, Json response was not null, for ownerId {owner.ReturnValue.Id}, userId {user.ReturnValue.Id} and boardId {ownerBoard.ReturnValue.Id} ";
+        }
     }
 }
