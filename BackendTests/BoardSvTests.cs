@@ -190,5 +190,229 @@ namespace BackendTests
                 return "FAIL - ColumnLimitTestDefault Failed";
         }
 
+
+
+        /// <summary>
+        /// Tests retrieval of boards for a newly registered user.
+        /// It creates a user, adds five boards, retrieves the list of board IDs, and verifies the count is five.
+        /// </summary>
+        /// <param name="us">UserService instance used to register a new user.</param>
+        /// <param name="bs">BoardService instance used to add and retrieve boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns>
+        public static string GetUserBoardsTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> newUser = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("GetUserBoardsTest@mail.com", pass));
+            if (newUser.ErrorMessage != null)
+                return $"Error in GetUserBoardsTest in Creation of UserSL with attributes GetUserBoardsTest@mail.com, {pass}. with error message: {newUser.ErrorMessage}";
+           
+            for (int i = 0; i < 5; i++)
+            {
+                Response<BoardSL> b = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(newUser.ReturnValue.Id, "BoardName" + i));
+                if (b.ErrorMessage != null)
+                    return $"Error in GetUserBoardsTest in Creation of BoardSL with attributes {newUser.ReturnValue.Id}, BoardName{i}. with error message: {b.ErrorMessage}";
+            }
+
+            Response<long[]> boardList = JsonSerializer.Deserialize<Response<long[]>>(bs.GetUserBoards(newUser.ReturnValue.Id));
+            if (boardList.ErrorMessage != null)
+                return $"Error in GetUserBoardsTest in retriving the user boardID list with attributes {newUser.ReturnValue.Id}. with error message: {boardList.ErrorMessage}";
+            long[] boards = boardList.ReturnValue;
+            if (boards.Length != 5)
+                return $"FAIL - GetUserBoardsTest Failed, expected 5 boards, got {boards.Length}";
+            
+            return $"SUCCESS - GetUserBoardsTest Sucsess, expected 5 boards, got {boards.Length}";
+
+        }
+
+
+
+        /// <summary>
+        /// Tests that a user can successfully join an existing board.
+        /// It registers an owner and another user, creates a board by the owner, then has the user join it, and verifies membership.
+        /// </summary>
+        /// <param name="us">UserService instance used to register users.</param>
+        /// <param name="bs">BoardService instance used to add and join boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns> 
+        public static string SuccsessfulJoinBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccsessfulJoinBoardTestOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of owner UserSL with attributes SuccsessfulJoinBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+            
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccsessfulJoinBoardTestUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of UserSL with attributes SuccsessfulJoinBoardTestUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"FAIL - SuccsessfulJoinBoardTest Failed, Json rsponse was not null,null with errro message {joinRes.ErrorMessage}";
+
+            if (!ownerBoard.ReturnValue.Members.Contains(user.ReturnValue.Id))
+                return $"FAIL - SuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} is not in the member list of boardId {ownerBoard.ReturnValue.Id}";
+
+            return $"SUCCESS - SuccsessfulJoinBoardTest Sucsess, userId {user.ReturnValue.Id} is in the member list of boardId {ownerBoard.ReturnValue.Id}";
+        }
+
+
+
+        /// <summary>
+        /// Tests that joining a deleted board is unsuccessful.
+        /// It registers an owner and a user, creates and deletes a board, then attempts to join it and expects failure.
+        /// </summary>
+        /// <param name="us">UserService instance used to register users.</param>
+        /// <param name="bs">BoardService instance used to add, delete, and join boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns>
+        public static string UnsuccsessfulJoinBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("JoinBoardTestOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in Creation of owner UserSL with attributes JoinBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("JoinBoardTestUser@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in Creation of UserSL with attributes JoinBoardTestUser@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> delRes = JsonSerializer.Deserialize<Response<Object>>(bs.DelBoard(owner.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (delRes.ErrorMessage != null)
+                return $"Error in UnsuccsessfulJoinBoardTest in deletion of boardId {ownerBoard.ReturnValue.Id} with error message: {delRes.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"SUCCESS - UnsuccsessfulJoinBoardTest Sucsess, userId {user.ReturnValue.Id} failed to join boardId {ownerBoard.ReturnValue.Id}";
+
+            return $"FAIL - UnsuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} managed to join boardId {ownerBoard.ReturnValue.Id}";
+        }
+
+
+
+        /// <summary>
+        /// Tests that a user can leave a board they have joined successfully.
+        /// It registers an owner and a user, creates a board, has the user join and then leave, expecting success.
+        /// </summary>
+        /// <param name="us">UserService instance used to register users.</param>
+        /// <param name="bs">BoardService instance used to add, join, and leave boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns>
+        public static string SuccesfulLeaveBoardTest(UserService us, BoardService bs) 
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccesfulLeaveBoardOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of owner UserSL with attributes SuccesfulLeaveBoardOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccesfulLeaveBoardUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of user UserSL with attributes SuccesfulLeaveBoardUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of BoardSL with attributes {user.ReturnValue.Id}, ValidBoardName. with error message: {joinRes.ErrorMessage}";
+
+            Response<Object> leaveRes = JsonSerializer.Deserialize<Response<Object>>(bs.LeaveBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (leaveRes.ErrorMessage != null)
+                return $"FAIL - SuccesfulLeaveBoardTest Failed, Json rsponse was not null,null with error message {leaveRes.ErrorMessage}";
+            
+            return $"SUCCESS - SuccesfulLeaveBoardTest succeded, Json rsponse was null,null for ownerId {owner.ReturnValue.Id}, userId {user.ReturnValue.Id} and boardId {ownerBoard.ReturnValue.Id}";
+        }
+
+
+
+        /// <summary>
+        /// Tests that the board owner cannot leave their own board (unsuccessful leave).
+        /// It registers an owner, creates a board, attempts to leave it, and expects failure.
+        /// </summary>
+        /// <param name="us">UserService instance used to register the owner.</param>
+        /// <param name="bs">BoardService instance used to add and leave boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns>
+        public static string UnsuccessfulLeaveBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("UnsuccessfulLeaveBoardTest@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of owner UserSL with attributes SuccesfulLeaveBoardOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<BoardSL> board = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (board.ErrorMessage != null)
+                return $"Error in UnsuccessfulLeaveBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {board.ErrorMessage}";
+
+            Response<Object> leaveRes = JsonSerializer.Deserialize<Response<Object>>(bs.LeaveBoard(owner.ReturnValue.Id, board.ReturnValue.Id));
+            if (leaveRes.ErrorMessage != null)
+                return $"SUCCESS - UnsuccessfulLeaveBoardTest Sucsess, Json rsponse was not null,null with error message {leaveRes.ErrorMessage}";
+
+            return $"FAIL - UnsuccessfulLeaveBoardTest Failed, Json rsponse was null,null for ownerId {owner.ReturnValue.Id} and boardId {board.ReturnValue.Id}";
+        }
+
+
+
+        /// <summary>
+        /// Tests successful transfer of board ownership to another user.
+        /// It registers an owner and a user, creates a board, has the user join, transfers ownership, and expects success.
+        /// </summary>
+        /// <param name="us">UserService instance used to register users.</param>
+        /// <param name="bs">BoardService instance used to add, join, and transfer boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns>
+        public static string SuccessfullTransferBoard(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccessfullTransferBoardOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in Creation of owner UserSL with attributes SuccessfullTransferBoardOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccessfullTransferBoardUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in Creation of UserSL with attributes SuccessfullTransferBoardUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"Error in SuccessfullTransferBoard in joining a board with attributes {user.ReturnValue.Id}, ValidBoardName. with error message: {joinRes.ErrorMessage}";
+
+            Response<Object> transferRes = JsonSerializer.Deserialize<Response<Object>>(bs.TransferBoard(owner.ReturnValue.Id, user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (transferRes.ErrorMessage != null)
+                return $"FAILED - SuccessfullTransferBoard Failed - with attributes {owner.ReturnValue.Id}, {user.ReturnValue.Id}, ValidBoardName. with error message: {transferRes.ErrorMessage}";
+
+            return $"SUCCESS - SuccessfullTransferBoard Succsesseeded, Json response was not null, for ownerId {owner.ReturnValue.Id}, userId {user.ReturnValue.Id} and boardId {ownerBoard.ReturnValue.Id} ";
+
+        }
+
+
+
+        /// <summary>
+        /// Tests that transferring board ownership without user membership is unsuccessful.
+        /// It registers an owner and a non-member user, creates a board, attempts a transfer, and expects failure.
+        /// </summary>
+        /// <param name="us">UserService instance used to register users.</param>
+        /// <param name="bs">BoardService instance used to add and transfer boards.</param>
+        /// <returns>A string indicating success or failure of the test.</returns>
+        public static string UnsuccessfulTransferBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("UnsuccessfulTransferBoardTestOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in UnsuccessfulTransferBoardTest in Creation of owner UserSL with attributes UnsuccessfulTransferBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("UnsuccessfulTransferBoardTestUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in UnsuccessfulTransferBoardTest in Creation of user UserSL with attributes UnsuccessfulTransferBoardTestUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> board = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (board.ErrorMessage != null)
+                return $"Error in UnsuccessfulTransferBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {board.ErrorMessage}";
+
+            Response<object> transferRes = JsonSerializer.Deserialize<Response<object>>(bs.TransferBoard(owner.ReturnValue.Id, user.ReturnValue.Id, board.ReturnValue.Id));
+            if (transferRes.ErrorMessage != null)
+                return $"SUCCESS - UnsuccessfulTransferBoardTest Sucsess, userId {user.ReturnValue.Id} failed to take ownership of boardId {board.ReturnValue.Id}, with error message {transferRes.ErrorMessage}";
+
+            return $"FAIL - UnsuccessfulTransferBoardTest Failed, userId {user.ReturnValue.Id} managed to take ownership of boardId {board.ReturnValue.Id}";
+        }
     }
 }
