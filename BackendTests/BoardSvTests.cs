@@ -232,7 +232,7 @@ namespace BackendTests
             if (joinRes.ErrorMessage != null)
                 return $"FAIL - SuccsessfulJoinBoardTest Failed, Json rsponse was not null,null with errro message {joinRes.ErrorMessage}";
 
-            if (!ownerBoard.ReturnValue.Members.Contains(ownerBoard.ReturnValue.Id))
+            if (!ownerBoard.ReturnValue.Members.Contains(user.ReturnValue.Id))
                 return $"FAIL - SuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} is not in the member list of boardId {ownerBoard.ReturnValue.Id}";
 
             return $"SUCCESS - SuccsessfulJoinBoardTest Sucsess, userId {user.ReturnValue.Id} is in the member list of boardId {ownerBoard.ReturnValue.Id}";
@@ -283,7 +283,7 @@ namespace BackendTests
 
             Response<Object> leaveRes = JsonSerializer.Deserialize<Response<Object>>(bs.LeaveBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
             if (leaveRes.ErrorMessage != null)
-                return $"FAIL - SuccesfulLeaveBoardTest Failed, Json rsponse was not null,null with errro message {leaveRes.ErrorMessage}";
+                return $"FAIL - SuccesfulLeaveBoardTest Failed, Json rsponse was not null,null with error message {leaveRes.ErrorMessage}";
             
             return $"SUCCESS - SuccesfulLeaveBoardTest succeded, Json rsponse was null,null for ownerId {owner.ReturnValue.Id}, userId {user.ReturnValue.Id} and boardId {ownerBoard.ReturnValue.Id}";
         }
