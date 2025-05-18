@@ -260,10 +260,50 @@ namespace BackendTests
             if (joinRes.ErrorMessage != null)
                 return $"SUCCESS - UnsuccsessfulJoinBoardTest Sucsess, userId {user.ReturnValue.Id} failed to join boardId {ownerBoard.ReturnValue.Id}";
 
-            return $"FAIL - UnsuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} managed to join boardId {ownerBoard.ReturnValue.Id}"
+            return $"FAIL - UnsuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} managed to join boardId {ownerBoard.ReturnValue.Id}";
         }
-        
 
+        public static string SuccesfulLeaveBoardTest(UserService us, BoardService bs) 
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccesfulLeaveBoardOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of owner UserSL with attributes SuccesfulLeaveBoardOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("SuccesfulLeaveBoardUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of user UserSL with attributes SuccesfulLeaveBoardUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {ownerBoard.ErrorMessage}";
+
+            Response<Object> joinRes = JsonSerializer.Deserialize<Response<Object>>(bs.JoinBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (joinRes.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of BoardSL with attributes {user.ReturnValue.Id}, ValidBoardName. with error message: {joinRes.ErrorMessage}";
+
+            Response<Object> leaveRes = JsonSerializer.Deserialize<Response<Object>>(bs.LeaveBoard(user.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (leaveRes.ErrorMessage != null)
+                return $"FAIL - SuccesfulLeaveBoardTest Failed, Json rsponse was not null,null with errro message {leaveRes.ErrorMessage}";
+            
+            return $"SUCCESS - SuccesfulLeaveBoardTest succeded, Json rsponse was null,null for ownerId {owner.ReturnValue.Id}, userId {user.ReturnValue.Id} and boardId {ownerBoard.ReturnValue.Id}";
+        }
+
+        public static string UnsuccessfulLeaveBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("UnsuccessfulLeaveBoardTest@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in SuccesfulLeaveBoardTest in Creation of owner UserSL with attributes SuccesfulLeaveBoardOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<BoardSL> board = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (board.ErrorMessage != null)
+                return $"Error in UnsuccessfulLeaveBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {board.ErrorMessage}";
+
+            Response<Object> leaveRes = JsonSerializer.Deserialize<Response<Object>>(bs.LeaveBoard(owner.ReturnValue.Id, board.ReturnValue.Id));
+            if (leaveRes.ErrorMessage != null)
+                return $"SUCCESS - UnsuccessfulLeaveBoardTest Sucsess, Json rsponse was not null,null with error message {leaveRes.ErrorMessage}";
+
+            return $"FAIL - UnsuccessfulLeaveBoardTest Failed, Json rsponse was null,null for ownerId {owner.ReturnValue.Id} and boardId {board.ReturnValue.Id}";
+        }
 
 
     }
