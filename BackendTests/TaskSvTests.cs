@@ -135,9 +135,9 @@ namespace BackendTests
             Response<TaskSL> res = JsonSerializer.Deserialize<Response<TaskSL>>(jsonRes);
 
             if (res.ErrorMessage != null)
-                return $"FAIL - assigneeID for assignerID: {assignerID}, assigneeID: {assigneeID}  boardID: {boardID}, taskID: {taskID} Failed with error message: {res.ErrorMessage}, return value:{res.ReturnValue}";
+                return $"FAIL - Failed to assign task (taskID: {taskID}) on board {boardID} from user {assignerID} to user {assigneeID}. Error: {res.ErrorMessage}. Return value: {{res.ReturnValue}}\r\n\r\n";
             else
-                return $"SUCCESS - EditTask for assignerID: {assignerID}, assigneeID: {assigneeID} boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
+                return $"SUCCESS - AssignTaskTest for assignerID: {assignerID}, assigneeID: {assigneeID} boardID: {boardID}, taskID: {taskID} Succeeded with the return value {res.ReturnValue}";
         }
 
 
@@ -436,7 +436,7 @@ namespace BackendTests
 
         /// <summary>
         /// Tests that a task can be successfully assigned from one user (the assigner) to another (the assignee).
-        /// It registers two users, creates a board and a task under the assigner, then calls AssignTaskTest
+        /// It registers two users, creates a board and a task under the assigner, join the other user to the board then calls AssignTaskTest
         /// and verifies that the assignment succeeds with no error message.
         /// </summary>
         /// <param name="taskSV">Instance of TaskService.</param>
@@ -468,6 +468,11 @@ namespace BackendTests
             if (taskRes.ErrorMessage != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {taskRes.ErrorMessage}";
 
+            string joinBoardJson = bs.JoinBoard(assigneeRes.ReturnValue.Id, boardRes.ReturnValue.Id);
+            Response<object> joinBoardRes = JsonSerializer.Deserialize<Response<object>>(joinBoardJson);
+            if (joinBoardRes.ErrorMessage != null)
+                return $"On 'JoinBoard' function: There was a problem in joining the board, with the error message: {joinBoardRes.ErrorMessage}";
+
             string assignResult = AssignTaskTest(taskSV, assignerRes.ReturnValue.Id, assigneeRes.ReturnValue.Id, boardRes.ReturnValue.Id, taskRes.ReturnValue.Id);
 
             return assignResult.Contains("Failed") ? $"FAIL - AssignTaskTest failed" : $"SUCCESS - AssignTaskTest succeeded";
@@ -492,7 +497,7 @@ namespace BackendTests
             if (assignerRes.ErrorMessage != null)
                 return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {assignerRes.ErrorMessage}";
 
-            string addBoardJson = bs.AddBoard(assignerRes.ReturnValue.Id, "InvalidAssignBoard");
+            string addBoardJson = bs.AddBoard(assignerRes.ReturnValue.Id, "AssignmentBoard");
             Response<BoardSL> boardRes = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
             if (boardRes.ErrorMessage != null)
                 return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {boardRes.ErrorMessage}";
@@ -502,10 +507,15 @@ namespace BackendTests
             if (taskRes.ErrorMessage != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {taskRes.ErrorMessage}";
 
+            string joinBoardJson = bs.JoinBoard(assignerRes.ReturnValue.Id, boardRes.ReturnValue.Id);
+            Response<object> joinBoardRes = JsonSerializer.Deserialize<Response<object>>(joinBoardJson);
+            if (joinBoardRes.ErrorMessage != null)
+                return $"On 'JoinBoard' function: There was a problem in joining the board, with the error message: {joinBoardRes.ErrorMessage}";
+
             long invalidAssigneeId = -1;
             string assignResult = AssignTaskTest(taskSV, assignerRes.ReturnValue.Id, invalidAssigneeId, boardRes.ReturnValue.Id, taskRes.ReturnValue.Id);
 
-            return assignResult.Contains("FAIL") ? $"SUCCESS - AssignTaskTest rejected invalid assignee as expected" : $"FAIL - AssignTaskTest unexpectedly succeeded with invalid assignee";
+            return assignResult.Contains("Failed") ? $"SUCCESS - AssignTaskTest rejected invalid assignee as expected" : $"FAIL - AssignTaskTest unexpectedly succeeded with invalid assignee";
         }
 
         /// <summary>
@@ -542,9 +552,14 @@ namespace BackendTests
             if (taskRes.ErrorMessage != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {taskRes.ErrorMessage}";
 
+            string joinBoardJson = bs.JoinBoard(assigneeRes.ReturnValue.Id, boardRes.ReturnValue.Id);
+            Response<object> joinBoardRes = JsonSerializer.Deserialize<Response<object>>(joinBoardJson);
+            if (joinBoardRes.ErrorMessage != null)
+                return $"On 'JoinBoard' function: There was a problem in joining the board, with the error message: {joinBoardRes.ErrorMessage}";
+
             long invalidTaskId = -1;
             string assignResult = AssignTaskTest(taskSV, assignerRes.ReturnValue.Id, assigneeRes.ReturnValue.Id, boardRes.ReturnValue.Id, invalidTaskId);
-            return assignResult.Contains("FAIL") ? $"SUCCESS - AssignTaskTest rejected invalid taskID as expected" : $"FAIL - AssignTaskTest unexpectedly assigned invalid taskID";
+            return assignResult.Contains("Failed") ? $"SUCCESS - AssignTaskTest rejected invalid taskID as expected" : $"FAIL - AssignTaskTest unexpectedly assigned invalid taskID";
         }
 
         /// <summary>
@@ -581,9 +596,56 @@ namespace BackendTests
             if (taskRes.ErrorMessage != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {taskRes.ErrorMessage}";
 
+            string joinBoardJson = bs.JoinBoard(assigneeRes.ReturnValue.Id, boardRes.ReturnValue.Id);
+            Response<object> joinBoardRes = JsonSerializer.Deserialize<Response<object>>(joinBoardJson);
+            if (joinBoardRes.ErrorMessage != null)
+                return $"On 'JoinBoard' function: There was a problem in joining the board, with the error message: {joinBoardRes.ErrorMessage}";
+
             long invalidBoardId = -1;
             string assignResult = AssignTaskTest(taskSV, assignerRes.ReturnValue.Id, assigneeRes.ReturnValue.Id, invalidBoardId, taskRes.ReturnValue.Id);
-            return assignResult.Contains("FAIL") ? $"SUCCESS - AssignTaskTest rejected invalid boardID as expected" : $"FAIL - AssignTaskTest unexpectedly assigned invalid boardID";
+            return assignResult.Contains("Failed") ? $"SUCCESS - AssignTaskTest rejected invalid boardID as expected" : $"FAIL - AssignTaskTest unexpectedly assigned invalid boardID";
         }
+
+        /// <summary>
+        /// Tests that assigning a task to a user who is not a member of the board is rejected.
+        /// It registers an assigner and an assignee, creates a board and a task under the assigner,
+        /// but does not add the assignee to the board. Then it attempts to assign the task to the assignee.
+        /// The test verifies that the assignment fails appropriately.
+        /// </summary>
+        /// <param name="taskSV">Instance of TaskService.</param>
+        /// <param name="us">Instance of UserService.</param>
+        /// <param name="bs">Instance of BoardService.</param>
+        /// <returns>
+        /// A string beginning with "SUCCESS" if the assignment was rejected as expected,
+        /// or "FAIL" if it unexpectedly succeeded.
+        /// </returns>
+        public static string TestAssignTaskAssigneeNotBoardMember(TaskService taskSV, UserService us, BoardService bs)
+        {
+            string assignerJson = us.Register("assigner5@gmail.com", "Dd123456");
+            Response<UserSL> assignerRes = JsonSerializer.Deserialize<Response<UserSL>>(assignerJson);
+            if (assignerRes.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {assignerRes.ErrorMessage}";
+
+            string assigneeJson = us.Register("assignee5@gmail.com", "Ee654321");
+            Response<UserSL> assigneeRes = JsonSerializer.Deserialize<Response<UserSL>>(assigneeJson);
+            if (assigneeRes.ErrorMessage != null)
+                return $"On 'Register' function: There was a problem in the creation of a new user, with the error message: {assigneeRes.ErrorMessage}";
+
+            string addBoardJson = bs.AddBoard(assignerRes.ReturnValue.Id, "BoardWithoutJoin");
+            Response<BoardSL> boardRes = JsonSerializer.Deserialize<Response<BoardSL>>(addBoardJson);
+            if (boardRes.ErrorMessage != null)
+                return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {boardRes.ErrorMessage}";
+
+            string addTaskJson = taskSV.AddTask(assignerRes.ReturnValue.Id, boardRes.ReturnValue.Id, validTitle, validDesc, validDue);
+            Response<TaskSL> taskRes = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
+            if (taskRes.ErrorMessage != null)
+                return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {taskRes.ErrorMessage}";
+
+            string assignResult = AssignTaskTest(taskSV, assignerRes.ReturnValue.Id, assigneeRes.ReturnValue.Id, boardRes.ReturnValue.Id, taskRes.ReturnValue.Id);
+            return assignResult.Contains("Failed") ?
+                "SUCCESS - AssignTaskTest correctly rejected assignee not part of the board" :
+                "FAIL - AssignTaskTest unexpectedly allowed assignment to non-board member";
+        }
+
     }
 }
