@@ -328,6 +328,25 @@ namespace BackendTests
                 return $"FAILED - SuccessfullTransferBoard Failed - with attributes {owner.ReturnValue.Id}, {user.ReturnValue.Id}, ValidBoardName. with error message: {transferRes.ErrorMessage}";
 
             return $"SUCCESS - SuccessfullTransferBoard Succsesseeded, Json response was not null, for ownerId {owner.ReturnValue.Id}, userId {user.ReturnValue.Id} and boardId {ownerBoard.ReturnValue.Id} ";
+        public static string UnsuccessfulTransferBoardTest(UserService us, BoardService bs)
+        {
+            Response<UserSL> owner = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("UnsuccessfulTransferBoardTestOwner@mail.com", pass));
+            if (owner.ErrorMessage != null)
+                return $"Error in UnsuccessfulTransferBoardTest in Creation of owner UserSL with attributes UnsuccessfulTransferBoardTestOwner@mail.com, {pass}. with error message: {owner.ErrorMessage}";
+
+            Response<UserSL> user = JsonSerializer.Deserialize<Response<UserSL>>(us.Register("UnsuccessfulTransferBoardTestUser@mail.com", pass));
+            if (user.ErrorMessage != null)
+                return $"Error in UnsuccessfulTransferBoardTest in Creation of user UserSL with attributes UnsuccessfulTransferBoardTestUser@mail.com, {pass}. with error message: {user.ErrorMessage}";
+
+            Response<BoardSL> board = JsonSerializer.Deserialize<Response<BoardSL>>(bs.AddBoard(owner.ReturnValue.Id, "ValidBoardName"));
+            if (board.ErrorMessage != null)
+                return $"Error in UnsuccessfulTransferBoardTest in Creation of BoardSL with attributes {owner.ReturnValue.Id}, ValidBoardName. with error message: {board.ErrorMessage}";
+
+            Response<object> transferRes = JsonSerializer.Deserialize<Response<object>>(bs.TransferBoard(owner.ReturnValue.Id, user.ReturnValue.Id, board.ReturnValue.Id));
+            if (transferRes.ErrorMessage != null)
+                return $"SUCCESS - UnsuccessfulTransferBoardTest Sucsess, userId {user.ReturnValue.Id} failed to take ownership of boardId {board.ReturnValue.Id}, with error message {transferRes.ErrorMessage}";
+
+            return $"FAIL - UnsuccessfulTransferBoardTest Failed, userId {user.ReturnValue.Id} managed to take ownership of boardId {board.ReturnValue.Id}";
         }
     }
 }
