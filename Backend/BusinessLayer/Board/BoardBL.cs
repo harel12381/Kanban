@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.ServiceLayer;
 using log4net;
 using Microsoft.VisualBasic;
 
@@ -131,22 +132,26 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The updated <see cref="TaskBL"/> instance.</returns>
         /// <exception cref="ArgumentException">Thrown when attempting to edit a task that is already in the Done column.</exception>
         /// <exception cref="KeyNotFoundException">Thrown when <paramref name="taskId"/> does not exist.</exception>
-        public TaskBL EditTask(long taskId, DateTime dueDate, string title, string description)
+        public TaskBL EditTask(long userID, long taskId, DateTime dueDate, string title, string description)
         {
-            if (columns[2].ContainsKey(taskId))
+            CheckMember(userID);
+
+            if (columns[2].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Edit of task failed, task {taskId} is done.");
                 throw new ArgumentException("A task that is done cannot be editted.");
             }
+
             TaskBL toEdit;
             for (int i = 0; i < columns.Length-1; i++)
-                if (columns[i].ContainsKey(taskId))
+                if (columns[i].GetTask(taskId) != null)
                 {
-                    toEdit = columns[i][taskId];
-                    toEdit.EditTask(title, description, dueDate);
+                    toEdit = columns[i].GetTask(taskId);
+                    toEdit.EditTask(userID, title, description, dueDate);
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} edited successfully.");
                     return toEdit;
                 }
+
             Log.Error($"Critical error: Edit of task failed, task {taskId} does not exist.");
             throw new KeyNotFoundException("Task does not exist in the board.");
         }
@@ -171,6 +176,33 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Error($"Critical error: Deletion of task failed, task {taskId} does not exist.");
             throw new InvalidOperationException("Task does not exist in the board");
         }
+
+        /// <summary>
+        /// Assign a Task to a user.
+        /// </summary>
+        /// <param name="taskId">Identifier of the task to delete.</param>
+        /// <param name="assignerID">Identifier of the assigner.</param>
+        /// <param name="assigneeID">Identifier of the assignee.</param>
+        /// <exception cref="InvalidOperationException">Thrown when the task does not exist.</exception>
+        public void AssignTask(long assignerID, long assigneeID, long taskID)
+        {
+            CheckMember(assignerID);
+            CheckMember(assigneeID);
+
+            for (int i = 0; i < columns.Length - 1; i++)
+            {
+                if (columns[i].GetTask(taskID) != null)
+                {
+                    columns[i].GetTask(taskID).AssignTask(assignerID, assigneeID);
+                    Log.Info($"Task with id {taskID} in board {Name} id {Id} assigned successfully.");
+                    return;
+                }
+            }
+
+            Log.Error($"Critical error: Assignment of task failed, task {taskID} does not exist in board {Name} id {Id}.");
+            throw new InvalidOperationException("Task does not exist in the board.");
+        }
+
 
         /// <summary>
         /// Moves a task to the next column in the workflow.
@@ -261,13 +293,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="taskId">Identifier of the desired task.</param>
         /// <returns>The <see cref="TaskBL"/> corresponding to <paramref name="taskId"/>.</returns>
         /// <exception cref="InvalidOperationException">Thrown when the requested task does not exist.</exception>
-        public TaskBL GetTask(long taskId)
+        public TaskBL GetTask(long userID, long taskId)
         {
+            CheckMember(userID);
+
             for (int i = 0; i < columns.Length; i++)
-                if (columns[i].ContainsKey(taskId))
+                if (columns[i].GetTask(taskId) != null)
                 {
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} got successfully.");
-                    return columns[i][taskId];
+                    return columns[i].GetTask(taskId);
                 }
 
             Log.Error($"Critical error: Getting task in board {Name} id {Id} failed, task {taskId} does not exist.");
