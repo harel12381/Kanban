@@ -107,8 +107,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             set 
             {
                 if (value == assigneeId)
+                {
+                    Log.Error($"Critical error: change of assigneeId failed,new assigneeId '{value}' is the same as current.");
                     throw new InvalidOperationException("cant change assigneeId to current value");
-
+                }
 
                 assigneeId = value;
                 Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
