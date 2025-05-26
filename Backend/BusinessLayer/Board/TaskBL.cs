@@ -20,6 +20,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         private string title;
         private string description;
+        private long assigneeId; 
         private readonly long id;
         private readonly DateTime creationTime;
         private DateTime dueDate;
@@ -32,11 +33,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="description">Task description (≤ 300 characters).</param>
         /// <param name="dueDate">Task due date (must be in the future).</param>
         /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
-        public TaskBL(long id, string title, string description, DateTime dueDate)
+        public TaskBL(long id, string title, long assigneeId, string description, DateTime dueDate)
         {
             Title = title;
             Description = description;
             this.id = id;
+            AssigneeId = assigneeId;
             creationTime = DateTime.Now;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
@@ -97,6 +99,23 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// Gets the task's unique identifier.
         /// </summary>
         public long Id { get => id; }
+
+        /// <summary>
+        /// Gets the task's unique assigneeId.
+        /// </summary>
+        public long AssigneeId { get => AssigneeId; 
+            set 
+            {
+                if (value == assigneeId)
+                {
+                    Log.Error($"Critical error: change of assigneeId failed,new assigneeId '{value}' is the same as current.");
+                    throw new InvalidOperationException("cant change assigneeId to current value");
+                }
+
+                assigneeId = value;
+                Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
+            } 
+        }
 
         /// <summary>
         /// Gets the timestamp at which the task was created.
