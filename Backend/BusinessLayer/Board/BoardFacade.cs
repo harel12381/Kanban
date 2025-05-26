@@ -44,11 +44,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} isn't logged in.");
                 throw new InvalidOperationException("User isn't logged in");
             }
-            if (!boards.ContainsKey(uid))
-            {
-                Log.Error($"Critical error: User with {uid} have no boards.");
-                throw new InvalidOperationException("User have no boards");
-            }
         }
 
         /// <summary>
