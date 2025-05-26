@@ -17,10 +17,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly long boardID;
+        private long ownerID;
         private string name;
-        private int[] colLim; 
+        private List<long> members;
         private long nextTaskID;
-        private Dictionary<long, TaskBL>[] columns;
+        private ColumnBL[] columns;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BoardBL"/> class.
@@ -28,17 +29,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="id">Unique identifier that will be exposed via the <see cref="Id"/> property.</param>
         /// <param name="name">Human‑readable name for the board.</param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is null or empty.</exception>
-        public BoardBL(long id, string name)
+        public BoardBL(long id, long ownerID, string name)
         {
             this.boardID = id;
+            OwnerID = ownerID;
             Name = name;
-            colLim = new int[3];           
-            for (int i = 0; i < colLim.Length; i++)
-                colLim[i] = -1;
-            columns = new Dictionary<long, TaskBL>[3];
-            for (int i = 0; i < columns.Length; i++)
-                columns[i] = new Dictionary<long, TaskBL>();
+            members = new List<long>();
             nextTaskID = 0;
+            columns = new ColumnBL[3];
+            columns[0] = new ColumnBL("backlog");
+            columns[1] = new ColumnBL("inprogress");
+            columns[2] = new ColumnBL("done");
             Log.Info($"Board with name {name} and id {boardID} created successfully.");
         }
         
@@ -66,11 +67,23 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
-        /// Gets the per‑column task limits.
-        /// A value of -1 indicates no limit.
-        /// Index <c>i</c> corresponds to column <c>i</c>.
+        /// Gets or set the ownerID
         /// </summary>
-        public int[] ColLim { get => colLim;}
+        /// <exception cref="ArgumentException">Thrown when setting an invalid ownerID value.</exception>
+
+        public long OwnerID
+        {
+            get => ownerID;
+            set
+            {
+                if (value < 0)
+                {
+                    Log.Error($"Critical error: Creation of board failed, owner id {value} is invalid.");
+                    throw new ArgumentException("Owner ID cannot be negative.");
+                }
+                ownerID = value;
+            }
+        }
 
         /// <summary>
         /// Adds a new task to the Backlog column (ordinal 0).
