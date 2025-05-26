@@ -272,6 +272,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return GetBoard(uid, bid).ListBoardCol(uid,col);
         }
 
+<<<<<<< HEAD
+=======
+        /// <summary>
+        /// Allows a user to join an existing board that they do not own.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <param name="bid">the required board Id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+>>>>>>> BoardFacade-BoardColaborationFunctions
         public void JoinBoard (long uid, long bid)
         {
             UserExceptionCheck(uid);
@@ -299,6 +308,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"User with id {uid} joined board with id {bid}.");
         }
 
+
+        /// <summary>
+        /// Allows a user to leave a board that they are part of, provided they are not the owner.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <param name="bid">the board Id</param>
+        /// <exception cref="InvalidOperationException"></exception>
         public void LeaveBoard(long uid, long bid)
         {
             UserExceptionCheck(uid);
@@ -320,6 +336,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             userBoards[uid].Remove(bid);
             Log.Info($"User with id {uid} left board with id {bid}.");
         }
+
 
     }
 }
