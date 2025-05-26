@@ -105,16 +105,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
-        /// Lists all boards that belong to the user.
+        /// Lists all boards that the user is part of.
         /// </summary>
         /// <param name="uid">User identifier (must be logged‑in).</param>
         /// <returns>A dictionary mapping board IDs to <see cref="BoardBL"/> instances.</returns>
         /// <exception cref="InvalidOperationException">User is not logged‑in or has no boards.</exception>
         public Dictionary<long, BoardBL> ListBoards(long uid)
         {
+            Dictionary<long,BoardBL> boardList = new Dictionary<long, BoardBL>();
             UserExceptionCheck(uid);
+            foreach (long bid in userBoards[uid])
+                boardList[bid] = boards[bid];
+
             Log.Info($"User with id {uid} listed all boards.");
-            return boards[uid];
+            return boardList;
         }
 
         /// <summary>
@@ -247,10 +251,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             UserExceptionCheck(uid);
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
-            
-            foreach (BoardBL board in boards[uid].Values)
-                if (board.ListBoardCol(1).Count != 0)
-                    foreach (TaskBL task in ListBoardCol(uid, board.Id, 1).Values)
+            foreach (long bid in userBoards[uid])
+                if (boards[bid].ListBoardCol(1).Count != 0)
+                    foreach (TaskBL task in boards[bid].ListBoardCol(1).Values)
                         list.AddLast(task);
 
             Log.Info($"User with id {uid} listed all tasks in progress.");
@@ -264,9 +267,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="bid">Board identifier.</param>
         /// <param name="col">Column ordinal (0‑2).</param>
         /// <returns>Dictionary mapping task IDs to tasks.</returns>
-        public Dictionary<long, TaskBL> ListBoardCol(long uid, long bid, int col) 
+        public Dictionary<long,BoardBL> ListBoardCol(long uid, long bid, int col) 
         {
-            return GetBoard(uid, bid).ListBoardCol(col);
+            return GetBoard(uid, bid).ListBoardCol(uid,col);
         }
 
     }
