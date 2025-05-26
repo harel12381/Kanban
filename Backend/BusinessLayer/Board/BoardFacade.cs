@@ -19,7 +19,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
-        private Dictionary<long, Dictionary<long,BoardBL>> boards;
+        private Dictionary<long, List<long>> userBoards;
+        private Dictionary<long, BoardBL> boards;
         private AuthFacade authFac;
         private long nextID;
 
@@ -29,7 +30,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="authFac">Shared authentication component used to verify user login status.</param>
         public BoardFacade(AuthFacade authFac) 
         {
-            boards = new Dictionary<long, Dictionary<long,BoardBL>>();
+            userBoards = new Dictionary<long, List<long>>();
+            boards = new Dictionary<long, BoardBL>();
             this.authFac = authFac;
             nextID = 0;
             Log.Info("BoardFacade created successfully.");
