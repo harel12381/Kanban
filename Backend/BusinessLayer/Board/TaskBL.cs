@@ -38,7 +38,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Title = title;
             Description = description;
             this.id = id;
-            this.assigneeId = assigneeId;
+            AssigneeId = assigneeId;
             creationTime = DateTime.Now;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
@@ -103,7 +103,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <summary>
         /// Gets the task's unique assigneeId.
         /// </summary>
-        public long AssigneeId { get => AssigneeId; }
+        public long AssigneeId { get => AssigneeId; 
+            set 
+            {
+                if (value == assigneeId)
+                    throw new InvalidOperationException("cant change assigneeId to current value");
+
+
+                assigneeId = value;
+                Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
+            } 
+        }
 
         /// <summary>
         /// Gets the timestamp at which the task was created.
