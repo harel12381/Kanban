@@ -33,7 +33,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="description">Task description (≤ 300 characters).</param>
         /// <param name="dueDate">Task due date (must be in the future).</param>
         /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
-        public TaskBL(long id, string title, long assigneeId, string description, DateTime dueDate)
+        public TaskBL(long id, string title, long assigneeId = -1, string description, DateTime dueDate)
         {
             Title = title;
             Description = description;
@@ -169,6 +169,25 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private void EditDueDate(DateTime dueDate)
         {
             DueDate = dueDate;
+        }
+
+        /// <summary>
+        /// Assigns the task to a user.
+        /// </summary>
+        /// <param name="assignerID">the assignerID</param>
+        /// <param name="assigneeID">the assigneeID</param>
+        public void AssignTask(long assignerID, long assigneeID)
+        {
+            if (assigneeID == -1)
+                AssigneeId = assignerID;
+
+            if (assignerID != assigneeId)
+            {
+                Log.Error("Critical error: Assigning task failed, assignerId does not match assigneeId.");
+                throw new InvalidOperationException("You can only assign a task to yourself or to someone else if you are the task's assignee.");
+            }
+
+            AssigneeId = assignerID;
         }
     }
 }
