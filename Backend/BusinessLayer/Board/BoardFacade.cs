@@ -131,14 +131,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException">Board not found or user not logged‑in.</exception>
         public BoardBL GetBoard(long uid, long bid)
         {
-            UserExceptionCheck(uid);
-            if (!boards[uid].ContainsKey(bid))
+            UserExceptionCheck(uid); // only check if user is logged in
+            if (!boards.ContainsKey(bid))
             {
-                Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
-                throw new InvalidOperationException("User does not have such board");
+                Log.Error($"Critical error: there is no such board with Id {bid}.");
+                throw new InvalidOperationException($"there is no such board with Id{bid}");
             }
             Log.Info($"User with id {uid} got board with id {bid}.");
-            return boards[uid][bid];
+            return boards[bid];
         }
 
         /// <summary>
@@ -151,13 +151,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public long GetBoardId(long userID,string name)
         {
             UserExceptionCheck(userID);
-
-            foreach (BoardBL board in boards[userID].Values)
-                if (board.Name == name)
-                {
-                    Log.Info($"User with id {userID} got the ID of the board with name {name}.");
-                    return board.Id;
-                }
+            if (!userBoards.ContainsKey(userID))
+            {
+                Log.Error($"Critical error: User with id {userID} does not have any boards.");
+                throw new InvalidOperationException("User does not have any boards");
+            }
+            else foreach (long boardId in userBoards[userID])
+                    if (boards[boardId].Name == name)
+                    {
+                        Log.Info($"User with id {userID} got the ID {boardId} of the board with name {name}.");
+                        return boardId;
+                    }
             
             Log.Error($"Critical error: User with id {userID} does not have board with name {name}.");
             throw new InvalidOperationException("User does not have such board");
