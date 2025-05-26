@@ -214,7 +214,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">Task identifier.</param>
         public void ProgressTask(long uid, long bid, long tid)
         {
-            GetBoard(uid, bid).ProgressTask(tid);
+            GetBoard(uid, bid).ProgressTask(uid,tid);
         }
 
 
@@ -239,7 +239,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="limit">New limit (‑1 for unlimited).</param>
         public void SetColLimit(long uid, long bid, int col, int limit) 
         {
-            GetBoard(uid, bid).SetColLimit(col, limit);
+            GetBoard(uid, bid).SetColLimit(uid, col, limit);
         }
 
         /// <summary>
