@@ -43,7 +43,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             columns[2] = new ColumnBL("done");
             Log.Info($"Board with name {name} and id {boardID} created successfully.");
         }
-        
+
         /// <summary>
         /// Gets the unique identifier of the board.
         /// </summary>
@@ -53,8 +53,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// Gets or sets the board's name.
         /// </summary>
         /// <exception cref="ArgumentException">Thrown when setting an invalid name value.</exception>
-        public string Name { 
-            get => name; 
+        public string Name
+        {
+            get => name;
             set
             {
 
@@ -105,7 +106,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException">
         /// Thrown when the Backlog column is at its limit as defined in <see cref="SetColLimit"/>.
         /// </exception>
-        public TaskBL AddTask (long userID, string title, string description, DateTime dueDate)
+        public TaskBL AddTask(long userID, string title, string description, DateTime dueDate)
         {
             CheckMember(userID);
 
@@ -143,7 +144,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
 
             TaskBL toEdit;
-            for (int i = 0; i < columns.Length-1; i++)
+            for (int i = 0; i < columns.Length - 1; i++)
                 if (columns[i].GetTask(taskId) != null)
                 {
                     toEdit = columns[i].GetTask(taskId);
@@ -210,7 +211,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="taskId">Identifier of the task to progress.</param>
         /// <exception cref="ArgumentException">Thrown when the task is already in the Done column.</exception>
         /// <exception cref="InvalidOperationException">Thrown when the task does not exist.</exception>
-        public void ProgressTask (long userID, long taskId)
+        public void ProgressTask(long userID, long taskId)
         {
             CheckMember(userID);
 
@@ -225,8 +226,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: Progression of task failed, task {taskId} does not exist.");
                 throw new InvalidOperationException("Task does not exist in the board.");
             }
-            
-            for (int i = 0; i < columns.Length-1; i++)
+
+            for (int i = 0; i < columns.Length - 1; i++)
             {
                 if (columns[i].GetTask(taskId) != null)
                 {
@@ -234,7 +235,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} progressed successfully.");
                     return;
                 }
-            } 
+            }
         }
 
         /// <summary>
@@ -245,7 +246,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// A dictionary mapping task identifiers to <see cref="TaskBL"/> objects that reside in the requested column.
         /// </returns>
         /// <exception cref="InvalidOperationException">Thrown when <paramref name="col"/> is outside the valid range.</exception>
-        public Dictionary<long, TaskBL> ListBoardCol (int col)
+        public Dictionary<long, TaskBL> ListBoardCol(int col)
         {
             if (col < 0 || col > 2)
             {
@@ -265,7 +266,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException">
         /// Thrown when the new limit is lower than the current number of tasks in the column.
         /// </exception>
-        public void SetColLimit(int col, int lim) 
+        public void SetColLimit(int col, int lim)
         {
             if (col > 2 || col < 0)
             {
@@ -308,6 +309,65 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             throw new InvalidOperationException("Task does not exist on the board.");
         }
 
+        /// <summary>
+        /// Adds a user to the board as a member.
+        /// </summary>
+        /// <param name="userID">Identifier of the user to be added.</param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the user is already a member of the board.
+        /// </exception>
+        public void JoinBoard(long userID)
+        {
+            if (members.Contains(userID))
+            {
+                Log.Error($"Critical error: User {userID} is already a member of board {Name} id {Id}.");
+                throw new InvalidOperationException("User is already a member of the board.");
+            }
+
+            members.Add(userID);
+            Log.Info($"User {userID} joined board {Name} id {Id} successfully.");
+        }
+
+        /// <summary>
+        /// Removes a user from the board's members.
+        /// </summary>
+        /// <param name="userID">Identifier of the user to be removed.</param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the user is not currently a member of the board.
+        /// </exception>
+        public void LeaveBoard(long userID)
+        {
+            if (!members.Contains(userID))
+            {
+                Log.Error($"Critical error: User {userID} is not a member of board {Name} id {Id}.");
+                throw new InvalidOperationException("User is not a member of the board.");
+            }
+
+            members.Remove(userID);
+            Log.Info($"User {userID} left board {Name} id {Id} successfully.");
+        }
+
+        /// <summary>
+        /// Transfers ownership of the board to another member.
+        /// </summary>
+        /// <param name="ownerID">Identifier of the current owner.</param>
+        /// <param name="newOwnerID">Identifier of the new owner.</param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the new owner is not a member of the board.
+        /// </exception>
+        public void TransferBoard(long ownerID, long newOwnerID)
+        {
+            if (!members.Contains(newOwnerID))
+            {
+                Log.Error($"Critical error: User {newOwnerID} is not a member of board {Name} id {Id}.");
+                throw new InvalidOperationException("New owner must be a member of the board.");
+            }
+
+            members.Remove(newOwnerID);
+            members.Add(ownerID);
+            OwnerID = newOwnerID;
+            Log.Info($"Ownership of board {Name} id {Id} transferred from user {ownerID} to user {newOwnerID} successfully.");
+        }
 
     }
 }
