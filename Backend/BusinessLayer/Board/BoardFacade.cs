@@ -272,5 +272,67 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return GetBoard(uid, bid).ListBoardCol(uid,col);
         }
 
+        /// <summary>
+        /// Allows a user to join an existing board that they do not own.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <param name="bid">the required board Id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void JoinBoard (long uid, long bid)
+        {
+            UserExceptionCheck(uid);
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to join a board that does not exist.");
+                throw new InvalidOperationException("Board does not exist");
+            }
+            if (boards[bid].OwnerID == uid)
+            {
+                Log.Error($"Critical error: User with id {uid} tried to join their own board.");
+                throw new InvalidOperationException("User cannot join their own board");
+            }
+            if (!userBoards.ContainsKey(uid))
+            {
+                Log.Info($"User with id {uid} joining board for the first time, did not have boardID list - created a new one.");
+                userBoards[uid] = new List<long>();
+            }
+            else if (userBoards[uid].Contains(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to join a board they are already part of.");
+                throw new InvalidOperationException("User is already part of this board");
+            }
+            userBoards[uid].Add(bid);
+            Log.Info($"User with id {uid} joined board with id {bid}.");
+        }
+
+        /// <summary>
+        /// Allows a user to leave a board that they are part of, provided they are not the owner.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <param name="bid">the board Id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void LeaveBoard(long uid, long bid)
+        {
+            UserExceptionCheck(uid);
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to leave a board that does not exist.");
+                throw new InvalidOperationException("Board does not exist");
+            }
+            if (boards[bid].OwnerID == uid)
+            {
+                Log.Error($"Critical error: User with id {uid} tried to leave their own board.");
+                throw new InvalidOperationException("User cannot leave their own board");
+            }
+            if (!userBoards.ContainsKey(uid) || !userBoards[uid].Contains(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to leave a board they are not part of.");
+                throw new InvalidOperationException("User is not part of this board");
+            }
+            userBoards[uid].Remove(bid);
+            Log.Info($"User with id {uid} left board with id {bid}.");
+        }
+
+
     }
 }
