@@ -269,5 +269,16 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return GetBoard(uid, bid).ListBoardCol(col);
         }
 
+        /// <summary>
+        /// Assigns a task to another user.
+        /// </summary>
+        /// <param name="assignerID">The assigner user Id</param>
+        /// <param name="assigneeId">The assignee user Id</param>
+        /// <param name="bid">The board Id</param>
+        /// <param name="tid">the Task Id</param>
+        public void AssignTask(long assignerID, long assigneeId, long bid, long tid)
+        {
+            GetBoard(assignerID, bid).AssignTask(assignerID, assigneeId, tid);
+        }
     }
 }
