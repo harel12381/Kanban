@@ -173,7 +173,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The created <see cref="TaskBL"/>.</returns>
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateTime dueDate)
         {
-            return GetBoard(uid, bid).AddTask(title, desc, dueDate);
+            return GetBoard(uid, bid).AddTask(uid, title, desc, dueDate);
         }
 
         /// <summary>
@@ -184,7 +184,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">Task identifier.</param>
         public void DelTask(long uid, long bid, long tid)
         {
-            GetBoard(uid, bid).DelTask(tid);
+            GetBoard(uid, bid).DelTask(uid ,tid);
         }
 
         /// <summary>
@@ -199,7 +199,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The updated <see cref="TaskBL"/>.</returns>
         public TaskBL EditTask(long uid, long bid, long tid, DateTime dueDate, String title, String desc)
         {
-            return GetBoard(uid, bid).EditTask(tid, dueDate, title, desc);
+            return GetBoard(uid, bid).EditTask(uid, tid, dueDate, title, desc);
         }
 
         /// <summary>
