@@ -269,25 +269,29 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException">
         /// Thrown when the new limit is lower than the current number of tasks in the column.
         /// </exception>
-        public void SetColLimit(int col, int lim)
+        public void SetColLimit(long userID, int col, int lim)
         {
+            CheckMember(userID);
+
             if (col > 2 || col < 0)
             {
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new ArgumentException("Not a valid coloumn.");
             }
-            if (lim <= 0)
+            
+            if (lim < -1)
             {
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id} in column {col}, limit {lim} is invalid.");
-                throw new ArgumentException("Limit cannot be 0 or less.");
+                throw new ArgumentException("Limit cannot be less then -1(when -1 mean unlimited)");
             }
 
-            if (lim < columns[col].Count)
+            if (lim < columns[col].getLength() && lim != -1)
             {
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id} in column {col}, limit {lim} is less than the current number of tasks.");
                 throw new InvalidOperationException("Limit must be greater than the current number of task in the column.");
             }
-            colLim[col] = lim;
+
+            columns[col].limit = lim;
             Log.Info($"Column limit in board {Name} id {Id} in column {col} set to {lim}.");
         }
 
