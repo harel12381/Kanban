@@ -273,6 +273,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
+<<<<<<< HEAD
         /// Allows a user to join an existing board that they do not own.
         /// </summary>
         /// <param name="uid">the user Id</param>
@@ -374,6 +375,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("User does not have any boards and not part of said board.");
             }
             boards[bid].TransferBoard(ownerID, recieverId);
+=======
+        /// Assigns a task to another user.
+        /// </summary>
+        /// <param name="assignerID">The assigner user Id</param>
+        /// <param name="assigneeId">The assignee user Id</param>
+        /// <param name="bid">The board Id</param>
+        /// <param name="tid">the Task Id</param>
+        public void AssignTask(long assignerID, long assigneeId, long bid, long tid)
+        {
+            GetBoard(assignerID, bid).AssignTask(assignerID, assigneeId, tid);
+>>>>>>> BoardFacade-TaskControlFunctions
         }
     }
 }
