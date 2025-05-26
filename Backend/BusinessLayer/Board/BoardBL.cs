@@ -18,9 +18,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly long boardID;
         private string name;
-        private int[] colLim; 
         private long nextTaskID;
-        private Dictionary<long, TaskBL>[] columns;
+        private Column[] columns;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BoardBL"/> class.
@@ -32,13 +31,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             this.boardID = id;
             Name = name;
-            colLim = new int[3];           
-            for (int i = 0; i < colLim.Length; i++)
-                colLim[i] = -1;
-            columns = new Dictionary<long, TaskBL>[3];
-            for (int i = 0; i < columns.Length; i++)
-                columns[i] = new Dictionary<long, TaskBL>();
             nextTaskID = 0;
+            columns = new Column[3];
+            columns[0] = new Column("backlog", -1);
+            columns[1] = new Column("in progress", -1);
+            columns[2] = new Column("done", -1);
             Log.Info($"Board with name {name} and id {boardID} created successfully.");
         }
         
@@ -64,13 +61,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 name = value;
             }
         }
-
-        /// <summary>
-        /// Gets the per‑column task limits.
-        /// A value of -1 indicates no limit.
-        /// Index <c>i</c> corresponds to column <c>i</c>.
-        /// </summary>
-        public int[] ColLim { get => colLim;}
 
         /// <summary>
         /// Adds a new task to the Backlog column (ordinal 0).
