@@ -334,6 +334,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"User with id {uid} left board with id {bid}.");
         }
 
+        /// <summary>
+        /// Retrieves the IDs of all boards owned by a specific user.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <returns> a long array with the user's board Ids</returns>
+        /// <exception cref="InvalidOperationException"></exception>
         public long[] GetUserBoardsIds(long uid)
         {
             UserExceptionCheck(uid);
