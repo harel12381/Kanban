@@ -272,15 +272,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return GetBoard(uid, bid).ListBoardCol(uid,col);
         }
 
-<<<<<<< HEAD
-=======
         /// <summary>
         /// Allows a user to join an existing board that they do not own.
         /// </summary>
         /// <param name="uid">the user Id</param>
         /// <param name="bid">the required board Id</param>
         /// <exception cref="InvalidOperationException"></exception>
->>>>>>> BoardFacade-BoardColaborationFunctions
         public void JoinBoard (long uid, long bid)
         {
             UserExceptionCheck(uid);
