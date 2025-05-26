@@ -33,12 +33,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="description">Task description (≤ 300 characters).</param>
         /// <param name="dueDate">Task due date (must be in the future).</param>
         /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
-        public TaskBL(long id, string title, long assigneeId = -1, string description, DateTime dueDate)
+        public TaskBL(long id, string title, string description, DateTime dueDate)
         {
             Title = title;
             Description = description;
             this.id = id;
-            AssigneeId = assigneeId;
+            AssigneeId = -1;
             creationTime = DateTime.Now;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
