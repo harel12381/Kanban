@@ -246,15 +246,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// A dictionary mapping task identifiers to <see cref="TaskBL"/> objects that reside in the requested column.
         /// </returns>
         /// <exception cref="InvalidOperationException">Thrown when <paramref name="col"/> is outside the valid range.</exception>
-        public Dictionary<long, TaskBL> ListBoardCol(int col)
+        public Dictionary<long, TaskBL> ListBoardCol(long userID, int col)
         {
+            CheckMember(userID);
+
             if (col < 0 || col > 2)
             {
                 Log.Error($"Critical error: Listing of column failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new InvalidOperationException("Column number not in range");
             }
+
             Log.Info($"Listing column {col} in board {Name} id {Id}.");
-            return columns[col];
+            return columns[col].ListColumn();
         }
 
         /// <summary>
