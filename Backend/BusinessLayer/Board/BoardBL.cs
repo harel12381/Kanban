@@ -85,6 +85,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
         }
 
+        private void CheckMember(long userID)
+        {
+            if (!members.Contains(userID))
+            {
+                Log.Error($"Critical error: User {userID} is not a member of board {Name} id {Id}.");
+                throw new InvalidOperationException("User is not a member of the board.");
+            }
+        }
+
         /// <summary>
         /// Adds a new task to the Backlog column (ordinal 0).
         /// </summary>
@@ -95,15 +104,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException">
         /// Thrown when the Backlog column is at its limit as defined in <see cref="SetColLimit"/>.
         /// </exception>
-        public TaskBL AddTask (string title, string description, DateTime dueDate)
+        public TaskBL AddTask (long userID, string title, string description, DateTime dueDate)
         {
-            if (colLim[0] != -1 && columns[0].Count >= colLim[0])
+            CheckMember(userID);
+
+            if (columns[0].limit != -1 && columns[0].getLength() >= columns[0].limit)
             {
                 Log.Error($"Critical error: Creation of task failed, column backlog is full.");
                 throw new InvalidOperationException("Too many tasks!");
             }
+
             TaskBL newTask = new TaskBL(nextTaskID, title, description, dueDate);
-            columns[0].Add(nextTaskID, newTask);
+            columns[0].InsertTask(newTask);
             Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
             nextTaskID++;
             return newTask;
@@ -144,13 +156,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </summary>
         /// <param name="taskId">Identifier of the task to delete.</param>
         /// <exception cref="InvalidOperationException">Thrown when the task does not exist.</exception>
-        public void DelTask(long taskId)
+        public void DelTask(long userID, long taskId)
         {
+            CheckMember(userID);
+
             for (int i = 0; i < columns.Length; i++)
             {
-                if (columns[i].ContainsKey(taskId))
+                if (columns[i].RemoveTask(taskId) != null)
                 {
-                    columns[i].Remove(taskId);
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} deleted successfully.");
                     return;
                 }
@@ -165,26 +178,27 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="taskId">Identifier of the task to progress.</param>
         /// <exception cref="ArgumentException">Thrown when the task is already in the Done column.</exception>
         /// <exception cref="InvalidOperationException">Thrown when the task does not exist.</exception>
-        public void ProgressTask (long taskId)
+        public void ProgressTask (long userID, long taskId)
         {
-            if (columns[2].ContainsKey(taskId))
+            CheckMember(userID);
+
+            if (columns[2].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Progression of task failed, task {taskId} is done.");
                 throw new ArgumentException("Cannot progres a task on the last column.");
             }
 
-            if (!columns[0].ContainsKey(taskId) && !columns[1].ContainsKey(taskId))
+            if (columns[0].GetTask(taskId) != null && columns[1].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Progression of task failed, task {taskId} does not exist.");
                 throw new InvalidOperationException("Task does not exist in the board.");
             }
             
-            for (int i = 0;i < columns.Length-1;i++)
+            for (int i = 0; i < columns.Length-1; i++)
             {
-                if (columns[i].ContainsKey(taskId))
+                if (columns[i].GetTask(taskId) != null)
                 {
-                    columns[i + 1].Add(taskId, columns[i][taskId]);
-                    columns[i].Remove(taskId);
+                    columns[i + 1].InsertTask(columns[i].RemoveTask(taskId));
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} progressed successfully.");
                     return;
                 }
