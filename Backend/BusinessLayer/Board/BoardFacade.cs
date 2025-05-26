@@ -66,24 +66,21 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} isn't logged in.");
                 throw new InvalidOperationException("User isn't logged in");
             }
-            if (!boards.ContainsKey(uid))
+            if (!userBoards.ContainsKey(uid))
             {
-                Log.Info($"User with id {uid} adding board for the first time, did not have board hashmap - created a new one.");
-                boards[uid] = new Dictionary<long, BoardBL>();
+                Log.Info($"User with id {uid} adding board for the first time, did not have boardID list - created a new one.");
+                userBoards[uid] = new List<long>();
             }
-
-            if (boards[uid] != null)
-                foreach (BoardBL board in boards[uid].Values)
-                    if (string.Equals(board.Name, name, StringComparison.OrdinalIgnoreCase))
+            else foreach (long boardId in userBoards[uid])
+                    if (boards[boardId].OwnerID == uid && boards[boardId].Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                     {
-                        Log.Error($"Critical error: There cannot be two boards with the same name {name}.");
-                        throw new ArgumentException("There cannot be two boards with the same name");
+                        Log.Error($"Critical error: User with id {uid} tried to add a board with an existing name {name}.");
+                        throw new ArgumentException("Board name already exists for this user");
                     }
 
-            BoardBL newBoard = new BoardBL(nextID, name);
-            boards[uid][nextID] = newBoard;
-            Log.Info($"User with id {uid} added a new board with id {nextID} and name {name}.");
-            nextID++;
+            BoardBL newBoard = new BoardBL(nextID,uid, name);
+            boards[nextID++] = newBoard;
+            Log.Info($"User with id {uid} added a new board with id {newBoard.Id} and name {name}.");
 
             return newBoard;
         }
@@ -97,12 +94,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public void DelBoard(long uid, long bid) 
         {
             UserExceptionCheck(uid);
-            if (!boards[uid].ContainsKey(bid))
+            if (!boards.ContainsKey(bid))
             {
                 Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
                 throw new InvalidOperationException("User does not have such board");
             }
-            boards[uid].Remove(bid);
+            else if (boards[bid].OwnerID != uid)
+            {
+                Log.Error($"Critical error: User with id {uid} tried to delete a board that does not belong to them.");
+                throw new InvalidOperationException("User does not have such board");
+            }
+
+            boards.Remove(bid);
             Log.Info($"User with id {uid} deleted board with id {bid}.");
         }
 
