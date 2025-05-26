@@ -148,11 +148,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="title">New title.</param>
         /// <param name="description">New description.</param>
         /// <param name="dueDate">New due date.</param>
-        public void EditTask(string title, string description, DateTime dueDate)
+        public void EditTask(long userId, string title, string description, DateTime dueDate)
         {
-            EditTitle(title);
-            EditDescription(description);
-            EditDueDate(dueDate);
+            if (assigneeId != -1 && assigneeId != userId)
+            {
+                Log.Error("Critical error: edit task failed, task is assigned not to the current user");
+                throw new InvalidOperationException("You can only edit a task that is assigned to you or not assigned");
+            }
+
+            if (title != null && !title.Equals(this.title))
+                EditTitle(title);
+            if (description != null && !description.Equals(this.description))
+                EditDescription(description);
+            if (!dueDate.Equals(this.dueDate))
+                EditDueDate(dueDate);
             Log.Info($"Task with id {id} edited successfully.");
         }
 
