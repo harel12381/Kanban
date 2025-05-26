@@ -352,5 +352,28 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"User with id {uid} retrieved their board IDs.");
             return boardIds;
         }
+
+        /// <summary>
+        /// Transfers ownership of a board to another user that is in the same board.
+        /// </summary>
+        /// <param name="ownerID">The owner Id of the board</param>
+        /// <param name="recieverId">The reciever Id of the board (must be a member in the board)</param>
+        /// <param name="bid"></param>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void TransferBoard(long ownerID, long recieverId,  long bid)
+        {
+            UserExceptionCheck(ownerID);
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {ownerID} tried to transfer a board that does not exist.");
+                throw new InvalidOperationException("Board does not exist");
+            }
+            if (!userBoards.ContainsKey(recieverId))
+            {
+                Log.Error($"Critical error: User with id {recieverId} does not have any boards and specificaly not in the reqired board.");
+                throw new InvalidOperationException("User does not have any boards and not part of said board.");
+            }
+            boards[bid].TransferBoard(ownerID, recieverId);
+        }
     }
 }
