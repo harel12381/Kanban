@@ -36,16 +36,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public long Id
         {
             get => id;
-            private set
-            {
-                if (IsPersisted)
-                {
-                    Log.Info($"Updating Title for Task {Id}: '{id}' -> '{value}'");
-                    controller.UpdateId(value);
-                }
-
-                id = value;
-            }
+            private set => id = value;
         }
 
         /// <summary>
@@ -55,12 +46,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public string Title
         {
             get => title;
-            private set
+            set
             {
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Title for Task {Id}: '{title}' -> '{value}'");
-                    controller.UpdateTitle(value);
+                    controller.UpdateTitle(id, value);
                 }
 
                 title = value;
@@ -79,7 +70,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
-                    controller.UpdateDescription(value);
+                    controller.UpdateDescription(id, value);
                 }
 
                 description = value;
@@ -98,7 +89,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
-                    controller.UpdateAssigneeId(value);
+                    controller.UpdateAssigneeId(id, value);
                 }
 
                 assigneeId = value;
@@ -110,19 +101,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// When persisted, updates the creation time in the data source.
         /// </summary>
         public DateTime CreationTime
-        {
-            get => creationTime;
-            private set
-            {
-                if (IsPersisted)
-                {
-                    Log.Info($"Updating CreationTime for Task {Id}: '{creationTime}' -> '{value}'");
-                    controller.UpdateCreationTime(value);
-                }
-
-                creationTime = value;
-            }
-        }
+        { get => creationTime; private set => creationTime = value; }
 
         /// <summary>
         /// Gets or sets the due date of the task.
@@ -136,7 +115,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating DueDate for Task {Id}: '{dueDate}' -> '{value}'");
-                    controller.UpdateDueDate(value);
+                    controller.UpdateDueDate(id, value);
                 }
 
                 dueDate = value;
