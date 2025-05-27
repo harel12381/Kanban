@@ -22,12 +22,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// UserID Property
         /// </summary>
-        public long UserId { get => userId; set => userId = value; }
+        public long UserId { get => userId; private set => userId = value; }
 
         /// <summary>
         /// User Email Property
         /// </summary>
-        public string Email { get => email; set => email = value; }
+        public string Email { get => email; private set => email = value; }
 
         public string Password
         {
