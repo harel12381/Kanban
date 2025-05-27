@@ -62,6 +62,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         results.Add(ConvertReaderToUser(dataReader));
                     }
                 }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while selecting all users from the database.", ex);
+                }
                 finally
                 {
                     if (dataReader != null)
@@ -71,6 +75,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
+                Log.Info("All users selected successfully.");
                 return results;
             }
 
@@ -100,6 +105,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         result = ConvertReaderToUser(dataReader);
                     }
                 }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error occurred while selecting user with ID {userID} from the database.", ex);
+                }
                 finally
                 {
                     if (dataReader != null)
@@ -107,6 +116,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
+                Log.Info($"User with ID {userID} selected successfully.");  
                 return result;
             }
         }
