@@ -223,7 +223,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             {
                 if (columns[i].GetTask(taskId) != null)
                 {
-                    columns[i + 1].InsertTask(columns[i].RemoveTask(taskId));
+                    columns[i + 1].InsertTask(columns[i].RemoveTask(userID, taskId));
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} progressed successfully.");
                     return;
                 }
