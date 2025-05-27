@@ -18,13 +18,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private int limit;
+        private static int UNLIMITED = -1;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ColumnBL"/> class.
         /// </summary>
         public ColumnBL()
         {
-            this.limit = -1;
+            this.limit = UNLIMITED;
         }
 
         /// <summary>
@@ -38,7 +39,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             get => limit;
             set
             {
-                if (value < tasks.count && value > 0)
+                if (value < tasks.count && value >= UNLIMITED)
                 {
                     Log.Error($"Critical error: Setting column limit failed in column {title}, limit {limit} is less than the current number of tasks.");
                     throw new InvalidOperationException($"Cannot set limit to {value} because the column already contains {tasks.Count} tasks.");
