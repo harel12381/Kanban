@@ -12,6 +12,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
+        public const string UserIDColumnName = "ID";
+        public const string UserEmailColumnName = "Email";
+        public const string UserPasswordColumnName = "Password";
+
         private readonly UserController controller = new UserController();
         private bool isPersited = false;
 
