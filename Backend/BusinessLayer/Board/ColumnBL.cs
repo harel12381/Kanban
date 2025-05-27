@@ -76,6 +76,69 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException">
         /// Thrown when the new limit is lower than the current number of tasks in the column.
         /// </exception>
-        public void SetLimit(int limit) { Limit = limit; }
+        public void SetLimit(int limit)
+        {
+            Log.Info($"Limit for column: {title} was succesfully set to: {limit}.");
+            Limit = limit;
+        }
+
+        /// <summary>
+        /// Inserts a new task into the column.
+        /// </summary>
+        /// <param name="toInsert">The task to add.</param>
+        /// <exception cref="ArgumentException">
+        /// Thrown when a task with the same ID already exists in the column.
+        /// </exception>
+        public void InsertTask(TaskBL toInsert)
+        {
+            if(tasks.ContainsKey(toInsert.Id))
+            {
+                Log.Error($"An element with the same key: {toInsert.Id}, already exists in the column: {title}.");
+                throw new ArgumentException($"An element with the same key already exists in the colum: {title}.");
+            }
+
+            Log.Info($"Task with id: {toInsert.Id} was inserted succesfully to the column.");
+            tasks.Add(toInsert.Id, toInsert);
+        }
+
+        /// <summary>
+        /// Removes and returns a task from the column.
+        /// </summary>
+        /// <param name="userID">The ID of the user attempting removal.</param>
+        /// <param name="taskID">The ID of the task to remove.</param>
+        /// <returns>The removed <see cref="TaskBL"/>, or <c>null</c> if not found.</returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the specified user is not the assignee of the task.
+        /// </exception>
+        public TaskBL RemoveTask(long userID, long taskID)
+        {
+            if (!tasks.ContainsKey(taskID))
+                return null;
+            
+            TaskBL taskToRemove = tasks[taskID];
+            if (!taskToRemove.IsAssignee(userID))
+            {
+                Log.Error($"Only the task's assignee can remove the task! Assignee's id: {userID}, task id: {taskID}");
+                throw new InvalidOperationException("Only the task's assignee can remove the task!");
+            }
+            
+            tasks.Remove(taskID);
+            Log.Info($"Task with id: {taskID} was deleted succesfully.");
+            return taskToRemove;
+        }
+
+        /// <summary>
+        /// Retrieves a task by its ID without removing it.
+        /// </summary>
+        /// <param name="taskID">The ID of the task to retrieve.</param>
+        /// <returns>The <see cref="TaskBL"/>, or <c>null</c> if not found.</returns>
+        public TaskBL GetTask(long taskID)
+        {
+            if (!tasks.ContainsKey(taskID))
+                return null;
+
+            Log.Info($"Task with id {taskID} got successfully.");
+            return tasks[taskID];
+        }
     }
 }
