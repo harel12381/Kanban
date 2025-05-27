@@ -279,18 +279,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new ArgumentException("Not a valid coloumn.");
             }
             
-            if (lim < -1)
-            {
-                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id} in column {col}, limit {lim} is invalid.");
-                throw new ArgumentException("Limit cannot be less then -1(when -1 mean unlimited)");
-            }
-
-            if (lim < columns[col].getLength() && lim != -1)
-            {
-                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id} in column {col}, limit {lim} is less than the current number of tasks.");
-                throw new InvalidOperationException("Limit must be greater than the current number of task in the column.");
-            }
-
             columns[col].limit = lim;
             Log.Info($"Column limit in board {Name} id {Id} in column {col} set to {lim}.");
         }
