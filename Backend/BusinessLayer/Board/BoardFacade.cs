@@ -302,6 +302,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("User is already part of this board");
             }
             userBoards[uid].Add(bid);
+            boards[bid].JoinBoard(uid);
             Log.Info($"User with id {uid} joined board with id {bid}.");
         }
 
@@ -331,6 +332,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("User is not part of this board");
             }
             userBoards[uid].Remove(bid);
+            boards[bid].LeaveBoard(uid);
             Log.Info($"User with id {uid} left board with id {bid}.");
         }
 
