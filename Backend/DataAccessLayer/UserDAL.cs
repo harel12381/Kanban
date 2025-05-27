@@ -15,20 +15,23 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private readonly UserController controller = new UserController();
         private bool isPersited = false;
 
-        private long userId;
+        private long id;
         private string email;
         private string password;
 
         /// <summary>
         /// UserID Property
         /// </summary>
-        public long UserId { get => userId; private set => userId = value; }
+        public long Id { get => id; private set => id = value; }
 
         /// <summary>
         /// User Email Property
         /// </summary>
         public string Email { get => email; private set => email = value; }
 
+        /// <summary>
+        /// User Password Property, which updates the database if the user is already persisted.
+        /// </summary>
         public string Password
         {
             get => password;
@@ -36,8 +39,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             {
                 if (isPersited)
                 {
-                    Log.Info($"User is persisted, updated password for userID {UserId} in DB.");
-                    controller.UpdatePassword(UserId, value);
+                    Log.Info($"User is persisted, updated password for userID {Id} in DB.");
+                    controller.UpdatePassword(Id, value);
                 }
                 this.password = value;
             }
@@ -52,7 +55,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public UserDAL(long userID, string email, string password)
         {
             Log.Info("Creating a new UserDAL instance.");
-            this.UserId = userID;
+            this.Id = userID;
             this.Email = email;
             this.Password = password;
         }
@@ -64,13 +67,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         {
             if (!isPersited)
             {
-                Log.Info($"Saving user with ID {UserId} to the database.");
-                controller.Insert(UserId, Email, Password);
+                Log.Info($"Saving user with ID {Id} to the database.");
+                controller.Insert(Id, Email, Password);
                 isPersited = true;
             }
             else
             {
-                Log.Warn($"User with ID {UserId} is already persisted, no action taken.");
+                Log.Warn($"User with ID {Id} is already persisted, no action taken.");
             }
         }
     }
