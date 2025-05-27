@@ -101,6 +101,85 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         //    }
         //}
 
+        public bool Insert(TaskDAL task)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                var command = new SQLiteCommand(null, connection);
+                int rows = -1;
+                try
+                {
+                    connection.Open();
+                    command.CommandText =
+                        $"INSERT INTO {_tableName} " +
+                        $"({TaskDAL.IdColumnName}, {TaskDAL.TitleColumnName}, {TaskDAL.DescriptionColumnName}, " +
+                        $"{TaskDAL.AssigneeIdColumnName}, {TaskDAL.CreationTimeColumnName}, {TaskDAL.DueDateColumnName}) " +
+                        $"VALUES (@id, @title, @desc, @assignee, @creation, @due);";
 
+                    command.Parameters.AddWithValue("@id", task.Id);
+                    command.Parameters.AddWithValue("@title", task.Title);
+                    command.Parameters.AddWithValue("@desc", task.Description);
+                    command.Parameters.AddWithValue("@assignee", task.AssigneeId);
+                    command.Parameters.AddWithValue("@creation", task.CreationTime.ToString());
+                    command.Parameters.AddWithValue("@due", task.DueDate.ToString());
+
+                    rows = command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error inserting task {task.Id}.", ex);
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+
+                if (rows > 0)
+                    Log.Info($"Task {task.Id} inserted successfully.");
+                else
+                    Log.Warn($"Failed to insert task {task.Id}.");
+
+                return rows > 0;
+            }
+        }
+
+       public bool Remove(long taskId)
+       {
+           return ExecuteUpdate(taskId, $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;", null);
+       }
+
+       private bool ExecuteUpdate(long taskId, string sql, SQLiteParameter param)
+       {
+           using (var connection = new SQLiteConnection(_connectionString))
+           using (var command = new SQLiteCommand(sql, connection))
+           {
+               command.Parameters.AddWithValue("@id", taskId);
+               if (param != null)
+                   command.Parameters.Add(param);
+
+               int affected = -1;
+               try
+               {
+                   connection.Open();
+                   affected = command.ExecuteNonQuery();
+               }
+               catch (Exception ex)
+               {
+                   Log.Error($"Error executing update on Task {taskId}.", ex);
+               }
+
+               if (affected > 0)
+               {
+                   Log.Info($"Task {taskId} updated successfully.");
+                   return true;
+               }
+               else
+               {
+                   Log.Warn($"No rows affected for Task {taskId}.");
+                   return false;
+               }
+           }
+       }
     }
 }
