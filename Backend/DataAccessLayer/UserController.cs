@@ -24,5 +24,88 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             this._tableName = UserTableName;
         }
 
+        /// <summary>
+        /// Converts data from the data base to a UserDAL object
+        /// </summary>
+        /// <param name="dataReader">TODO</param>
+        /// <returns>UserDAL object based on the DB</returns>
+        public UserDAL ConvertReaderToUser(SQLiteDataReader dataReader)
+        {
+            return new UserDAL((long)dataReader.GetValue(0),
+                               (string)dataReader.GetValue(1),
+                               (string)dataReader.GetValue(2));
+        }
+
+
+        /// <summary>
+        /// Selects all users from the database and returns them as a list of UserDAL objects.
+        /// </summary>
+        /// <returns>a list of UserDAL objects.</returns>
+        public List<UserDAL> SelectAll()
+        {
+            List<UserDAL> results = new List<UserDAL>();
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"select * from {_tableName};";
+                SQLiteDataReader dataReader = null;
+                try
+                {
+                    connection.Open();
+                    dataReader = command.ExecuteReader();
+                    while (dataReader.Read())
+                    {
+                        results.Add(ConvertReaderToUser(dataReader));
+                    }
+                }
+                finally
+                {
+                    if (dataReader != null)
+                    {
+                        dataReader.Close();
+                    }
+                    command.Dispose();
+                    connection.Close();
+                }
+                return results;
+            }
+
+        }
+
+        /// <summary>
+        /// Selects a user from the database by their ID and returns it as a UserDAL object.
+        /// </summary>
+        /// <param name="userID"></param>
+        /// <returns>A UserDAL object</returns>
+        public UserDAL Select(long userID)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                UserDAL result = null;
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"select * from {_tableName} where ID=@idVal";
+                SQLiteParameter idParam = new SQLiteParameter(@"idVal", userID);
+                command.Parameters.Add(idParam);
+                SQLiteDataReader dataReader = null;
+                try
+                {
+                    connection.Open();
+                    dataReader = command.ExecuteReader();
+                    while (dataReader.Read())
+                    {
+                        result = ConvertReaderToUser(dataReader);
+                    }
+                }
+                finally
+                {
+                    if (dataReader != null)
+                        dataReader.Close();
+                    command.Dispose();
+                    connection.Close();
+                }
+                return result;
+            }
+        }
+
     }
 }
