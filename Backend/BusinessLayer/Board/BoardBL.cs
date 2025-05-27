@@ -4,9 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using IntroSE.Kanban.Backend.ServiceLayer;
 using log4net;
-using Microsoft.VisualBasic;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 {
@@ -38,9 +36,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             members = new List<long>();
             nextTaskID = 0;
             columns = new ColumnBL[3];
-            columns[0] = new ColumnBL("backlog");
-            columns[1] = new ColumnBL("inprogress");
-            columns[2] = new ColumnBL("done");
+            for (int i = 0; i < columns.Length; i++)
+                columns[i] = new ColumnBL(i);
+
             Log.Info($"Board with name {name} and id {boardID} created successfully.");
         }
 
@@ -109,12 +107,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public TaskBL AddTask(long userID, string title, string description, DateTime dueDate)
         {
             CheckMember(userID);
-
-            if (columns[0].limit != -1 && columns[0].getLength() >= columns[0].limit)
-            {
-                Log.Error($"Critical error: Creation of task failed, column backlog is full.");
-                throw new InvalidOperationException("Too many tasks!");
-            }
 
             TaskBL newTask = new TaskBL(nextTaskID, title, description, dueDate);
             columns[0].InsertTask(newTask);
