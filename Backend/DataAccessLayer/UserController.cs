@@ -147,12 +147,20 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch
                 {
-                    // Log error
+                    Log.Error($"Error occurred while inserting user with ID {user.Id} into the database.");
                 }
                 finally
                 {
                     command.Dispose();
                     connection.Close();
+                }
+                if (result > 0)
+                {
+                    Log.Info($"User with ID {user.Id} inserted successfully.");
+                }
+                else
+                {
+                    Log.Warn($"Failed to insert user with ID {user.Id} into the database.");
                 }
                 return result > 0;
             }
@@ -183,12 +191,20 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch
                 {
-                    // Log error
+                    Log.Error($"Error occurred while updating password for user with ID {userID} in the database.");
                 }
                 finally
                 {
                     command.Dispose();
                     connection.Close();
+                }
+                if (result > 0)
+                {
+                    Log.Info($"Password for user with ID {userID} updated successfully.")
+                }
+                else
+                {
+                    Log.Warn($"Failed to update password for user with ID {userID} in the database.");
                 }
                 return result > 0;
             }
