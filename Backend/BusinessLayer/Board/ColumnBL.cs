@@ -22,6 +22,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private string title;
         private Dictionary<long, TaskBL> tasks;
         private int limit;
+        private static int UNLIMITED = -1;
 
 
         /// <summary>
@@ -30,6 +31,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </summary>
         public ColumnBL(int titleNum)
         {
+
             tasks = new Dictionary<long, TaskBL>();
             
             if (titleNum < 0 || titleNum > 2)
@@ -38,7 +40,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException($"Critical error: Column must be between 0 to 2.");
             } 
             this.title = columnName[titleNum];
-            this.limit = -1;
+            this.limit = UNLIMITED;
         }
 
 
@@ -59,7 +61,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             get => limit;
             set
             {
-                if (value < tasks.Count && value > 0)
+                if (value < tasks.Count && value >= UNLIMITED)
                 {
                     Log.Error($"Critical error: Setting column limit failed in column {title}, limit {limit} is less than the current number of tasks.");
                     throw new InvalidOperationException($"Cannot set limit to {value} because the column already contains {tasks.Count} tasks.");
