@@ -61,5 +61,83 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
             return results;
         }
+
+        /// <summary>
+        /// Inserts a new board into the database.
+        /// </summary>
+        /// <param name="board">The BoardDAL object to insert.</param>
+        /// <returns>True if the insert succeeded; otherwise false.</returns>
+        public bool Insert(BoardDAL board)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                var command = new SQLiteCommand(null, connection);
+                try
+                {
+                    connection.Open();
+                    command.CommandText =
+                        $"INSERT INTO {BoardTableName} (Id, OwnerID, Name, NextTaskID) VALUES (@id, @owner, @name, @next);";
+
+                    command.Parameters.AddWithValue("@id", board.Id);
+                    command.Parameters.AddWithValue("@owner", board.OwnerID);
+                    command.Parameters.AddWithValue("@name", board.Name);
+                    command.Parameters.AddWithValue("@next", board.NextTaskID);
+
+                    int rows = command.ExecuteNonQuery();
+                    return rows > 0;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error inserting board.", ex);
+                    return false;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
+
+        /// <summary>
+        /// Deletes a board from the database.
+        /// </summary>
+        /// <param name="boardId">The ID of the board to delete.</param>
+        /// <returns>True if the delete succeeded; otherwise false.</returns>
+        public bool Reomve(long boardId)
+        {
+            return ExecuteNonQuery(
+                $"DELETE FROM {BoardTableName} WHERE Id = @id;",
+                new SQLiteParameter("@id", boardId)
+            );
+        }
+
+        /// <summary>
+        /// Executes a non-query command with given parameters.
+        /// </summary>
+        /// <param name="commandText">SQL command text.</param>
+        /// <param name="parameters">SQL parameters.</param>
+        /// <returns>True if rows were affected; otherwise false.</returns>
+        private bool ExecuteNonQuery(string commandText, params SQLiteParameter[] parameters)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            using (var command = new SQLiteCommand(commandText, connection))
+            {
+                command.Parameters.AddRange(parameters);
+                try
+                {
+                    connection.Open();
+                    int rows = command.ExecuteNonQuery();
+                    return rows > 0;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error executing non-query command.", ex);
+                    return false;
+                }
+            }
+        }
+
     }
 }
