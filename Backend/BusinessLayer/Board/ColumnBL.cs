@@ -159,6 +159,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </summary>
         public int GetLenght()
         {
+            Log.Info($"The number of the tasks in the column returned successfully.");
             return tasks.Count;
         }
     }
