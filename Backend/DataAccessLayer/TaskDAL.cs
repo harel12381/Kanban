@@ -142,5 +142,36 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 dueDate = value;
             }
         }
+        /// <summary>
+        /// Persists the current task to the data source.
+        /// </summary>
+        public void Save()
+        {
+            if (IsPersisted)
+            {
+                Log.Error($"Attempted to save Task {Id}, but it is already persisted.");
+                throw new InvalidOperationException("Task {Id} is already persisted.");
+            }
+
+            Log.Info($"Saving Task {Id} to the DB.");
+            controller.Insert(this);
+            IsPersisted = true;
+        }
+
+        /// <summary>
+        /// Deletes the current task from the data source.
+        /// </summary>
+        public void Delete()
+        {
+            if (!IsPersisted)
+            {
+                Log.Warn($"Attempted to delete Task {Id}, but it is not persisted.");
+                throw new InvalidOperationException($"Task {Id} is not persisted.");
+            }
+
+            Log.Info($"Deleting Task {Id} from the DB.");
+            controller.Remove(Id);
+            IsPersisted = false;
+        }
     }
 }
