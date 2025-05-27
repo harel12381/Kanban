@@ -14,6 +14,9 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private readonly string _connectionString;
         private readonly string _tableName;
 
+        /// <summary>
+        /// Initializes a new instance of TaskController, setting up the database connection string.
+        /// </summary>
         public TaskController()
         {
             Log.Info("TaskController constructor called.");
@@ -22,6 +25,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             _tableName = TaskTableName;
         }
 
+        /// <summary>
+        /// Converts a SQLiteDataReader row into a TaskDAL object.
+        /// </summary>
+        /// <param name="reader">The data reader positioned at a valid row.</param>
+        /// <returns>A TaskDAL instance populated with data from the current row.</returns>
         private TaskDAL ConvertReaderToTask(SQLiteDataReader reader)
         {
             return new TaskDAL(
@@ -34,8 +42,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             );
         }
 
+        /// <summary>
+        /// Retrieves all tasks from the database.
+        /// </summary>
+        /// <returns>A list of TaskDAL objects.</returns>
         public List<TaskDAL> SelectAll()
         {
+            Log.Info("Selecting all tasks from the database.");
             List<TaskDAL> results = new List<TaskDAL>();
             using (var connection = new SQLiteConnection(_connectionString))
             {
@@ -50,6 +63,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     {
                         results.Add(ConvertReaderToTask(reader));
                     }
+                    Log.Info("All tasks selected successfully.");
                 }
                 catch (Exception ex)
                 {
@@ -61,48 +75,18 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
-                Log.Info("All tasks selected successfully.");
                 return results;
             }
         }
 
-        //public TaskDAL Select(long taskId)
-        //{
-        //    TaskDAL result = null;
-        //    using (var connection = new SQLiteConnection(_connectionString))
-        //    {
-        //        var command = new SQLiteCommand(null, connection);
-        //        SQLiteDataReader reader = null;
-        //        try
-        //        {
-        //            connection.Open();
-        //            command.CommandText = $"SELECT * FROM {_tableName} WHERE ID = @id;";
-        //            command.Parameters.AddWithValue("@id", taskId);
-        //            reader = command.ExecuteReader();
-        //            if (reader.Read())
-        //            {
-        //                result = ConvertReaderToTask(reader);
-        //            }
-
-        //            if (result != null)
-        //                Log.Info($"Task {taskId} selected successfully.");
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            Log.Error($"Error selecting task {taskId}.", ex);
-        //        }
-        //        finally
-        //        {
-        //            reader?.Close();
-        //            command.Dispose();
-        //            connection.Close();
-        //        }
-        //        return result;
-        //    }
-        //}
-
+        /// <summary>
+        /// Inserts a new task into the database.
+        /// </summary>
+        /// <param name="task">The TaskDAL object to insert.</param>
+        /// <returns>True if the insert succeeded; otherwise false.</returns>
         public bool Insert(TaskDAL task)
         {
+            Log.Info($"Inserting task {task.Id} into the database.");
             using (var connection = new SQLiteConnection(_connectionString))
             {
                 var command = new SQLiteCommand(null, connection);
@@ -124,6 +108,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Parameters.AddWithValue("@due", task.DueDate.ToString());
 
                     rows = command.ExecuteNonQuery();
+                    if (rows > 0)
+                        Log.Info($"Task {task.Id} inserted successfully.");
+                    else
+                        Log.Warn($"Failed to insert task {task.Id}.");
                 }
                 catch (Exception ex)
                 {
@@ -135,79 +123,117 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     connection.Close();
                 }
 
-                if (rows > 0)
-                    Log.Info($"Task {task.Id} inserted successfully.");
-                else
-                    Log.Warn($"Failed to insert task {task.Id}.");
-
                 return rows > 0;
             }
         }
 
+        /// <summary>
+        /// Deletes a task from the database by its ID.
+        /// </summary>
+        /// <param name="taskId">The ID of the task to delete.</param>
+        /// <returns>True if the delete succeeded; otherwise false.</returns>
         public bool Remove(long taskId)
         {
-            return ExecuteUpdate(taskId, $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;", null);
+            Log.Info($"Deleting task {taskId} from the database.");
+            return ExecuteUpdate(taskId,
+                $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;",
+                null);
         }
 
+        /// <summary>
+        /// Updates the title of an existing task.
+        /// </summary>
+        /// <param name="taskId">The ID of the task to update.</param>
+        /// <param name="newTitle">The new title value.</param>
+        /// <returns>True if the update succeeded; otherwise false.</returns>
         public bool UpdateTitle(long taskId, string newTitle)
         {
+            Log.Info($"Updating title for task {taskId}.");
             return ExecuteUpdate(taskId,
                 $"UPDATE {_tableName} SET {TaskDAL.TitleColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
                 new SQLiteParameter("@val", newTitle));
         }
 
+        /// <summary>
+        /// Updates the description of an existing task.
+        /// </summary>
+        /// <param name="taskId">The ID of the task to update.</param>
+        /// <param name="newDesc">The new description value.</param>
+        /// <returns>True if the update succeeded; otherwise false.</returns>
         public bool UpdateDescription(long taskId, string newDesc)
         {
+            Log.Info($"Updating description for task {taskId}.");
             return ExecuteUpdate(taskId,
                 $"UPDATE {_tableName} SET {TaskDAL.DescriptionColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
                 new SQLiteParameter("@val", newDesc));
         }
 
+        /// <summary>
+        /// Updates the assignee ID of an existing task.
+        /// </summary>
+        /// <param name="taskId">The ID of the task to update.</param>
+        /// <param name="newAssignee">The new assignee ID.</param>
+        /// <returns>True if the update succeeded; otherwise false.</returns>
         public bool UpdateAssigneeId(long taskId, long newAssignee)
         {
+            Log.Info($"Updating assignee for task {taskId}.");
             return ExecuteUpdate(taskId,
                 $"UPDATE {_tableName} SET {TaskDAL.AssigneeIdColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
                 new SQLiteParameter("@val", newAssignee));
         }
 
+        /// <summary>
+        /// Updates the due date of an existing task.
+        /// </summary>
+        /// <param name="taskId">The ID of the task to update.</param>
+        /// <param name="newDue">The new due date value.</param>
+        /// <returns>True if the update succeeded; otherwise false.</returns>
         public bool UpdateDueDate(long taskId, DateTime newDue)
         {
+            Log.Info($"Updating duedate for task {taskId}.");
             return ExecuteUpdate(taskId,
                 $"UPDATE {_tableName} SET {TaskDAL.DueDateColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
-                new SQLiteParameter("@val", newDue.ToString("o")));
+                new SQLiteParameter("@val", newDue.ToString()));
         }
 
+        /// <summary>
+        /// Executes an arbitrary update/delete SQL statement against a single task ID.
+        /// </summary>
+        /// <param name="taskId">The task ID to apply the SQL to.</param>
+        /// <param name="sql">The SQL update/delete statement, with @id and optional @val placeholders.</param>
+        /// <param name="param">Optional additional SQLiteParameter for the @val placeholder.</param>
+        /// <returns>True if rows were affected; otherwise false.</returns>
         private bool ExecuteUpdate(long taskId, string sql, SQLiteParameter param)
         {
-           using (var connection = new SQLiteConnection(_connectionString))
-           using (var command = new SQLiteCommand(sql, connection))
-           {
-               command.Parameters.AddWithValue("@id", taskId);
-               if (param != null)
-                   command.Parameters.Add(param);
+            using (var connection = new SQLiteConnection(_connectionString))
+            using (var command = new SQLiteCommand(sql, connection))
+            {
+                command.Parameters.AddWithValue("@id", taskId);
+                if (param != null)
+                    command.Parameters.Add(param);
 
-               int affected = -1;
-               try
-               {
-                   connection.Open();
-                   affected = command.ExecuteNonQuery();
-               }
-               catch (Exception ex)
-               {
-                   Log.Error($"Error executing update on Task {taskId}.", ex);
-               }
+                int affected = -1;
+                try
+                {
+                    connection.Open();
+                    affected = command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error executing update on Task {taskId}.", ex);
+                }
 
-               if (affected > 0)
-               {
-                   Log.Info($"Task {taskId} updated successfully.");
-                   return true;
-               }
-               else
-               {
-                   Log.Warn($"No rows affected for Task {taskId}.");
-                   return false;
-               }
-           }
+                if (affected > 0)
+                {
+                    Log.Info($"Task {taskId} updated successfully.");
+                    return true;
+                }
+                else
+                {
+                    Log.Warn($"No rows affected for Task {taskId}.");
+                    return false;
+                }
+            }
         }
     }
 }
