@@ -142,6 +142,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
+        /// Retrieves a dictionary of tasks in the column.
+        /// </summary>
+        /// <returns>
+        /// A dictionary where the key is thetask ID,
+        /// and the value is TaskBL.
+        /// </returns>
+        public Dictionary<long, TaskBL> ListColumn()
+        {
+            Log.Info($"The dictionary containing the tasks in the column returned successfuly.");
+            return tasks;
+        }
+
+        /// <summary>
         /// Returns the number of tasks in the column.
         /// </summary>
         public int GetLenght()
