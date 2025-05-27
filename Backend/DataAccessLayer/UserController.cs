@@ -107,5 +107,77 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+        /// <summary>
+        /// Inserts a new user into the database.
+        /// </summary>
+        /// <param name="user">UserDAL instance</param>
+        /// <returns>true if inserted</returns>
+        public bool Insert(UserDAL user)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                int result = -1;
+                try
+                {
+                    connection.Open();
+                    command.CommandText = $"INSERT INTO {UserTableName} ({UserDAL.UserIDColumnName}, {UserDAL.UserEmailColumnName}, {UserDAL.UserPasswordColumnName}) " +
+                        $"VALUES (@idVal, @emailVal, @passwordVal);";
+                    SQLiteParameter idParam = new SQLiteParameter(@"idVal", user.Id);
+                    SQLiteParameter emailParam = new SQLiteParameter(@"emailVal", user.Email);
+                    SQLiteParameter passwordParam = new SQLiteParameter(@"passwordVal", user.Password);
+                    command.Parameters.Add(idParam);
+                    command.Parameters.Add(emailParam);
+                    command.Parameters.Add(passwordParam);
+                    result = command.ExecuteNonQuery();
+                }
+                catch
+                {
+                    // Log error
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+                return result > 0;
+            }
+
+        }
+
+        /// <summary>
+        /// Updates the password of a user in the database by their ID.
+        /// </summary>
+        /// <param name="userID">The user Id to update</param>
+        /// <param name="Password">The password string to update</param>
+        /// <returns>True if updated</returns>
+        public bool UpdatePassword(long userID,string Password)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                int result = -1;
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                try
+                {
+                    connection.Open();
+                    command.CommandText = $"UPDATE {UserTableName} SET {UserDAL.UserPasswordColumnName}=@passwordVal WHERE {UserDAL.UserIDColumnName}=@idVal;";
+                    SQLiteParameter idParam = new SQLiteParameter(@"idVal", userID);
+                    SQLiteParameter passwordParam = new SQLiteParameter(@"passwordVal", Password);
+                    command.Parameters.Add(idParam);
+                    command.Parameters.Add(passwordParam);
+                    result = command.ExecuteNonQuery();
+                }
+                catch
+                {
+                    // Log error
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+                return result > 0;
+            }
+        }
     }
 }
