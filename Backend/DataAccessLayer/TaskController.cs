@@ -34,5 +34,73 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             );
         }
 
+        public List<TaskDAL> SelectAll()
+        {
+            List<TaskDAL> results = new List<TaskDAL>();
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                var command = new SQLiteCommand(null, connection);
+                SQLiteDataReader reader = null;
+                try
+                {
+                    connection.Open();
+                    command.CommandText = $"SELECT * FROM {_tableName};";
+                    reader = command.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        results.Add(ConvertReaderToTask(reader));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error selecting all tasks.", ex);
+                }
+                finally
+                {
+                    reader?.Close();
+                    command.Dispose();
+                    connection.Close();
+                }
+                Log.Info("All tasks selected successfully.");
+                return results;
+            }
+        }
+
+        //public TaskDAL Select(long taskId)
+        //{
+        //    TaskDAL result = null;
+        //    using (var connection = new SQLiteConnection(_connectionString))
+        //    {
+        //        var command = new SQLiteCommand(null, connection);
+        //        SQLiteDataReader reader = null;
+        //        try
+        //        {
+        //            connection.Open();
+        //            command.CommandText = $"SELECT * FROM {_tableName} WHERE ID = @id;";
+        //            command.Parameters.AddWithValue("@id", taskId);
+        //            reader = command.ExecuteReader();
+        //            if (reader.Read())
+        //            {
+        //                result = ConvertReaderToTask(reader);
+        //            }
+
+        //            if (result != null)
+        //                Log.Info($"Task {taskId} selected successfully.");
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            Log.Error($"Error selecting task {taskId}.", ex);
+        //        }
+        //        finally
+        //        {
+        //            reader?.Close();
+        //            command.Dispose();
+        //            connection.Close();
+        //        }
+        //        return result;
+        //    }
+        //}
+
+
     }
 }
