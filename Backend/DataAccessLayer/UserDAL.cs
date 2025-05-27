@@ -15,14 +15,14 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private readonly UserController controller = new UserController();
         private bool isPersited = false;
 
-        private long userId;
+        private long id;
         private string email;
         private string password;
 
         /// <summary>
         /// UserID Property
         /// </summary>
-        public long UserId { get => userId; private set => userId = value; }
+        public long Id { get => id; private set => id = value; }
 
         /// <summary>
         /// User Email Property
