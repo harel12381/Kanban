@@ -70,5 +70,37 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         public long NextTaskID
         { get => nextTaskID; private set => nextTaskID = value; }
+
+        /// <summary>
+        /// Persists the board to the database.
+        /// </summary>
+        public void Save()
+        {
+            if (_isPersisted)
+            {
+                Log.Warn($"Attempted to save board {BoardID} which is already persisted.");
+                throw new InvalidOperationException($"Board {BoardID} is already persisted.");
+            }
+
+            Log.Info($"Saving board {BoardID} to database.");
+            _controller.Insert(this);
+            _isPersisted = true;
+        }
+
+        /// <summary>
+        /// Removes the board from the database.
+        /// </summary>
+        public void Delete()
+        {
+            if (!_isPersisted)
+            {
+                Log.Warn($"Attempted to delete board {BoardID} which is not persisted.");
+                throw new InvalidOperationException($"Board {BoardID} is not persisted.");
+            }
+
+            Log.Info($"Deleting board {BoardID} from database.");
+            _controller.Remove(this);
+            _isPersisted = false;
+        }
     }
 }
