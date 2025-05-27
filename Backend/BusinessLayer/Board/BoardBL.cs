@@ -160,7 +160,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             for (int i = 0; i < columns.Length; i++)
             {
-                if (columns[i].RemoveTask(taskId) != null)
+                if (columns[i].RemoveTask(userID, taskId) != null)
                 {
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} deleted successfully.");
                     return;
