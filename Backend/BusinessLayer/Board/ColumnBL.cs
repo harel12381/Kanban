@@ -98,6 +98,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </exception>
         public void InsertTask(TaskBL toInsert)
         {
+            if(tasks.Count >= limit && limit != UNLIMITED)
+            {
+                Log.Error($"Column already at max capacity, with: {tasks.Count} tasks in the column: {title}.");
+                throw new InvalidOperationException($"Column already at max capacity, with: {tasks.Count} tasks in the column: {title}.");
+            }
+            
             if(tasks.ContainsKey(toInsert.Id))
             {
                 Log.Error($"An element with the same key: {toInsert.Id}, already exists in the column: {title}.");
