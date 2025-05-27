@@ -83,7 +83,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             {
                 UserDAL result = null;
                 SQLiteCommand command = new SQLiteCommand(null, connection);
-                command.CommandText = $"select * from {_tableName} where ID=@idVal";
+                command.CommandText = $"select * from {_tableName} where {UserDAL.UserIDColumnName}=@idVal";
                 SQLiteParameter idParam = new SQLiteParameter(@"idVal", userID);
                 command.Parameters.Add(idParam);
                 SQLiteDataReader dataReader = null;
