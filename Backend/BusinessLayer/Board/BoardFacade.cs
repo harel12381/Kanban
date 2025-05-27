@@ -28,7 +28,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// Initializes a new instance of the <see cref="BoardFacade"/> class.
         /// </summary>
         /// <param name="authFac">Shared authentication component used to verify user login status.</param>
-        public BoardFacade(AuthFacade authFac) 
+        public BoardFacade(AuthFacade authFac)
         {
             userBoards = new Dictionary<long, List<long>>();
             boards = new Dictionary<long, BoardBL>();
@@ -54,7 +54,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The newly created <see cref="BoardBL"/>.</returns>
         /// <exception cref="InvalidOperationException">User is not logged‑in.</exception>
         /// <exception cref="ArgumentException">Board name already exists for this user.</exception>
-        public BoardBL AddBoard(long uid, string name) 
+        public BoardBL AddBoard(long uid, string name)
         {
             if (!authFac.IsLoggedIn(uid))
             {
@@ -73,7 +73,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                         throw new ArgumentException("Board name already exists for this user");
                     }
 
-            BoardBL newBoard = new BoardBL(nextID,uid, name);
+            BoardBL newBoard = new BoardBL(nextID, uid, name);
             boards[nextID++] = newBoard;
             Log.Info($"User with id {uid} added a new board with id {newBoard.Id} and name {name}.");
 
@@ -86,7 +86,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="uid">User identifier (must be logged‑in).</param>
         /// <param name="bid">Board identifier to delete.</param>
         /// <exception cref="InvalidOperationException">Board does not exist or user not logged‑in.</exception>
-        public void DelBoard(long uid, long bid) 
+        public void DelBoard(long uid, long bid)
         {
             UserExceptionCheck(uid);
             if (!boards.ContainsKey(bid))
@@ -105,16 +105,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
-        /// Lists all boards that belong to the user.
+        /// Lists all boards that the user is part of.
         /// </summary>
         /// <param name="uid">User identifier (must be logged‑in).</param>
         /// <returns>A dictionary mapping board IDs to <see cref="BoardBL"/> instances.</returns>
         /// <exception cref="InvalidOperationException">User is not logged‑in or has no boards.</exception>
         public Dictionary<long, BoardBL> ListBoards(long uid)
         {
+            Dictionary<long, BoardBL> boardList = new Dictionary<long, BoardBL>();
             UserExceptionCheck(uid);
+            foreach (long bid in userBoards[uid])
+                boardList[bid] = boards[bid];
+
             Log.Info($"User with id {uid} listed all boards.");
-            return boards[uid];
+            return boardList;
         }
 
         /// <summary>
@@ -143,7 +147,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="name">Board name.</param>
         /// <returns>The board's unique identifier.</returns>
         /// <exception cref="InvalidOperationException">No board with that name exists.</exception>
-        public long GetBoardId(long userID,string name)
+        public long GetBoardId(long userID, string name)
         {
             UserExceptionCheck(userID);
             if (!userBoards.ContainsKey(userID))
@@ -157,7 +161,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                         Log.Info($"User with id {userID} got the ID {boardId} of the board with name {name}.");
                         return boardId;
                     }
-            
+
             Log.Error($"Critical error: User with id {userID} does not have board with name {name}.");
             throw new InvalidOperationException("User does not have such board");
         }
@@ -184,7 +188,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">Task identifier.</param>
         public void DelTask(long uid, long bid, long tid)
         {
-            GetBoard(uid, bid).DelTask(uid ,tid);
+            GetBoard(uid, bid).DelTask(uid, tid);
         }
 
         /// <summary>
@@ -210,7 +214,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">Task identifier.</param>
         public void ProgressTask(long uid, long bid, long tid)
         {
-            GetBoard(uid, bid).ProgressTask(tid);
+            GetBoard(uid, bid).ProgressTask(uid, tid);
         }
 
 
@@ -233,9 +237,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="bid">Board identifier.</param>
         /// <param name="col">Column ordinal (0‑2).</param>
         /// <param name="limit">New limit (‑1 for unlimited).</param>
-        public void SetColLimit(long uid, long bid, int col, int limit) 
+        public void SetColLimit(long uid, long bid, int col, int limit)
         {
-            GetBoard(uid, bid).SetColLimit(col, limit);
+            GetBoard(uid, bid).SetColLimit(uid, col, limit);
         }
 
         /// <summary>
@@ -247,10 +251,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             UserExceptionCheck(uid);
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
-            
-            foreach (BoardBL board in boards[uid].Values)
-                if (board.ListBoardCol(1).Count != 0)
-                    foreach (TaskBL task in ListBoardCol(uid, board.Id, 1).Values)
+            foreach (long bid in userBoards[uid])
+                if (boards[bid].ListBoardCol(1).Count != 0)
+                    foreach (TaskBL task in boards[bid].ListBoardCol(1).Values)
                         list.AddLast(task);
 
             Log.Info($"User with id {uid} listed all tasks in progress.");
@@ -264,10 +267,124 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="bid">Board identifier.</param>
         /// <param name="col">Column ordinal (0‑2).</param>
         /// <returns>Dictionary mapping task IDs to tasks.</returns>
-        public Dictionary<long, TaskBL> ListBoardCol(long uid, long bid, int col) 
+        public Dictionary<long, BoardBL> ListBoardCol(long uid, long bid, int col)
         {
-            return GetBoard(uid, bid).ListBoardCol(col);
+            return GetBoard(uid, bid).ListBoardCol(uid, col);
         }
 
+        /// <summary>
+        /// Allows a user to join an existing board that they do not own.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <param name="bid">the required board Id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void JoinBoard(long uid, long bid)
+        {
+            UserExceptionCheck(uid);
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to join a board that does not exist.");
+                throw new InvalidOperationException("Board does not exist");
+            }
+            if (boards[bid].OwnerID == uid)
+            {
+                Log.Error($"Critical error: User with id {uid} tried to join their own board.");
+                throw new InvalidOperationException("User cannot join their own board");
+            }
+            if (!userBoards.ContainsKey(uid))
+            {
+                Log.Info($"User with id {uid} joining board for the first time, did not have boardID list - created a new one.");
+                userBoards[uid] = new List<long>();
+            }
+            else if (userBoards[uid].Contains(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to join a board they are already part of.");
+                throw new InvalidOperationException("User is already part of this board");
+            }
+            userBoards[uid].Add(bid);
+            boards[bid].JoinBoard(uid);
+            Log.Info($"User with id {uid} joined board with id {bid}.");
+        }
+
+
+        /// <summary>
+        /// Allows a user to leave a board that they are part of, provided they are not the owner.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <param name="bid">the board Id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void LeaveBoard(long uid, long bid)
+        {
+            UserExceptionCheck(uid);
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to leave a board that does not exist.");
+                throw new InvalidOperationException("Board does not exist");
+            }
+            if (boards[bid].OwnerID == uid)
+            {
+                Log.Error($"Critical error: User with id {uid} tried to leave their own board.");
+                throw new InvalidOperationException("User cannot leave their own board");
+            }
+            if (!userBoards.ContainsKey(uid) || !userBoards[uid].Contains(bid))
+            {
+                Log.Error($"Critical error: User with id {uid} tried to leave a board they are not part of.");
+                throw new InvalidOperationException("User is not part of this board");
+            }
+            userBoards[uid].Remove(bid);
+            boards[bid].LeaveBoard(uid);
+            Log.Info($"User with id {uid} left board with id {bid}.");
+        }
+
+        /// <summary>
+        /// Retrieves the IDs of all boards owned by a specific user.
+        /// </summary>
+        /// <param name="uid">the user Id</param>
+        /// <returns> a long array with the user's board Ids</returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        public long[] GetUserBoardsIds(long uid)
+        {
+            UserExceptionCheck(uid);
+            if (!userBoards.ContainsKey(uid))
+            {
+                Log.Error($"Critical error: User with id {uid} does not have any boards.");
+                throw new InvalidOperationException("User does not have any boards");
+            }
+            long[] boardIds = userBoards[uid].ToArray();
+            Log.Info($"User with id {uid} retrieved their board IDs.");
+            return boardIds;
+        }
+
+        /// <summary>
+        /// Transfers ownership of a board to another user that is in the same board.
+        /// </summary>
+        /// <param name="ownerID">The owner Id of the board</param>
+        /// <param name="recieverId">The reciever Id of the board (must be a member in the board)</param>
+        /// <param name="bid"></param>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void TransferBoard(long ownerID, long recieverId,  long bid)
+        {
+            UserExceptionCheck(ownerID);
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: User with id {ownerID} tried to transfer a board that does not exist.");
+                throw new InvalidOperationException("Board does not exist");
+            }
+            if (!userBoards.ContainsKey(recieverId))
+            {
+                Log.Error($"Critical error: User with id {recieverId} does not have any boards and specificaly not in the reqired board.");
+                throw new InvalidOperationException("User does not have any boards and not part of said board.");
+            }
+            boards[bid].TransferBoard(ownerID, recieverId);
+        /// Assigns a task to another user.
+        /// </summary>
+        /// <param name="assignerID">The assigner user Id</param>
+        /// <param name="assigneeId">The assignee user Id</param>
+        /// <param name="bid">The board Id</param>
+        /// <param name="tid">the Task Id</param>
+        public void AssignTask(long assignerID, long assigneeId, long bid, long tid)
+        {
+            GetBoard(assignerID, bid).AssignTask(assignerID, assigneeId, tid);
+        }
     }
 }
