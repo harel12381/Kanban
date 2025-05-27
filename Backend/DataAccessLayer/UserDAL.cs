@@ -73,7 +73,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
             else
             {
-                Log.Warn($"User with ID {Id} is already persisted, no action taken.");
+                Log.Warn($"Error: User with ID {Id} is already persisted, no action taken.");
+                throw new InvalidOperationException("User is already persisted");
             }
         }
     }
