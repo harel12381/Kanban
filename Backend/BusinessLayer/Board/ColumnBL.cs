@@ -17,18 +17,39 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     internal class ColumnBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static string[] columnName = { "backlog", "in progress", "done" };
+
+        private string title;
+        private Dictionary<long, TaskBL> tasks;
         private int limit;
+
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ColumnBL"/> class.
+        /// <param name="titleNum">A number representing the column name, values can be between 0 to 2. <see cref="Title"/> property.</param>
         /// </summary>
-        public ColumnBL()
+        public ColumnBL(int titleNum)
         {
+            tasks = new Dictionary<long, TaskBL>();
+            
+            if (titleNum < 0 || titleNum > 2)
+            {
+                Log.Error($"Critical error: Column must be between 0 to 2.");
+                throw new InvalidOperationException($"Critical error: Column must be between 0 to 2.");
+            } 
+            this.title = columnName[titleNum];
             this.limit = -1;
         }
 
+
         /// <summary>
-        /// Gets the column's task limit.
+        /// Gets the column's title.
+        /// A value of -1 indicates no limit.
+        /// </summary>      
+        public string Title { get => title; }
+        
+        /// <summary>
+        /// Gets\Sets the column's task limit.
         /// A value of -1 indicates no limit.
         /// </summary>
         /// <exception cref="InvalidOperationException">
@@ -38,7 +59,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             get => limit;
             set
             {
-                if (value < tasks.count && value > 0)
+                if (value < tasks.Count && value > 0)
                 {
                     Log.Error($"Critical error: Setting column limit failed in column {title}, limit {limit} is less than the current number of tasks.");
                     throw new InvalidOperationException($"Cannot set limit to {value} because the column already contains {tasks.Count} tasks.");
