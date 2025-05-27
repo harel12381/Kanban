@@ -271,7 +271,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new ArgumentException("Not a valid coloumn.");
             }
             
-            columns[col].limit = lim;
+            columns[col].SetLimit(lim);
             Log.Info($"Column limit in board {Name} id {Id} in column {col} set to {lim}.");
         }
 
