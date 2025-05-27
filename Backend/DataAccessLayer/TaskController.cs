@@ -144,13 +144,41 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
-       public bool Remove(long taskId)
-       {
-           return ExecuteUpdate(taskId, $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;", null);
-       }
+        public bool Remove(long taskId)
+        {
+            return ExecuteUpdate(taskId, $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;", null);
+        }
 
-       private bool ExecuteUpdate(long taskId, string sql, SQLiteParameter param)
-       {
+        public bool UpdateTitle(long taskId, string newTitle)
+        {
+            return ExecuteUpdate(taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.TitleColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+                new SQLiteParameter("@val", newTitle));
+        }
+
+        public bool UpdateDescription(long taskId, string newDesc)
+        {
+            return ExecuteUpdate(taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.DescriptionColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+                new SQLiteParameter("@val", newDesc));
+        }
+
+        public bool UpdateAssigneeId(long taskId, long newAssignee)
+        {
+            return ExecuteUpdate(taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.AssigneeIdColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+                new SQLiteParameter("@val", newAssignee));
+        }
+
+        public bool UpdateDueDate(long taskId, DateTime newDue)
+        {
+            return ExecuteUpdate(taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.DueDateColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+                new SQLiteParameter("@val", newDue.ToString("o")));
+        }
+
+        private bool ExecuteUpdate(long taskId, string sql, SQLiteParameter param)
+        {
            using (var connection = new SQLiteConnection(_connectionString))
            using (var command = new SQLiteCommand(sql, connection))
            {
@@ -180,6 +208,6 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                    return false;
                }
            }
-       }
+        }
     }
 }
