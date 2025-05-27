@@ -114,6 +114,33 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
+        /// Updates a specified column of a board in the database.
+        /// </summary>
+        /// <param name="id">The ID of the board to update.</param>
+        /// <param name="columnName">The column name to update.</param>
+        /// <param name="value">The new value to set.</param>
+        /// <returns>True if the update succeeded; otherwise false.</returns>
+        public bool UpdateBoard(long id, string columnName, object value)
+        {
+            return ExecuteNonQuery(
+                $"UPDATE {BoardTableName} SET {columnName} = @value WHERE Id = @id;",
+                new SQLiteParameter("@value", value),
+                new SQLiteParameter("@id", id)
+            );
+        }
+
+        /// <summary>
+        /// Transfers board ownership to a new user.
+        /// </summary>
+        /// <param name="boardId">The board's ID.</param>
+        /// <param name="newOwnerId">The new owner's ID.</param>
+        /// <returns>True if the update succeeded; otherwise false.</returns>
+        public bool TransferBoard(long boardId, string newOwnerId)
+        {
+            return UpdateBoard(boardId, "OwnerID", newOwnerId);
+        }
+
+        /// <summary>
         /// Executes a non-query command with given parameters.
         /// </summary>
         /// <param name="commandText">SQL command text.</param>
@@ -138,6 +165,5 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
             }
         }
-
     }
 }
