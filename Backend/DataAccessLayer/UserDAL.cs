@@ -42,5 +42,36 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 this.password = value;
             }
         }
+
+        /// <summary>
+        /// Constructor for UserDAL
+        /// </summary>
+        /// <param name="userID">The user Id.</param>
+        /// <param name="email">The user email.</param>
+        /// <param name="password">The user password.</param>
+        public UserDAL(long userID, string email, string password)
+        {
+            Log.Info("Creating a new UserDAL instance.");
+            this.UserId = userID;
+            this.Email = email;
+            this.Password = password;
+        }
+
+        /// <summary>
+        /// Saves the user to the database if not already persisted.
+        /// </summary>
+        public void Save()
+        {
+            if (!isPersited)
+            {
+                Log.Info($"Saving user with ID {UserId} to the database.");
+                controller.Insert(UserId, Email, Password);
+                isPersited = true;
+            }
+            else
+            {
+                Log.Warn($"User with ID {UserId} is already persisted, no action taken.");
+            }
+        }
     }
 }
