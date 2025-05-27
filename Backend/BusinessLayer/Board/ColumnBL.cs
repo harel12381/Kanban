@@ -140,5 +140,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info($"Task with id {taskID} got successfully.");
             return tasks[taskID];
         }
+
+        /// <summary>
+        /// Returns the number of tasks in the column.
+        /// </summary>
+        public int GetLenght()
+        {
+            return tasks.Count;
+        }
     }
 }
