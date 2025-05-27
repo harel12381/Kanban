@@ -5,11 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data.SQLite;
+using log4net;
+using System.Reflection;
 
 namespace IntroSE.Kanban.Backend.DataAccessLayer
 {
     internal class UserController
     {
+        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private const String UserTableName = "User";
         private readonly string _connectionString;
         private readonly string _tableName;
@@ -19,6 +22,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         public UserController()
         {
+            Log.Info("UserController constructor called.");   
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             this._connectionString = $"Data Source={path}; Version=3;";
             this._tableName = UserTableName;
@@ -58,6 +62,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         results.Add(ConvertReaderToUser(dataReader));
                     }
                 }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while selecting all users from the database.", ex);
+                }
                 finally
                 {
                     if (dataReader != null)
@@ -67,6 +75,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
+                Log.Info("All users selected successfully.");
                 return results;
             }
 
@@ -96,6 +105,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         result = ConvertReaderToUser(dataReader);
                     }
                 }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error occurred while selecting user with ID {userID} from the database.", ex);
+                }
                 finally
                 {
                     if (dataReader != null)
@@ -103,6 +116,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
+                Log.Info($"User with ID {userID} selected successfully.");  
                 return result;
             }
         }
