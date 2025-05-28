@@ -35,7 +35,86 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         {
             return new BoardMemberDAL((long)dataReader.GetValue(0), (long)dataReader.GetValue(1));
         }
+        
+        /// <summary>
+        /// Retrieves all board members' data from the BoardMember table.
+        /// </summary>
+        /// <returns>A list of BoardMemberDAL objects representing all board members.</returns>
+        /// <exception cref="Exception">Thrown when there's an error retrieving data from the database.</exception>
+        public List<BoardMemberDAL> SelectALL()
+        {
+            List<BoardMemberDAL> results = new List<BoardMemberDAL>();
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"SELECT * FROM {_tableName}";
+                SQLiteDataReader dataReader = null;
+                try
+                {
+                    connection.Open();
+                    dataReader = command.ExecuteReader();
+                    while (dataReader.Read())
+                        results.Add(ConvertReaderToBoardMember(dataReader));
+                    Log.Info("All board members instances selected successfully.");
+                }
+                catch (SQLiteException e)
+                {
+                    Log.Error("Error selecting all board members: " + e.Message);
+                    throw new Exception("Error selecting all board members");
+                }
+                finally
+                {
+                    dataReader?.Close();
+                    connection.Close();
+                }
+                return results;
+            }
+        }
 
-
+        /// <summary>
+        /// Retrieves a single BoardMemberDAL record corresponding to the specified board and user IDs.
+        /// </summary>
+        /// <param name="boardId">The identifier of the board to search.</param>
+        /// <param name="userId">The identifier of the user to search.</param>
+        /// <returns>The matching BoardMemberDAL instance, or null if not found.</returns>
+        /// <exception cref="Exception">
+        /// Thrown if an error occurs while retrieving the record from the database.
+        /// </exception>
+        public BoardMemberDAL Select(long boardId, long userId)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"SELECT * FROM {_tableName} WHERE {BoardMemberDAL.BoardIdColumnName} = @boardId AND {BoardMemberDAL.UserIdColumnName} = @userId";
+                command.Parameters.AddWithValue(@"boardId", boardId);
+                command.Parameters.AddWithValue(@"userId", userId);
+                SQLiteDataReader dataReader = null;
+                try
+                {
+                    connection.Open();
+                    dataReader = command.ExecuteReader();
+                    if (dataReader.Read())
+                    {
+                        Log.Info($"BoardMemberDAL with BoardId: {boardId}, UserId: {userId} selected successfully.");
+                        return ConvertReaderToBoardMember(dataReader);
+                    }
+                    else
+                    {
+                        Log.Warn($"No BoardMemberDAL found with BoardId: {boardId}, UserId: {userId}.");
+                        return null;
+                    }
+                }
+                catch
+                {
+                    Log.Error($"Error selecting BoardMemberDAL with BoardId: {boardId}, UserId: {userId}.");
+                    throw new Exception("Error selecting BoardMemberDAL");
+                }
+                finally
+                {
+                    dataReader?.Close();
+                    connection.Close();
+                }
+            }
+        }
     }
 }
