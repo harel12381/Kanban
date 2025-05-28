@@ -1,14 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using log4net;
 
 namespace IntroSE.Kanban.Backend.DataAccessLayer
 {
     internal class ColumnDAL
     {
-        public const string ColumnDAL.ColumnNameBoardId = "BoardId";
+        public const string ColumnNameBoardId = "BoardId";
         public const string ColomnNameTitle = "Title";
         public const string ColomnNameLimit = "Limit";
 
