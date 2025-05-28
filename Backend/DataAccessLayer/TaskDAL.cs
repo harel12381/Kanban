@@ -70,7 +70,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
-                    controller.UpdateDescription(value);
+                    controller.UpdateDescription(id, value);
                 }
 
                 description = value;
@@ -89,7 +89,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
-                    controller.UpdateAssigneeId(value);
+                    controller.UpdateAssigneeId(id, value);
                 }
 
                 assigneeId = value;
@@ -115,7 +115,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating DueDate for Task {Id}: '{dueDate}' -> '{value}'");
-                    controller.UpdateDueDate(value);
+                    controller.UpdateDueDate(id, value);
                 }
 
                 dueDate = value;
