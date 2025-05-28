@@ -6,6 +6,7 @@ using System.Text;
 using System.IO;
 using System.Threading.Tasks;
 using log4net;
+using System.Data.SQLite;
 
 namespace IntroSE.Kanban.Backend.DataAccessLayer
 {
@@ -29,6 +30,63 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             this._connectionString = $"Data Source={path}; Version=3;";
             this._tableName = TaskColumnTableName;
+        }
+
+        public bool Insert(TaskColumnDAL taskCol)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"INSERT INTO {this._tableName} ({TaskColumnDAL.BoardIdColumnName},{TaskColumnDAL.TaskIdColumnName},{TaskColumnDAL.ColumnNameColumnName}) VALUES (@bidVal , @tidVal, @cnVal)";
+                command.Parameters.AddWithValue("@bidVal", taskCol.BoardId);
+                command.Parameters.AddWithValue("@tidVal", taskCol.TaskId);
+                command.Parameters.AddWithValue("@cnVal", taskCol.ColumnName);
+                try
+                {
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    Log.Info($"Task column '{taskCol.ColumnName}' inserted successfully.");
+                    return rowsAffected > 0;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while inserting task column.", ex);
+                    return false;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
+        public bool Delete(long boardId,long taskId)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"DELETE FROM {this._tableName} WHERE {TaskColumnDAL.BoardIdColumnName}=@bidVal AND {TaskColumnDAL.TaskIdColumnName}=@tidVal";
+                command.Parameters.AddWithValue("@bidVal", boardId);
+                command.Parameters.AddWithValue("@tidVal", taskId);
+                try
+                {
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    Log.Info($"Task column with TaskId {taskId} deleted successfully.");
+                    return rowsAffected > 0;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while deleting task column.", ex);
+                    return false;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
         }
 
     }
