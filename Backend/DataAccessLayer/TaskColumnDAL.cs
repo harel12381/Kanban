@@ -30,8 +30,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Gets the name of the column associated with this task-column mapping.
         /// </summary>
-        public string ColumnName { get => columnName;
-            set 
+        public string ColumnName
+        {
+            get => columnName;
+            set
             {
                 if (isPersisted)
                 {
@@ -59,7 +61,33 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             ColumnName = columnName;
         }
 
+        public void Save()
+        {
+            if (!isPersisted)
+            {
+                Log.Info($"Saving TaskColumn with TaskId {TaskId} to the database.");
+                controller.Save(this);
+                isPersisted = true;
+            }
+            else
+            {
+                Log.Warn($"TaskColumn with TaskId {TaskId} is already persisted, no need to save again.");
+            }
 
+        }
 
+        public void Delete()
+        {
+            if (isPersisted)
+            {
+                Log.Info($"Deleting TaskColumn with TaskId {TaskId} from the database.");
+                controller.Delete(this);
+                isPersisted = false;
+            }
+            else
+            {
+                Log.Warn($"TaskColumn with TaskId {TaskId} is not persisted, cannot delete.");
+            }
+        }
     }
 }
