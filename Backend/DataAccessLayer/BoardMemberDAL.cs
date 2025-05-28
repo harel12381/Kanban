@@ -79,7 +79,6 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             controller.Delete(this);
             isPersistent = false;
             Log.Info("BoardMemberDAL deleted successfully.");
-            return true;
         }
     }
 }
