@@ -68,6 +68,38 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 limit = value;
             }
         }
+
+        /// <summary>
+        /// Persists this column to the database if not already persisted.
+        /// </summary>
+        public void Save()
+        {
+            if (isPersisted)
+            {
+                Log.Error($"Critical error: Attempt to insert already persisted column [Board={BoardId}, Title={Title}].");
+                throw new InvalidOperationException($"Column [Board={BoardId}, Title={Title}] is already persisted.");
+            }
+
+            Log.Info($"Inserting Column [Board={BoardId}, Title={Title}, Limit={Limit}].");
+            _controller.Insert(this);
+            isPersisted = true;
+        }
+
+        /// <summary>
+        /// Deletes this column from the database if persisted.
+        /// </summary>
+        public void Delete()
+        {
+            if (!isPersisted) 
+            {
+                Log.Error($"Critical error: Attempt to delete non-persisted column [Board={BoardId}, Title={Title}].");
+                throw new InvalidOperationException($"Column [Board={BoardId}, Title={Title}] is not persisted.");
+            }
+
+            Log.Info($"Deleting Column [Board={BoardId}, Title={Title}].");
+            _controller.Remove(BoardId, Title);
+            isPersisted = false;
+        }
     }
 }
 
