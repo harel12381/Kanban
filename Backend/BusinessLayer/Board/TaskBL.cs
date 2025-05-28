@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 using Microsoft.VisualBasic;
 
@@ -18,10 +19,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
+        private TaskDAL dto;
+        private readonly long id;
+        private readonly long boardId;
         private string title;
         private string description;
         private long assigneeId; 
-        private readonly long id;
         private readonly DateTime creationTime;
         private DateTime dueDate;
 
@@ -33,15 +36,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="description">Task description (≤ 300 characters).</param>
         /// <param name="dueDate">Task due date (must be in the future).</param>
         /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
-        public TaskBL(long id, string title, string description, DateTime dueDate)
+        public TaskBL(long id,long bid, string title, string description, DateTime dueDate)
         {
+            this.id = id;
+            this.boardId = bid;
             Title = title;
             Description = description;
-            this.id = id;
             AssigneeId = -1;
             creationTime = DateTime.Now;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
+            this.dto = new TaskDAL(id,bid, title, description, -1, dueDate, creationTime);
         }
 
         /// <summary>
@@ -67,6 +72,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 title = value;
+                dto.Title = value;
                 Log.Info($"Task with id {id} title changed to {title}.");
             }
         }
@@ -92,6 +98,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 description = value;
+                dto.Description = value;
                 Log.Info($"Task with id {id} description changed to {description}.");
             }
         }
@@ -113,6 +120,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 assigneeId = value;
+                dto.AssigneeId = value;
                 Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
             } 
         }
@@ -138,6 +146,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 dueDate = value;
+                dto.DueDate = value;
                 Log.Info($"Task with id {id} due date changed to {dueDate}.");
             }
         }
@@ -168,16 +177,22 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private void EditTitle(string title)
         {
            Title = title;
+            dto.Title = title;
+            Log.Info($"Task with id {id} title changed to {title}.");
         }
 
         private void EditDescription(string description)
         {
             Description = description;
+            dto.Description = description;
+            Log.Info($"Task with id {id} description changed to {description}.");
         }
 
         private void EditDueDate(DateTime dueDate)
         {
             DueDate = dueDate;
+            dto.DueDate = dueDate;
+            Log.Info($"Task with id {id} due date changed to {dueDate}.");
         }
 
         /// <summary>
@@ -197,6 +212,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
 
             AssigneeId = assignerID;
+            dto.AssigneeId = assigneeID;
+            Log.Info($"Task with id {id} assigned to user with id {assigneeID} by user with id {assignerID}.");
         }
 
         /// <summary>
