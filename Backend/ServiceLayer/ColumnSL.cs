@@ -27,7 +27,20 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         public string Title { get => title; set { this.title = value; } }
 
 
+        /// <summary>
+        /// Initializes a new <see cref="ColumnSL"/> from its business‑layer counterpart.
+        /// </summary>
+        /// <param name="col">The source <see cref="ColumnBL"/>.</param>
+        internal ColumnSL(ColumnBL col)
+        {
+            this.limit = col.Limit;
+            this.title = col.Title;
+        }
 
+        /// <summary>
+        /// JSON‑deserialization constructor (parameterless).
+        /// </summary>
+        public ColumnSL() { }  //for Json deserialization
 
 
 
