@@ -65,6 +65,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 finally
                 {
                     dataReader?.Close();
+                    command.Dispose();
                     connection.Close();
                 }
                 return results;
@@ -112,6 +113,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 finally
                 {
                     dataReader?.Close();
+                    command.Dispose();
                     connection.Close();
                 }
             }
