@@ -57,7 +57,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 try
                 {
                     connection.Open();
-                    command.CommandText = $"SELECT * FROM {_tableName};";
+                    command.CommandText = $"SELECT * FROM {_tableName} ;";
                     reader = command.ExecuteReader();
                     while (reader.Read())
                     {
@@ -80,13 +80,59 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
+        /// Selects a specific task from the database by its ID and board ID.
+        /// </summary>
+        /// <param name="boardId"></param>
+        /// <param name="taskId"></param>
+        /// <returns></returns>
+        public TaskDAL Select(long boardId, long taskId)
+        {
+            TaskDAL result = null;
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                var command = new SQLiteCommand(null, connection);
+                SQLiteDataReader reader = null;
+                try
+                {
+                    connection.Open();
+                    command.CommandText = $"SELECT * FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id AND {TaskDAL.BoardIdColumnName} = @boardId;";
+                    command.Parameters.AddWithValue("@id", taskId);
+                    command.Parameters.AddWithValue("@boardId", boardId);
+                    reader = command.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        result = ConvertReaderToTask(reader);
+                    }
+
+                    if (result != null)
+                        Log.Info($"Task {taskId} form board {boardId} selected successfully.");
+
+                    else
+                        Log.Warn($"Task {taskId} form board {boardId} not found in the database.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error selecting task {taskId} form board {boardId}.", ex);
+                }
+                finally
+                {
+                    reader?.Close();
+                    command.Dispose();
+                    connection.Close();
+                }
+                return result;
+            }
+        }
+
+        /// <summary>
         /// Inserts a new task into the database.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="task">The TaskDAL object to insert.</param>
         /// <returns>True if the insert succeeded; otherwise false.</returns>
-        public bool Insert(TaskDAL task)
+        public bool Insert(long boardId, TaskDAL task)
         {
-            Log.Info($"Inserting task {task.Id} into the database.");
+            Log.Info($"Inserting task {task.Id} to {boardId} into the database.");
             using (var connection = new SQLiteConnection(_connectionString))
             {
                 var command = new SQLiteCommand(null, connection);
@@ -96,11 +142,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     connection.Open();
                     command.CommandText =
                         $"INSERT INTO {_tableName} " +
-                        $"({TaskDAL.IdColumnName}, {TaskDAL.TitleColumnName}, {TaskDAL.DescriptionColumnName}, " +
+                        $"({TaskDAL.IdColumnName}, {TaskDAL.BoardIdColumnName}, {TaskDAL.TitleColumnName}, {TaskDAL.DescriptionColumnName}, " +
                         $"{TaskDAL.AssigneeIdColumnName}, {TaskDAL.CreationTimeColumnName}, {TaskDAL.DueDateColumnName}) " +
-                        $"VALUES (@id, @title, @desc, @assignee, @creation, @due);";
+                        $"VALUES (@id, @boardId, @title, @desc, @assignee, @creation, @due);";
 
                     command.Parameters.AddWithValue("@id", task.Id);
+                    command.Parameters.AddWithValue("@boardId", boardId);
                     command.Parameters.AddWithValue("@title", task.Title);
                     command.Parameters.AddWithValue("@desc", task.Description);
                     command.Parameters.AddWithValue("@assignee", task.AssigneeId);
@@ -109,13 +156,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
                     rows = command.ExecuteNonQuery();
                     if (rows > 0)
-                        Log.Info($"Task {task.Id} inserted successfully.");
+                        Log.Info($"Task {task.Id} inserted to {boardId} successfully.");
                     else
-                        Log.Warn($"Failed to insert task {task.Id}.");
+                        Log.Warn($"Failed to insert task {task.Id} to {boardId}.");
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Error inserting task {task.Id}.", ex);
+                    Log.Error($"Error inserting task {task.Id} to {boardId}.", ex);
                 }
                 finally
                 {
@@ -131,84 +178,91 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// Deletes a task from the database by its ID.
         /// </summary>
         /// <param name="taskId">The ID of the task to delete.</param>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <returns>True if the delete succeeded; otherwise false.</returns>
-        public bool Remove(long taskId)
+        public bool Remove(long boardId, long taskId)
         {
-            Log.Info($"Deleting task {taskId} from the database.");
-            return ExecuteUpdate(taskId,
-                $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;",
+            Log.Info($"Deleting task {taskId} form board {boardId} from the database.");
+            return ExecuteUpdate(boardId, taskId,
+                $"DELETE FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id AND {TaskDAL.BoardIdColumnName} = @boardId;",
                 null);
         }
 
         /// <summary>
         /// Updates the title of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newTitle">The new title value.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
-        public bool UpdateTitle(long taskId, string newTitle)
+        public bool UpdateTitle(long boardId, long taskId, string newTitle)
         {
-            Log.Info($"Updating title for task {taskId}.");
-            return ExecuteUpdate(taskId,
-                $"UPDATE {_tableName} SET {TaskDAL.TitleColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+            Log.Info($"Updating title for task {taskId} in board {boardId}.");
+            return ExecuteUpdate(boardId, taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.TitleColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id AND {TaskDAL.BoardIdColumnName} = @boardId;",
                 new SQLiteParameter("@val", newTitle));
         }
 
         /// <summary>
         /// Updates the description of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newDesc">The new description value.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
-        public bool UpdateDescription(long taskId, string newDesc)
+        public bool UpdateDescription(long boardId, long taskId, string newDesc)
         {
-            Log.Info($"Updating description for task {taskId}.");
-            return ExecuteUpdate(taskId,
-                $"UPDATE {_tableName} SET {TaskDAL.DescriptionColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+            Log.Info($"Updating description for task {taskId} in board {boardId}.");
+            return ExecuteUpdate(boardId, taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.DescriptionColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id AND {TaskDAL.BoardIdColumnName} = @boardId;",
                 new SQLiteParameter("@val", newDesc));
         }
 
         /// <summary>
         /// Updates the assignee ID of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newAssignee">The new assignee ID.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
-        public bool UpdateAssigneeId(long taskId, long newAssignee)
+        public bool UpdateAssigneeId(long boardId, long taskId, long newAssignee)
         {
-            Log.Info($"Updating assignee for task {taskId}.");
-            return ExecuteUpdate(taskId,
-                $"UPDATE {_tableName} SET {TaskDAL.AssigneeIdColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+            Log.Info($"Updating assignee for task {taskId} in board {boardId}.");
+            return ExecuteUpdate(boardId, taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.AssigneeIdColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id AND {TaskDAL.BoardIdColumnName} = @boardId;",
                 new SQLiteParameter("@val", newAssignee));
         }
 
         /// <summary>
         /// Updates the due date of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newDue">The new due date value.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
-        public bool UpdateDueDate(long taskId, DateTime newDue)
+        public bool UpdateDueDate(long boardId, long taskId, DateTime newDue)
         {
-            Log.Info($"Updating duedate for task {taskId}.");
-            return ExecuteUpdate(taskId,
-                $"UPDATE {_tableName} SET {TaskDAL.DueDateColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id;",
+            Log.Info($"Updating duedate for task {taskId} in board {boardId}.");
+            return ExecuteUpdate(boardId, taskId,
+                $"UPDATE {_tableName} SET {TaskDAL.DueDateColumnName} = @val WHERE {TaskDAL.IdColumnName} = @id AND {TaskDAL.BoardIdColumnName} = @boardId;",
                 new SQLiteParameter("@val", newDue.ToString()));
         }
 
         /// <summary>
         /// Executes an arbitrary update/delete SQL statement against a single task ID.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The task ID to apply the SQL to.</param>
         /// <param name="sql">The SQL update/delete statement, with @id and optional @val placeholders.</param>
         /// <param name="param">Optional additional SQLiteParameter for the @val placeholder.</param>
         /// <returns>True if rows were affected; otherwise false.</returns>
-        private bool ExecuteUpdate(long taskId, string sql, SQLiteParameter param)
+        private bool ExecuteUpdate(long boardId, long taskId, string sql, SQLiteParameter param)
         {
             using (var connection = new SQLiteConnection(_connectionString))
             using (var command = new SQLiteCommand(sql, connection))
             {
                 command.Parameters.AddWithValue("@id", taskId);
+                command.Parameters.AddWithValue("@boardId", boardId);
                 if (param != null)
                     command.Parameters.Add(param);
 
@@ -220,17 +274,22 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Error executing update on Task {taskId}.", ex);
+                    Log.Error($"Error executing update on Task {taskId} in board {boardId}.", ex);
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
                 }
 
                 if (affected > 0)
                 {
-                    Log.Info($"Task {taskId} updated successfully.");
+                    Log.Info($"Task {taskId} updated in board {boardId} successfully.");
                     return true;
                 }
                 else
                 {
-                    Log.Warn($"No rows affected for Task {taskId}.");
+                    Log.Warn($"No rows affected for Task {taskId} in board {boardId}.");
                     return false;
                 }
             }
