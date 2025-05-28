@@ -33,12 +33,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private TaskDAL ConvertReaderToTask(SQLiteDataReader reader)
         {
             return new TaskDAL(
-                reader.GetInt64(0),             // ID
-                reader.GetString(1),            // Title
-                reader.GetString(2),            // Description
-                reader.GetInt64(3),             // AssigneeId
-                DateTime.Parse(reader.GetString(4)), // CreationTime
-                DateTime.Parse(reader.GetString(5))  // DueDate
+            (long) reader.GetValue(0),           // ID
+            reader.GetString(1),           // Title
+            reader.GetString(2),           // Description
+            (long) reader.GetValue(3),           // AssigneeId
+            DateTime.Parse(reader.GetString(4)), // CreationTime
+            DateTime.Parse(reader.GetString(5))  // DueDate
             );
         }
 
