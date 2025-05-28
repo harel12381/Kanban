@@ -105,7 +105,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         /// <param name="boardId">The ID of the board to delete.</param>
         /// <returns>True if the delete succeeded; otherwise false.</returns>
-        public bool Reomve(long boardId)
+        public bool Remove(long boardId)
         {
             return ExecuteNonQuery(
                 $"DELETE FROM {BoardTableName} WHERE Id = @id;",
@@ -135,7 +135,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <param name="boardId">The board's ID.</param>
         /// <param name="newOwnerId">The new owner's ID.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
-        public bool TransferBoard(long boardId, string newOwnerId)
+        public bool TransferBoard(long boardId, long newOwnerId)
         {
             return UpdateBoard(boardId, "OwnerID", newOwnerId);
         }
