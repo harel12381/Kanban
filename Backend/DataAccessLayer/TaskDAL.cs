@@ -132,6 +132,21 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 dueDate = value;
             }
         }
+
+        public TaskColumnDAL TaskColumn
+        {
+            get => taskCol;
+            set
+            {
+                if (IsPersisted)
+                {
+                    Log.Info($"Updating TaskColumn for Task {Id} in DB.");
+                }
+
+                taskCol = value;
+            }
+        }
+
         /// <summary>
         /// Persists the current task to the data source.
         /// </summary>
