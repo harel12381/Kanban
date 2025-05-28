@@ -35,19 +35,22 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         {
             return new BoardMemberDAL((long)dataReader.GetValue(0), (long)dataReader.GetValue(1));
         }
-        
+
+
         /// <summary>
-        /// Retrieves all board members' data from the BoardMember table.
+        /// Retrieves all BoardMemberDAL records for a specific board.
         /// </summary>
-        /// <returns>A list of BoardMemberDAL objects representing all board members.</returns>
-        /// <exception cref="Exception">Thrown when there's an error retrieving data from the database.</exception>
-        public List<BoardMemberDAL> SelectALL()
+        /// <param name="boardId">The identifier of the board whose members are to be retrieved.</param>
+        /// <returns>A list of BoardMemberDAL objects representing all members of the specified board.</returns>
+        /// <exception cref="Exception">Thrown if an error occurs while retrieving the records from the database.</exception>
+        public List<BoardMemberDAL> SelectAllInBoard(long boardId)
         {
             List<BoardMemberDAL> results = new List<BoardMemberDAL>();
             using (var connection = new SQLiteConnection(_connectionString))
             {
                 SQLiteCommand command = new SQLiteCommand(null, connection);
-                command.CommandText = $"SELECT * FROM {_tableName}";
+                command.CommandText = $"SELECT * FROM {_tableName} WHERE {BoardMemberDAL.BoardIdColumnName} = @bidVal";
+                command.Parameters.AddWithValue(@"bidVal", boardId);
                 SQLiteDataReader dataReader = null;
                 try
                 {
@@ -55,7 +58,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     dataReader = command.ExecuteReader();
                     while (dataReader.Read())
                         results.Add(ConvertReaderToBoardMember(dataReader));
-                    Log.Info("All board members instances selected successfully.");
+                    Log.Info($"All board members of {boardId} selected successfully.");
                 }
                 catch (SQLiteException e)
                 {
