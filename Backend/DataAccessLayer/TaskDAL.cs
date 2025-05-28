@@ -123,7 +123,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating DueDate for Task {Id}: '{dueDate}' -> '{value}'");
-                    controller.UpdateDueDate(id, value); //need to add boardId
+                    controller.UpdateDueDate(id, value); //need to add boardId         
                 }
 
                 dueDate = value;
