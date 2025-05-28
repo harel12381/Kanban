@@ -11,11 +11,14 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
     internal class BoardMemberDAL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        
+        public static readonly string BoardIdColumnName = "BoardID";
+        public static readonly string UserIdColumnName = "UserID";
+
+        private readonly BoardMemberController controller = new BoardMemberController();
         private long boardId;
         private long userId;
 
-        public static readonly string BoardIdColumnName = "BoardID";
-        public static readonly string UserIdColumnName = "UserID";
         private bool isPersistent = false;
 
         public long BoardId { get => boardId; private set => boardId = value; }
@@ -36,9 +39,23 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 Log.Warn("Attempted to save an already persistent BoardMemberDAL.");
                 return false;
             }
-            
+            controller.Insert(this);
             isPersistent = true;
             Log.Info("BoardMemberDAL saved successfully.");
+            return true;
+        }
+
+        public bool Delete()
+        {
+            Log.Info($"Deleting BoardMemberDAL with BoardId: {BoardId}, UserId: {UserId}");
+            if (!isPersistent)
+            {
+                Log.Warn("Attempted to delete a non-persistent BoardMemberDAL.");
+                return false;
+            }
+            controller.Delete(this);
+            isPersistent = false;
+            Log.Info("BoardMemberDAL deleted successfully.");
             return true;
         }
     }
