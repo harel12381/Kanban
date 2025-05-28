@@ -45,19 +45,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// The column's title (state name).
         /// When persisted, updates in the database.
         /// </summary>
-        public string Title
-        {
-            get => title;
-            set
-            {
-                if (isPersisted)
-                {
-                    Log.Info($"Updating Title for Column [Board={BoardId}, Title={title}] -> '{value}'");
-                    _controller.Update(this);
-                }
-                title = value;
-            }
-        }
+        public string Title { get => title; private set => title = value; }
 
         /// <summary>
         /// The limit for this column.
