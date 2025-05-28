@@ -116,5 +116,43 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
             }
         }
+
+
+        public bool Insert(BoardMemberDAL bm)
+        {
+            using ( var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"INSERT INTO {_tableName} ({BoardMemberDAL.BoardIdColumnName}, {BoardMemberDAL.UserIdColumnName}) VALUES (@boardId, @userId)";
+                command.Parameters.AddWithValue(@"boardId", bm.BoardId);
+                command.Parameters.AddWithValue(@"userId", bm.UserId);
+                try
+                {
+                    connection.Open();
+                    int res = command.ExecuteNonQuery();
+                    if (res > 0)
+                    {
+                        Log.Info($"BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId} inserted successfully.");
+                        return true;
+                    }
+                    else
+                    {
+                        Log.Warn($"Failed to insert BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}.");
+                        return false;
+                    }
+                }
+                catch (SQLiteException e)
+                {
+                    Log.Error($"Error inserting BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}: {e.Message}");
+                    throw new Exception("Error inserting BoardMemberDAL");
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
     }
 }
