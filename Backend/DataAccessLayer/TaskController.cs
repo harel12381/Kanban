@@ -106,6 +106,9 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
                     if (result != null)
                         Log.Info($"Task {taskId} form board {boardId} selected successfully.");
+
+                    else
+                        Log.Warn($"Task {taskId} form board {boardId} not found in the database.");
                 }
                 catch (Exception ex)
                 {
