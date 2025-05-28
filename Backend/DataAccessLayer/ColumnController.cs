@@ -35,7 +35,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand(
-                $"SELECT {ColumnDAL.ColumnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit} FROM {TableName} WHERE {ColumnDAL.ColumnNameBoardId} = @b AND {ColomnNameTitle} = @t;",
+                $"SELECT {ColumnDAL.ColumnNameBoardId}, {ColumnDAL.ColomnNameTitle}, {ColumnDAL.ColomnNameLimit} FROM {TableName} WHERE {ColumnDAL.ColumnNameBoardId} = @b AND {ColumnDAL.ColomnNameTitle} = @t;",
                 connection);
             command.Parameters.AddWithValue("@b", boardId);
             command.Parameters.AddWithValue("@t", title);
@@ -52,17 +52,17 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         reader.GetString(1),
                         reader.GetInt32(2)
                     );
-                    Log.Info($"Column found: [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}, {ColomnNameLimit} ={dal.Limit}].");
+                    Log.Info($"Column found: [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}, {ColumnDAL.ColomnNameLimit} ={dal.Limit}].");
                     return dal;
                 }
                 else
                 {
-                    Log.Warn($"Column not found: [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].");
+                    Log.Warn($"Column not found: [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}].");
                 }
             }
             catch (Exception ex)
             {
-                Log.Error($"Error selecting Column [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].", ex);
+                Log.Error($"Error selecting Column [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}].", ex);
             }
             finally
             {
@@ -80,10 +80,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>True if insert succeeded; otherwise false.</returns>
         public bool Insert(ColumnDAL column)
         {
-            Log.Info($"Inserting Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}, {ColomnNameLimit} ={column.Limit}].");
+            Log.Info($"Inserting Column [{ColumnDAL.ColumnNameBoardId} ={column.BoardId}, {ColumnDAL.ColomnNameTitle} ={column.Title}, {ColumnDAL.ColomnNameLimit} ={column.Limit}].");
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand(
-                $"INSERT INTO {TableName} ({ColumnDAL.ColumnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit}) VALUES (@b, @t, @l);",
+                $"INSERT INTO {TableName} ({ColumnDAL.ColumnNameBoardId}, {ColumnDAL.ColomnNameTitle}, {ColumnDAL.ColomnNameLimit}) VALUES (@b, @t, @l);",
                 connection);
             command.Parameters.AddWithValue("@b", column.BoardId);
             command.Parameters.AddWithValue("@t", column.Title);
@@ -98,7 +98,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
             catch (Exception ex)
             {
-                Log.Error($"Error inserting Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}].", ex);
+                Log.Error($"Error inserting Column [{ColumnDAL.ColumnNameBoardId} ={column.BoardId}, {ColumnDAL.ColomnNameTitle} ={column.Title}].", ex);
                 return false;
             }
             finally
@@ -115,7 +115,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>True if update succeeded; otherwise false.</returns>
         public bool Update(ColumnDAL column)
         {
-            Log.Info($"Updating Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}] to {ColomnNameLimit} ={column.Limit}.");
+            Log.Info($"Updating Column [{ColumnDAL.ColumnNameBoardId} ={column.BoardId}, {ColumnDAL.ColomnNameTitle} ={column.Title}] to {ColumnDAL.ColomnNameLimit} ={column.Limit}.");
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand(
                 $"UPDATE {TableName} SET Limit=@l WHERE BoardId=@b AND Title=@t;",
@@ -133,7 +133,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
             catch (Exception ex)
             {
-                Log.Error($"Error updating Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}].", ex);
+                Log.Error($"Error updating Column [{ColumnDAL.ColumnNameBoardId} ={column.BoardId}, {ColumnDAL.ColomnNameTitle} ={column.Title}].", ex);
                 return false;
             }
             finally
@@ -151,7 +151,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>True if delete succeeded; otherwise false.</returns>
         public bool Remove(int boardId, string title)
         {
-            Log.Info($"Deleting Column [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].");
+            Log.Info($"Deleting Column [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}].");
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand($"DELETE FROM {TableName} WHERE BoardId=@b AND Title=@t;",connection);
             command.Parameters.AddWithValue("@b", boardId);
@@ -166,7 +166,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
             catch (Exception ex)
             {
-                Log.Error($"Error deleting Column [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].", ex);
+                Log.Error($"Error deleting Column [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}].", ex);
                 return false;
             }
             finally
