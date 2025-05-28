@@ -20,16 +20,24 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private readonly BoardController _controller = new BoardController();
         private bool _isPersisted = false;
 
-        private long boardId;
+        private long id;
         private long ownerId;
         private string name;
         private long nextTaskID;
 
 
+        public BoardDAL(long id, long ownerID, string name, long nextTaskID)
+        {
+            Id = id;
+            OwnerID = ownerID;
+            Name = name;
+            NextTaskID = nextTaskID;
+        }
+
         /// <summary>
         /// Gets the board's unique identifier.
         /// </summary>
-        public long BoardID { get => boardId; private set => boardId = value; }
+        public long Id { get => id; private set => id = value; }
 
         /// <summary>
         /// Gets or sets the owner's user ID.
@@ -41,8 +49,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             {
                 if (_isPersisted)
                 {
-                    Log.Info($"Updating OwnerID for Board {BoardID}: '{ownerId}' -> '{value}'");
-                    _controller.TransferBoard(ownerId, value, boardId);
+                    Log.Info($"Updating OwnerID for Board {id}: '{ownerId}' -> '{value}'");
+                    _controller.TransferBoard(id, value);
                 }
                 ownerId = value;
             }
@@ -58,8 +66,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             {
                 if (_isPersisted)
                 {
-                    Log.Info($"Updating Name for Board {BoardID}: '{name}' -> '{value}'");
-                    _controller.UpdateBoard(this);
+                    Log.Info($"Updating Name for Board {id}: '{name}' -> '{value}'");
+                    _controller.UpdateBoard(id, NameColumnName, value);
                 }
                 name = value;
             }
@@ -78,11 +86,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         {
             if (_isPersisted)
             {
-                Log.Warn($"Attempted to save board {BoardID} which is already persisted.");
-                throw new InvalidOperationException($"Board {BoardID} is already persisted.");
+                Log.Warn($"Attempted to save board {id} which is already persisted.");
+                throw new InvalidOperationException($"Board {id} is already persisted.");
             }
 
-            Log.Info($"Saving board {BoardID} to database.");
+            Log.Info($"Saving board {id} to database.");
             _controller.Insert(this);
             _isPersisted = true;
         }
@@ -94,12 +102,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         {
             if (!_isPersisted)
             {
-                Log.Warn($"Attempted to delete board {BoardID} which is not persisted.");
-                throw new InvalidOperationException($"Board {BoardID} is not persisted.");
+                Log.Warn($"Attempted to delete board {id} which is not persisted.");
+                throw new InvalidOperationException($"Board {id} is not persisted.");
             }
 
-            Log.Info($"Deleting board {BoardID} from database.");
-            _controller.Remove(this);
+            Log.Info($"Deleting board {id} from database.");
+            _controller.Remove(id);
             _isPersisted = false;
         }
     }
