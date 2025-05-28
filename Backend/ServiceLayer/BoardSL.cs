@@ -31,7 +31,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <summary>
         /// Board owner Id.
         /// </summary>
-        public long OwnerId { get=>ownerId; set { this.ownerId = value; } }
+        public long OwnerId { get=>ownerId; set {this.ownerId = value; } }
 
         /// <summary>
         /// Members of the board
