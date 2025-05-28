@@ -57,7 +57,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 try
                 {
                     connection.Open();
-                    command.CommandText = $"SELECT * FROM {_tableName};";
+                    command.CommandText = $"SELECT * FROM {_tableName} ;";
                     reader = command.ExecuteReader();
                     while (reader.Read())
                     {
@@ -76,6 +76,41 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     connection.Close();
                 }
                 return results;
+            }
+        }
+
+        public TaskDAL Select(long taskId)
+        {
+            TaskDAL result = null;
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                var command = new SQLiteCommand(null, connection);
+                SQLiteDataReader reader = null;
+                try
+                {
+                    connection.Open();
+                    command.CommandText = $"SELECT * FROM {_tableName} WHERE {TaskDAL.IdColumnName} = @id;";
+                    command.Parameters.AddWithValue("@id", taskId);
+                    reader = command.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        result = ConvertReaderToTask(reader);
+                    }
+
+                    if (result != null)
+                        Log.Info($"Task {taskId} selected successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error selecting task {taskId}.", ex);
+                }
+                finally
+                {
+                    reader?.Close();
+                    command.Dispose();
+                    connection.Close();
+                }
+                return result;
             }
         }
 
