@@ -35,7 +35,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand(
-                $"SELECT {ColomnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit} FROM {TableName} WHERE {ColomnNameBoardId} = @b AND {ColomnNameTitle} = @t;",
+                $"SELECT {ColumnDAL.ColumnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit} FROM {TableName} WHERE {ColumnDAL.ColumnNameBoardId} = @b AND {ColomnNameTitle} = @t;",
                 connection);
             command.Parameters.AddWithValue("@b", boardId);
             command.Parameters.AddWithValue("@t", title);
@@ -83,7 +83,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             Log.Info($"Inserting Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}, {ColomnNameLimit} ={column.Limit}].");
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand(
-                $"INSERT INTO {TableName} ({ColomnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit}) VALUES (@b, @t, @l);",
+                $"INSERT INTO {TableName} ({ColumnDAL.ColumnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit}) VALUES (@b, @t, @l);",
                 connection);
             command.Parameters.AddWithValue("@b", column.BoardId);
             command.Parameters.AddWithValue("@t", column.Title);
