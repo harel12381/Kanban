@@ -22,5 +22,158 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             _connectionString = $"Data Source={path}; Version=3;";
         }
+
+        /// <summary>
+        /// Retrieves a column limit entry for the given board and title.
+        /// </summary>
+        /// <param name="boardId">The board identifier.</param>
+        /// <param name="title">The column title.</param>
+        /// <returns>A ColumnDAL if found; otherwise null.</returns>
+        public ColumnDAL Select(int boardId, string title)
+        {
+            Log.Info($"Selecting Column [Board={boardId}, Title={title}].");
+
+            using var connection = new SQLiteConnection(_connectionString);
+            using var command = new SQLiteCommand(
+                $"SELECT {ColomnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit} FROM {TableName} WHERE {ColomnNameBoardId} = @b AND {ColomnNameTitle} = @t;",
+                connection);
+            command.Parameters.AddWithValue("@b", boardId);
+            command.Parameters.AddWithValue("@t", title);
+
+            SQLiteDataReader reader = null;
+            try
+            {
+                connection.Open();
+                reader = command.ExecuteReader();
+                if (reader.Read())
+                {
+                    var dal = new ColumnDAL(
+                        reader.GetInt32(0),
+                        reader.GetString(1),
+                        reader.GetInt32(2)
+                    );
+                    Log.Info($"Column found: [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}, {ColomnNameLimit} ={dal.Limit}].");
+                    return dal;
+                }
+                else
+                {
+                    Log.Warn($"Column not found: [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error selecting Column [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].", ex);
+            }
+            finally
+            {
+                connection.Close();
+                command.Dispose();
+                reader?.Close();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Inserts a new column limit entry into the database.
+        /// </summary>
+        /// <param name="column">The ColumnDAL to insert.</param>
+        /// <returns>True if insert succeeded; otherwise false.</returns>
+        public bool Insert(ColumnDAL column)
+        {
+            Log.Info($"Inserting Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}, {ColomnNameLimit} ={column.Limit}].");
+            using var connection = new SQLiteConnection(_connectionString);
+            using var command = new SQLiteCommand(
+                $"INSERT INTO {TableName} ({ColomnNameBoardId}, {ColomnNameTitle}, {ColomnNameLimit}) VALUES (@b, @t, @l);",
+                connection);
+            command.Parameters.AddWithValue("@b", column.BoardId);
+            command.Parameters.AddWithValue("@t", column.Title);
+            command.Parameters.AddWithValue("@l", column.Limit);
+
+            try
+            {
+                connection.Open();
+                int rows = command.ExecuteNonQuery();
+                Log.Info($"Inserted Column, rows affected: {rows}.");
+                return rows > 0;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error inserting Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}].", ex);
+                return false;
+            }
+            finally
+            {
+                connection.Close();
+                command.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Updates the limit of an existing column entry.
+        /// </summary>
+        /// <param name="column">The ColumnDAL with new limit.</param>
+        /// <returns>True if update succeeded; otherwise false.</returns>
+        public bool Update(ColumnDAL column)
+        {
+            Log.Info($"Updating Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}] to {ColomnNameLimit} ={column.Limit}.");
+            using var connection = new SQLiteConnection(_connectionString);
+            using var command = new SQLiteCommand(
+                $"UPDATE {TableName} SET Limit=@l WHERE BoardId=@b AND Title=@t;",
+                connection);
+            command.Parameters.AddWithValue("@l", column.Limit);
+            command.Parameters.AddWithValue("@b", column.BoardId);
+            command.Parameters.AddWithValue("@t", column.Title);
+
+            try
+            {
+                connection.Open();
+                int rows = command.ExecuteNonQuery();
+                Log.Info($"Updated Column, rows affected: {rows}.");
+                return rows > 0;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error updating Column [{ColomnNameBoard} ={column.BoardId}, {ColomnNameTitle} ={column.Title}].", ex);
+                return false;
+            }
+            finally
+            {
+                connection.Close();
+                command.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Deletes a column limit entry from the database.
+        /// </summary>
+        /// <param name="boardId">The board identifier.</param>
+        /// <param name="title">The column title.</param>
+        /// <returns>True if delete succeeded; otherwise false.</returns>
+        public bool Remove(int boardId, string title)
+        {
+            Log.Info($"Deleting Column [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].");
+            using var connection = new SQLiteConnection(_connectionString);
+            using var command = new SQLiteCommand($"DELETE FROM {TableName} WHERE BoardId=@b AND Title=@t;",connection);
+            command.Parameters.AddWithValue("@b", boardId);
+            command.Parameters.AddWithValue("@t", title);
+
+            try
+            {
+                connection.Open();
+                int rows = command.ExecuteNonQuery();
+                Log.Info($"Deleted Column, rows affected: {rows}.");
+                return rows > 0;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error deleting Column [{ColomnNameBoard} ={boardId}, {ColomnNameTitle} ={title}].", ex);
+                return false;
+            }
+            finally
+            {
+                connection.Close();
+                command.Dispose();
+            }
+        }
     }
 }
