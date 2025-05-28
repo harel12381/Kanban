@@ -13,6 +13,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private const string TaskTableName = "Task";
         private readonly string _connectionString;
         private readonly string _tableName;
+        private readonly TaskColumnController _taskColumnController;
 
         /// <summary>
         /// Initializes a new instance of TaskController, setting up the database connection string.
@@ -32,15 +33,20 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>A TaskDAL instance populated with data from the current row.</returns>
         private TaskDAL ConvertReaderToTask(SQLiteDataReader reader)
         {
-            return new TaskDAL(
+            TaskDAL task = new TaskDAL(
             (long) reader.GetValue(0),           // ID
-            reader.GetString(1),           // Title
-            reader.GetString(2),           // Description
-            (long) reader.GetValue(3),           // AssigneeId
-            DateTime.Parse(reader.GetString(4)), // CreationTime
-            DateTime.Parse(reader.GetString(5))  // DueDate
+            (long) reader.GetValue(1),           // baordID
+            reader.GetString(2),           // Title
+            reader.GetString(3),           // Description
+            (long) reader.GetValue(4),           // AssigneeId
+            DateTime.Parse(reader.GetString(5)), // CreationTime
+            DateTime.Parse(reader.GetString(6))  // DueDate
             );
+
+            task.TaskCol = _taskColumnController.Select(task.BoardId, task.Id);
+            return task;
         }
+
 
         /// <summary>
         /// Retrieves all tasks from the database.

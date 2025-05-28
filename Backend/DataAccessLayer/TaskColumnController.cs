@@ -137,34 +137,33 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
-        /// 
-        /// <summary>
         /// Retrieves the column name associated with a specific task in a given board from the database.
         /// </summary>
         /// <param name="boardId">The unique identifier of the board.</param>
         /// <param name="taskId">The unique identifier of the task.</param>
-        /// <returns>The name of the column if found; otherwise, null.</returns>
-        public string SelectTaskCol(long boardId, long taskId)
+        /// <returns>The column if found; otherwise, null.</returns>
+        public TaskColumnDAL Select(long boardId, long taskId)
         {
             using (var connection = new SQLiteConnection(_connectionString))
             {
                 SQLiteCommand command = new SQLiteCommand(null, connection);
-                command.CommandText = $"SELECT {TaskColumnDAL.ColumnNameColumnName} FROM {this._tableName} WHERE {TaskColumnDAL.BoardIdColumnName}=@bidVal AND {TaskColumnDAL.TaskIdColumnName}=@tidVal";
+                command.CommandText = $"SELECT * FROM {this._tableName} WHERE {TaskColumnDAL.BoardIdColumnName}=@bidVal AND {TaskColumnDAL.TaskIdColumnName}=@tidVal";
                 command.Parameters.AddWithValue("@bidVal", boardId);
                 command.Parameters.AddWithValue("@tidVal", taskId);
+                SQLiteDataReader reader = null;
                 try
                 {
                     connection.Open();
-                    SQLiteDataReader dataReader = command.ExecuteReader();
-                    if (dataReader.Read())
+                    reader = command.ExecuteReader();
+                    if (reader.Read())
                     {
-                        string columnName = dataReader.GetString(0);
-                        Log.Info($"Task column '{columnName}' selected successfully for TaskId {taskId}.");
-                        return columnName;
+                        string columnName = reader.GetString(2);
+                        Log.Info($"Task column found for TaskId {taskId} in BoardId {boardId}.");
+                        return new TaskColumnDAL(boardId, taskId, columnName);
                     }
                     else
                     {
-                        Log.Warn($"No task column found for TaskId {taskId}.");
+                        Log.Warn($"No task column found for TaskId {taskId} in BoardId {boardId}.");
                         return null;
                     }
                 }
@@ -175,11 +174,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 finally
                 {
+                    reader?.Close();
                     command.Dispose();
                     connection.Close();
                 }
             }
         }
-
     }
 }
