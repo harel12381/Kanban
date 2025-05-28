@@ -79,6 +79,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+        /// <summary>
+        /// Selects a specific task from the database by its ID and board ID.
+        /// </summary>
+        /// <param name="boardId"></param>
+        /// <param name="taskId"></param>
+        /// <returns></returns>
         public TaskDAL Select(long boardId, long taskId)
         {
             TaskDAL result = null;
@@ -118,6 +124,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Inserts a new task into the database.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="task">The TaskDAL object to insert.</param>
         /// <returns>True if the insert succeeded; otherwise false.</returns>
         public bool Insert(long boardId, TaskDAL task)
@@ -168,6 +175,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// Deletes a task from the database by its ID.
         /// </summary>
         /// <param name="taskId">The ID of the task to delete.</param>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <returns>True if the delete succeeded; otherwise false.</returns>
         public bool Remove(long boardId, long taskId)
         {
@@ -180,6 +188,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Updates the title of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newTitle">The new title value.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
@@ -194,6 +203,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Updates the description of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newDesc">The new description value.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
@@ -208,6 +218,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Updates the assignee ID of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newAssignee">The new assignee ID.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
@@ -222,6 +233,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Updates the due date of an existing task.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The ID of the task to update.</param>
         /// <param name="newDue">The new due date value.</param>
         /// <returns>True if the update succeeded; otherwise false.</returns>
@@ -236,6 +248,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Executes an arbitrary update/delete SQL statement against a single task ID.
         /// </summary>
+        /// <param name="boardId"> The ID of the board to which the task belongs.</param>
         /// <param name="taskId">The task ID to apply the SQL to.</param>
         /// <param name="sql">The SQL update/delete statement, with @id and optional @val placeholders.</param>
         /// <param name="param">Optional additional SQLiteParameter for the @val placeholder.</param>
