@@ -60,10 +60,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         results.Add(ConvertReaderToBoardMember(dataReader));
                     Log.Info($"All board members of {boardId} selected successfully.");
                 }
-                catch (SQLiteException e)
+                catch (Exception e)
                 {
                     Log.Error("Error selecting all board members: " + e.Message);
-                    throw new Exception("Error selecting all board members");
+                    throw new InvalidOperationException("Error selecting all board members");
                 }
                 finally
                 {
@@ -108,10 +108,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         return null;
                     }
                 }
-                catch
+                catch(Exception e)
                 {
                     Log.Error($"Error selecting BoardMemberDAL with BoardId: {boardId}, UserId: {userId}.");
-                    throw new Exception("Error selecting BoardMemberDAL");
+                    throw new InvalidOperationException("Error selecting BoardMemberDAL");
                 }
                 finally
                 {
@@ -151,10 +151,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         return false;
                     }
                 }
-                catch (SQLiteException e)
+                catch (Exception e)
                 {
                     Log.Error($"Error inserting BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}: {e.Message}");
-                    throw new Exception("Error inserting BoardMemberDAL");
+                    throw new InvalidOperationException("Error inserting BoardMemberDAL");
                 }
                 finally
                 {
@@ -193,10 +193,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         return false;
                     }
                 }
-                catch (SQLiteException e)
+                catch (Exception e)
                 {
                     Log.Error($"Error deleting BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}: {e.Message}");
-                    throw new Exception("Error deleting BoardMemberDAL");
+                    throw new InvalidOperationException("Error deleting BoardMemberDAL");
                 }
                 finally
                 {
