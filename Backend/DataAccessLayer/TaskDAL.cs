@@ -25,10 +25,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private long assigneeId;
         private DateTime creationTime;
         private DateTime dueDate;
+        private TaskColumnDAL taskCol;
+
         private TaskController controller = new TaskController();
         private bool IsPersisted = false;
 
-        public TaskDAL(long id, string title, string description, long assigneeId, DateTime creationTime, DateTime dueDate)
+        public TaskDAL(long id, long boardId, string col, string title, string description, long assigneeId, DateTime creationTime, DateTime dueDate)
         {
             Id = id;
             Title = title;
@@ -36,6 +38,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             AssigneeId = assigneeId;
             CreationTime = creationTime;
             DueDate = dueDate;
+            taskCol = new TaskColumnDAL(boardId, id, col);
         }
 
         /// <summary>
@@ -59,7 +62,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Title for Task {Id}: '{title}' -> '{value}'");
-                    controller.UpdateTitle(id, value); //need to add boardId
+                    controller.UpdateTitle(taskCol.BoardId, id, value);                
                 }
 
                 title = value;
@@ -78,7 +81,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
-                    controller.UpdateDescription(id, value); //need to add boardId
+                    controller.UpdateDescription(taskCol.BoardId, id, value);
                 }
 
                 description = value;
@@ -97,7 +100,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
-                    controller.UpdateAssigneeId(id, value); //need to add boardId
+                    controller.UpdateAssigneeId(taskCol.BoardId, id, value);
                 }
 
                 assigneeId = value;
@@ -123,7 +126,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating DueDate for Task {Id}: '{dueDate}' -> '{value}'");
-                    controller.UpdateDueDate(id, value); //need to add boardId         
+                    controller.UpdateDueDate(taskCol.BoardId, id, value);     
                 }
 
                 dueDate = value;
