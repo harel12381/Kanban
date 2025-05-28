@@ -61,6 +61,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     {
                         results.Add(ConvertReaderToUser(dataReader));
                     }
+                Log.Info("All users selected successfully.");
                 }
                 catch (Exception ex)
                 {
@@ -75,7 +76,6 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
-                Log.Info("All users selected successfully.");
                 return results;
             }
 
@@ -84,7 +84,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Selects a user from the database by their ID and returns it as a UserDAL object.
         /// </summary>
-        /// <param name="userID"></param>
+        /// <param name="userID">The user Id</param>
         /// <returns>A UserDAL object</returns>
         public UserDAL Select(long userID)
         {
@@ -104,6 +104,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     {
                         result = ConvertReaderToUser(dataReader);
                     }
+                Log.Info($"User with ID {userID} selected successfully.");  
                 }
                 catch (Exception ex)
                 {
@@ -116,7 +117,6 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Dispose();
                     connection.Close();
                 }
-                Log.Info($"User with ID {userID} selected successfully.");  
                 return result;
             }
         }
@@ -200,7 +200,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 if (result > 0)
                 {
-                    Log.Info($"Password for user with ID {userID} updated successfully.")
+                    Log.Info($"Password for user with ID {userID} updated successfully.");
                 }
                 else
                 {
