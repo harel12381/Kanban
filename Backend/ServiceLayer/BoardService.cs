@@ -195,6 +195,16 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>Empty JSON response on success, or error.</returns>
         public string JoinBoard(long uid, long bid)
         {
+            try
+            {
+                boards.JoinBoard(uid, bid);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to join board {bid} for user: {uid}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {uid} has successfully joined the board: {bid}");
             return JsonSerializer.Serialize(new Response<Object>());
         }
 
@@ -206,6 +216,16 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>Empty JSON response on success, or error.</returns>
         public string LeaveBoard(long uid, long bid)
         {
+            try
+            {
+                boards.LeaveBoard(uid, bid);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to leave board {bid} for user: {uid}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {uid} has successfully left the board: {bid}");
             return JsonSerializer.Serialize(new Response<Object>());
         }
 
@@ -218,6 +238,16 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>Empty JSON response on success, or error.</returns>
         public string TransferBoard(long ownerId, long uid, long bid)
         {
+            try
+            {
+                boards.TransferBoard(ownerId, uid, bid);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to tranfer board {bid} from user: {ownerId} to user: {uid}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {ownerId} has successfully tranfered the board: {bid} to user: {uid}");
             return JsonSerializer.Serialize(new Response<Object>());
         }
 
