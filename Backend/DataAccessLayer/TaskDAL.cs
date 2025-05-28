@@ -133,6 +133,9 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+        /// <summary>
+        /// Gets or sets the task-column mapping for this task.
+        /// </summary>
         public TaskColumnDAL TaskColumn
         {
             get => taskCol;
