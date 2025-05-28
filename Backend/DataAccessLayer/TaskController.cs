@@ -52,7 +52,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// Retrieves all tasks from the database.
         /// </summary>
         /// <returns>A list of TaskDAL objects.</returns>
-        public List<TaskDAL> SelectAll()
+        public List<TaskDAL> SelectAll(long boardId)
         {
             Log.Info("Selecting all tasks from the database.");
             List<TaskDAL> results = new List<TaskDAL>();
@@ -63,7 +63,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 try
                 {
                     connection.Open();
-                    command.CommandText = $"SELECT * FROM {_tableName} ;";
+                    command.CommandText = $"SELECT * FROM {_tableName} WHERE {TaskDAL.BoardIdColumnName} = @bidVal ;";
+                    command.Parameters.AddWithValue("@bidVal", boardId);
                     reader = command.ExecuteReader();
                     while (reader.Read())
                     {
