@@ -30,23 +30,32 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TaskBL"/> class.
+        /// Creates a business-layer task with validated title, description, and due date.
+        /// Sets the creation time (to now if not provided), initializes the assignee to unassigned (-1),
+        /// and creates the corresponding data access layer (TaskDAL) object.
+        /// Emits a log4net event upon successful creation.
         /// </summary>
-        /// <param name="id">Unique identifier that stays constant for the task's lifetime.</param>
-        /// <param name="title">Task title (1‑50 characters).</param>
-        /// <param name="description">Task description (≤ 300 characters).</param>
+        /// <param name="id">Unique identifier for the task (constant for its lifetime).</param>
+        /// <param name="bid">Identifier of the board to which the task belongs.</param>
+        /// <param name="title">Task title (1–50 characters, non-empty).</param>
+        /// <param name="description">Task description (up to 300 characters, non-empty).</param>
         /// <param name="dueDate">Task due date (must be in the future).</param>
-        /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
-        public TaskBL(long id,long bid, string title, string description, DateTime dueDate)
+        /// <param name="creationTime">Optional creation timestamp; if null, uses current time.</param>
+        /// <exception cref="ArgumentException">Thrown if any supplied value violates validation rules.</exception>
+        public TaskBL(long id, long bid, string title, string description, DateTime dueDate, DateTime? creationTime)
         {
             this.id = id;
             this.boardId = bid;
             Title = title;
             Description = description;
             AssigneeId = -1;
-            creationTime = DateTime.Now;
+            if (creationTime.HasValue)
+                this.creationTime = DateTime.Now;
+            else
+                this.creationTime = creationTime.Value;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
-            this.dto = new TaskDAL(id,bid, title, description, -1, dueDate, creationTime);
+            this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, this.creationTime);
         }
 
         /// <summary>
