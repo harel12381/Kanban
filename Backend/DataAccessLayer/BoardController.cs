@@ -57,6 +57,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             finally
             {
                 reader?.Close();
+                command.Dispose();
                 connection.Close();
             }
             return results;
@@ -99,7 +100,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 finally
                 {
                     reader?.Close();
-                    command?.Dispose();
+                    command.Dispose();
                     connection.Close();
                 }
             }
@@ -206,6 +207,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 {
                     Log.Error("Error executing non-query command.", ex);
                     return false;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
                 }
             }
         }
