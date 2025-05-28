@@ -63,6 +63,51 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
+        /// Retrieves all boards for a specific user.
+        /// </summary>
+        /// <param name="user">The user whose boards are to be retrieved.</param>
+        /// <returns>List of BoardDAL objects.</returns>
+        public List<BoardDAL> SelectAll(UserDAL user)
+        {
+            Log.Info($"Selecting boards for user {user.Id}.");
+            List<BoardDAL> results = new List<BoardDAL>();
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = null;
+                SQLiteDataReader reader = null;
+                try
+                {
+                    connection.Open();
+                    command = new SQLiteCommand($"SELECT * FROM {MembershipTableName} WHERE UserID = @userId;", connection);
+                    command.Parameters.AddWithValue("@userId", user.Id);
+                    reader = command.ExecuteReader();
+
+                    while (reader.Read())
+                    {
+                        results.Add(new BoardDAL(
+                            reader.GetInt64(0),
+                            reader.GetInt64(1),
+                            reader.GetString(2),
+                            reader.GetInt64(3)
+                        ));
+                    }
+                    Log.Info($"Successfully retrieved boards for user {user.Id}.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Failed to retrieve boards for user {user.Id}.", ex);
+                }
+                finally
+                {
+                    reader?.Close();
+                    command?.Dispose();
+                    connection.Close();
+                }
+            }
+            return results;
+        }
+
+        /// <summary>
         /// Inserts a new board into the database.
         /// </summary>
         /// <param name="board">The BoardDAL object to insert.</param>
