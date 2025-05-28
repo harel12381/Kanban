@@ -15,7 +15,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         private int limit;
         private string title;
 
-        
+        /// <summary>
+        /// The limit of tasks in the column.
+        /// </summary>
+        public int Limit { get => limit; set { this.limit = value; } }
 
 
 
