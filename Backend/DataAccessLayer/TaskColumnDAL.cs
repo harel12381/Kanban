@@ -61,6 +61,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             ColumnName = columnName;
         }
 
+        /// <summary>
+        /// Saves the current TaskColumnDAL instance to the database if it has not already been persisted.
+        /// Logs the operation and updates the isPersisted flag accordingly.
+        /// </summary>
         public void Save()
         {
             if (!isPersisted)
@@ -73,9 +77,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             {
                 Log.Warn($"TaskColumn with TaskId {TaskId} is already persisted, no need to save again.");
             }
-
         }
 
+        /// <summary>
+        /// Deletes the current TaskColumnDAL instance from the database if it has been persisted.
+        /// Logs the operation and updates the isPersisted flag accordingly.
+        /// </summary>
         public void Delete()
         {
             if (isPersisted)
