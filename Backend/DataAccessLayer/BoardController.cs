@@ -42,10 +42,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 while (reader.Read())
                 {
                     var board = new BoardDAL(
-                        reader.GetInt64(0),
-                        reader.GetInt64(1),
-                        reader.GetString(2),
-                        reader.GetInt64(3));
+                        (long)reader.GetValue(0),
+                        (long)reader.GetValue(1),
+                        (string)reader.GetValue(2),
+                        (long)reader.GetValue(3));
                     results.Add(board);
                 }
                 Log.Info("All boards selected successfully.");
@@ -85,11 +85,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     while (reader.Read())
                     {
                         results.Add(new BoardDAL(
-                            reader.GetInt64(0),
-                            reader.GetInt64(1),
-                            reader.GetString(2),
-                            reader.GetInt64(3)
-                        ));
+                        (long)reader.GetValue(0),
+                        (long)reader.GetValue(1),
+                        (string)reader.GetValue(2),
+                        (long)reader.GetValue(3)));
                     }
                     Log.Info($"Successfully retrieved boards for user {user.Id}.");
                 }
