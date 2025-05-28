@@ -20,6 +20,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private long id;
+        private long boardId;
         private string title;
         private string description;
         private long assigneeId;
@@ -30,15 +31,16 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private TaskController controller = new TaskController();
         private bool IsPersisted = false;
 
-        public TaskDAL(long id, long boardId, string col, string title, string description, long assigneeId, DateTime creationTime, DateTime dueDate)
+        public TaskDAL(long id, long boardId, string title, string description, long assigneeId, DateTime creationTime, DateTime dueDate)
         {
             Id = id;
+            this.boardId = boardId;
             Title = title;
             Description = description;
             AssigneeId = assigneeId;
             CreationTime = creationTime;
             DueDate = dueDate;
-            taskCol = new TaskColumnDAL(boardId, id, col);
+            taskCol = new TaskColumnDAL(boardId, id, "becklog");
         }
 
         /// <summary>
@@ -49,6 +51,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => id;
             private set => id = value;
         }
+
+        /// <summary>
+        /// Gets the unique identifier of the board to which this task belongs.
+        /// </summary>
+        public long BoardId { get => boardId; private set => boardId = value; }
 
         /// <summary>
         /// Gets or sets the title of the task.
@@ -62,7 +69,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Title for Task {Id}: '{title}' -> '{value}'");
-                    controller.UpdateTitle(taskCol.BoardId, id, value);                
+                    controller.UpdateTitle(boardId, id, value);                
                 }
 
                 title = value;
@@ -81,7 +88,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
-                    controller.UpdateDescription(taskCol.BoardId, id, value);
+                    controller.UpdateDescription(boardId, id, value);
                 }
 
                 description = value;
@@ -100,7 +107,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
-                    controller.UpdateAssigneeId(taskCol.BoardId, id, value);
+                    controller.UpdateAssigneeId(boardId, id, value);
                 }
 
                 assigneeId = value;
@@ -126,7 +133,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating DueDate for Task {Id}: '{dueDate}' -> '{value}'");
-                    controller.UpdateDueDate(taskCol.BoardId, id, value);     
+                    controller.UpdateDueDate(boardId, id, value);     
                 }
 
                 dueDate = value;
@@ -136,25 +143,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Gets or sets the task-column mapping for this task.
         /// </summary>
-        public TaskColumnDAL TaskColumn
-        {
-            get => taskCol;
-            set
-            {
-                if (IsPersisted)
-                {
-                    Log.Info($"Updating TaskColumn for Task {Id} in DB.");
-                    throw new InvalidOperationException("Cannot change TaskColumn after task is persisted.");
-                }
-
-                taskCol = value;
-            }
-        }
+        public TaskColumnDAL TaskCol { get => taskCol; set => taskCol = value; }
 
         /// <summary>
         /// Persists the current task to the data source.
         /// </summary>
-        public void Save(long boardId)
+        public void Save()
         {
             if (IsPersisted)
             {
@@ -164,13 +158,14 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
             Log.Info($"Saving Task {Id} to the DB.");
             controller.Insert(boardId, this);
+            taskCol.Save();
             IsPersisted = true;
         }
 
         /// <summary>
         /// Deletes the current task from the data source.
         /// </summary>
-        public void Delete(long boardId)
+        public void Delete()
         {
             if (!IsPersisted)
             {
@@ -180,6 +175,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
             Log.Info($"Deleting Task {Id} from the DB.");
             controller.Remove(boardId, Id);
+            taskCol.Delete();
             IsPersisted = false;
         }
     }
