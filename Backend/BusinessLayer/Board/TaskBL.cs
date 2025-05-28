@@ -198,5 +198,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             AssigneeId = assignerID;
         }
+
+        /// <summary>
+        /// Returns whther the provided userID is the task's assignee or not.
+        /// </summary>
+        /// <param name="userID"> UserID to check if is the assignee of the task.</param>
+        /// <returns></returns>
+        public bool IsAssignee(long userID)
+        {
+            string msg = AssigneeId == userID ? $"The provided user is indeed the task's assignee, with id: {userID}" 
+                : $"The provided user is NOT the task's assignee, with id: {userID}";
+                
+            Log.Info(msg);
+            return AssigneeId == userID;
+        }
     }
 }

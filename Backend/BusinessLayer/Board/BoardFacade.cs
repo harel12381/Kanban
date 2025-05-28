@@ -227,7 +227,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The requested <see cref="TaskBL"/>.</returns>
         public TaskBL GetTask(long uid, long bid, long tid)
         {
-            return GetBoard(uid, bid).GetTask(tid);
+            return GetBoard(uid, bid).GetTask(uid, tid);
         }
 
         /// <summary>
@@ -252,8 +252,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             UserExceptionCheck(uid);
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
             foreach (long bid in userBoards[uid])
-                if (boards[bid].ListBoardCol(1).Count != 0)
-                    foreach (TaskBL task in boards[bid].ListBoardCol(1).Values)
+                if (boards[bid].ListBoardCol(uid, 1).Count != 0)
+                    foreach (TaskBL task in boards[bid].ListBoardCol(uid, 1).Values)
                         list.AddLast(task);
 
             Log.Info($"User with id {uid} listed all tasks in progress.");
@@ -267,7 +267,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="bid">Board identifier.</param>
         /// <param name="col">Column ordinal (0‑2).</param>
         /// <returns>Dictionary mapping task IDs to tasks.</returns>
-        public Dictionary<long, BoardBL> ListBoardCol(long uid, long bid, int col)
+        public Dictionary<long, TaskBL> ListBoardCol(long uid, long bid, int col)
         {
             return GetBoard(uid, bid).ListBoardCol(uid, col);
         }
@@ -362,7 +362,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="recieverId">The reciever Id of the board (must be a member in the board)</param>
         /// <param name="bid"></param>
         /// <exception cref="InvalidOperationException"></exception>
-        public void TransferBoard(long ownerID, long recieverId,  long bid)
+        public void TransferBoard(long ownerID, long recieverId, long bid)
         {
             UserExceptionCheck(ownerID);
             if (!boards.ContainsKey(bid))
@@ -376,6 +376,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("User does not have any boards and not part of said board.");
             }
             boards[bid].TransferBoard(ownerID, recieverId);
+        }
         /// Assigns a task to another user.
         /// </summary>
         /// <param name="assignerID">The assigner user Id</param>
