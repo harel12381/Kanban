@@ -100,5 +100,86 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+        /// <summary>
+        /// Updates the name of the task column for the specified board and task in the database.
+        /// </summary>
+        /// <param name="boardId">The unique identifier of the board.</param>
+        /// <param name="taskId">The unique identifier of the task.</param>
+        /// <param name="newColumnName">The new column name.</param>
+        /// <returns>True if the update was successful; otherwise, false.</returns>
+        public bool UpdateColumnName(long boardId, long taskId, string newColumnName)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"UPDATE {this._tableName} SET {TaskColumnDAL.ColumnNameColumnName}=@cnVal WHERE {TaskColumnDAL.BoardIdColumnName}=@bidVal AND {TaskColumnDAL.TaskIdColumnName}=@tidVal";
+                command.Parameters.AddWithValue("@bidVal", boardId);
+                command.Parameters.AddWithValue("@tidVal", taskId);
+                command.Parameters.AddWithValue("@cnVal", newColumnName);
+                try
+                {
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    Log.Info($"Task column name updated successfully for TaskId {taskId}.");
+                    return rowsAffected > 0;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while updating task column name.", ex);
+                    return false;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// <summary>
+        /// Retrieves the column name associated with a specific task in a given board from the database.
+        /// </summary>
+        /// <param name="boardId">The unique identifier of the board.</param>
+        /// <param name="taskId">The unique identifier of the task.</param>
+        /// <returns>The name of the column if found; otherwise, null.</returns>
+        public string SelectTaskCol(long boardId, long taskId)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"SELECT {TaskColumnDAL.ColumnNameColumnName} FROM {this._tableName} WHERE {TaskColumnDAL.BoardIdColumnName}=@bidVal AND {TaskColumnDAL.TaskIdColumnName}=@tidVal";
+                command.Parameters.AddWithValue("@bidVal", boardId);
+                command.Parameters.AddWithValue("@tidVal", taskId);
+                try
+                {
+                    connection.Open();
+                    SQLiteDataReader dataReader = command.ExecuteReader();
+                    if (dataReader.Read())
+                    {
+                        string columnName = dataReader.GetString(0);
+                        Log.Info($"Task column '{columnName}' selected successfully for TaskId {taskId}.");
+                        return columnName;
+                    }
+                    else
+                    {
+                        Log.Warn($"No task column found for TaskId {taskId}.");
+                        return null;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while selecting task column.", ex);
+                    return null;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
     }
 }
