@@ -42,20 +42,29 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="dueDate">Task due date (must be in the future).</param>
         /// <param name="creationTime">Optional creation timestamp; if null, uses current time.</param>
         /// <exception cref="ArgumentException">Thrown if any supplied value violates validation rules.</exception>
-        public TaskBL(long id, long bid, string title, string description, DateTime dueDate, DateTime? creationTime)
+        public TaskBL(long id, long bid, string title, string description, DateTime dueDate)
         {
             this.id = id;
             this.boardId = bid;
             Title = title;
             Description = description;
             AssigneeId = -1;
-            if (creationTime.HasValue)
-                this.creationTime = DateTime.Now;
-            else
-                this.creationTime = creationTime.Value;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
-            this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, this.creationTime);
+            this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, creationTime);
+        }
+
+        public TaskBL(TaskDAL dbTask)
+        {
+            this.id = dbTask.Id;
+            this.boardId = dbTask.BoardId;
+            this.title = dbTask.Title;
+            this.description = dbTask.Description;
+            this.assigneeId = dbTask.AssigneeId;
+            this.creationTime = dbTask.CreationTime;
+            this.dueDate = dbTask.DueDate;
+            this.dto = dbTask;
+            Log.Info($"Task with title {title} id {id} created successfully from DAL object.");
         }
 
         /// <summary>
