@@ -10,8 +10,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
     internal class BoardController
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-        private const string BoardTableName = "Boards";
-        private const string MembershipTableName = "BoardMembers";
+        public const string BoardTableName = "Boards";
+        public const string MembershipTableName = "BoardMembers";
         private readonly string _connectionString;
         private readonly string _tableName;
 
