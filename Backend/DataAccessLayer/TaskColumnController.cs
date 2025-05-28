@@ -32,6 +32,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             this._tableName = TaskColumnTableName;
         }
 
+        /// <summary>
+        /// Inserts a new task-column mapping into the database.
+        /// </summary>
+        /// <param name="taskCol">The TaskColumnDAL object representing the mapping to insert.</param>
+        /// <returns>True if the insertion was successful; otherwise, false.</returns>
         public bool Insert(TaskColumnDAL taskCol)
         {
             using (var connection = new SQLiteConnection(_connectionString))
@@ -61,7 +66,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
-        public bool Delete(long boardId,long taskId)
+        /// <summary>
+        /// Deletes a task-column mapping from the database based on the specified boardId and taskId.
+        /// </summary>
+        /// <param name="boardId">The unique identifier of the board associated with the task-column mapping to delete.</param>
+        /// <param name="taskId">The unique identifier of the task associated with the task-column mapping to delete.</param>
+        /// <returns>True if the deletion was successful; otherwise, false.</returns>
+        public bool Delete(long boardId, long taskId)
         {
             using (var connection = new SQLiteConnection(_connectionString))
             {
