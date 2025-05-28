@@ -119,10 +119,15 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
-
+        /// <summary>
+        /// Inserts a new BoardMemberDAL record into the BoardMember table.
+        /// </summary>
+        /// <param name="bm">The BoardMemberDAL instance to insert.</param>
+        /// <returns>True if the insert was successful, false otherwise.</returns>
+        /// <exception cref="Exception">Thrown if an error occurs while inserting the record.</exception>
         public bool Insert(BoardMemberDAL bm)
         {
-            using ( var connection = new SQLiteConnection(_connectionString))
+            using (var connection = new SQLiteConnection(_connectionString))
             {
                 SQLiteCommand command = new SQLiteCommand(null, connection);
                 command.CommandText = $"INSERT INTO {_tableName} ({BoardMemberDAL.BoardIdColumnName}, {BoardMemberDAL.UserIdColumnName}) VALUES (@boardId, @userId)";
@@ -147,6 +152,48 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 {
                     Log.Error($"Error inserting BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}: {e.Message}");
                     throw new Exception("Error inserting BoardMemberDAL");
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Deletes a BoardMemberDAL record from the BoardMember table.
+        /// </summary>
+        /// <param name="bm">The BoardMemberDAL instance to delete.</param>
+        /// <returns>True if the delete was successful, false otherwise.</returns>
+        /// <exception cref="Exception">Thrown if an error occurs while deleting the record.</exception>
+        public bool Delete(BoardMemberDAL bm)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"DELETE FROM {_tableName} WHERE {BoardMemberDAL.BoardIdColumnName} = @boardId AND {BoardMemberDAL.UserIdColumnName} = @userId";
+                command.Parameters.AddWithValue(@"boardId", bm.BoardId);
+                command.Parameters.AddWithValue(@"userId", bm.UserId);
+                try
+                {
+                    connection.Open();
+                    int res = command.ExecuteNonQuery();
+                    if (res > 0)
+                    {
+                        Log.Info($"BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId} deleted successfully.");
+                        return true;
+                    }
+                    else
+                    {
+                        Log.Warn($"Failed to delete BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}.");
+                        return false;
+                    }
+                }
+                catch (SQLiteException e)
+                {
+                    Log.Error($"Error deleting BoardMemberDAL with BoardId: {bm.BoardId}, UserId: {bm.UserId}: {e.Message}");
+                    throw new Exception("Error deleting BoardMemberDAL");
                 }
                 finally
                 {
