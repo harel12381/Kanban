@@ -144,6 +144,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating TaskColumn for Task {Id} in DB.");
+                    throw new InvalidOperationException("Cannot change TaskColumn after task is persisted.");
                 }
 
                 taskCol = value;
