@@ -28,5 +28,18 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             UserId = userId;
         }
 
+        public bool Save()
+        {
+            Log.Info($"Saving BoardMemberDAL with BoardId: {BoardId}, UserId: {UserId}");
+            if (isPersistent)
+            {
+                Log.Warn("Attempted to save an already persistent BoardMemberDAL.");
+                return false;
+            }
+            
+            isPersistent = true;
+            Log.Info("BoardMemberDAL saved successfully.");
+            return true;
+        }
     }
 }
