@@ -14,6 +14,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private const string MembershipTableName = "BoardMembers";
         private readonly string _connectionString;
         private readonly string _tableName;
+        private readonly ColumnController _columnController = new ColumnController();
 
         /// <summary>
         /// Initializes a new instance of BoardController.
@@ -25,6 +26,19 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             _connectionString = $"Data Source={path}; Version=3;";
             _tableName = BoardTableName;
         }
+
+        private BoardDAL ConvertReaderToBoardDAL(SQLiteDataReader reader)
+        {
+            BoardDAL ret = new BoardDAL(
+                        (long)reader.GetValue(0),
+                        (long)reader.GetValue(1),
+                        (string)reader.GetValue(2),
+                        (long)reader.GetValue(3));
+            for (int i = 0; i < BoardDAL.columnNames.Length; i++)
+                ret.Columns[i] = _columnController.Select(ret.Id, BoardDAL.columnNames[i]);
+            return ret;
+        }
+
 
         /// <summary>
         /// Retrieves all boards.
@@ -41,11 +55,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    var board = new BoardDAL(
-                        (long)reader.GetValue(0),
-                        (long)reader.GetValue(1),
-                        (string)reader.GetValue(2),
-                        (long)reader.GetValue(3));
+                    BoardDAL board = ConvertReaderToBoardDAL(reader);
                     results.Add(board);
                 }
                 Log.Info("All boards selected successfully.");
@@ -85,11 +95,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
                     while (reader.Read())
                     {
-                        results.Add(new BoardDAL(
-                        (long)reader.GetValue(0),
-                        (long)reader.GetValue(1),
-                        (string)reader.GetValue(2),
-                        (long)reader.GetValue(3)));
+                        results.Add(ConvertReaderToBoardDAL(reader));
+
                     }
                     Log.Info($"Successfully retrieved boards for user {user.Id}.");
                 }
@@ -152,10 +159,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>True if the delete succeeded; otherwise false.</returns>
         public bool Remove(long boardId)
         {
-            return ExecuteNonQuery(
-                $"DELETE FROM {BoardTableName} WHERE Id = @id;",
-                new SQLiteParameter("@id", boardId)
-            );
+            return ExecuteNonQuery($"DELETE FROM {BoardTableName} WHERE {BoardDAL.BoardIdColumnName} = @id;",new SQLiteParameter("@id", boardId));
         }
 
         /// <summary>

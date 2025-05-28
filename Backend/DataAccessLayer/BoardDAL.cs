@@ -19,12 +19,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
         private readonly BoardController _controller = new BoardController();
         private bool _isPersisted = false;
+        public static readonly string[] columnNames = { "Backlog", "In Progress", "Done" };
 
         private long id;
         private long ownerId;
         private string name;
         private long nextTaskID;
-
+        private ColumnDAL[] columns;
 
         public BoardDAL(long id, long ownerID, string name, long nextTaskID)
         {
@@ -32,7 +33,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             OwnerID = ownerID;
             Name = name;
             NextTaskID = nextTaskID;
+            columns = new ColumnDAL[3];
+            foreach (string columnName in columnNames)
+            {
+                columns[Array.IndexOf(columnNames, columnName)] = new ColumnDAL(Id, columnName, -1);
+            }
         }
+
 
         /// <summary>
         /// Gets the board's unique identifier.
@@ -79,6 +86,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public long NextTaskID
         { get => nextTaskID; private set => nextTaskID = value; }
 
+        public ColumnDAL[] Columns { get => columns; set => columns = value; }
+
         /// <summary>
         /// Persists the board to the database.
         /// </summary>
@@ -92,6 +101,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
             Log.Info($"Saving board {id} to database.");
             _controller.Insert(this);
+            foreach (ColumnDAL column in columns)
+                column.Save();
             _isPersisted = true;
         }
 
@@ -108,6 +119,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
             Log.Info($"Deleting board {id} from database.");
             _controller.Remove(id);
+            foreach (ColumnDAL column in columns)
+                column.Delete();
             _isPersisted = false;
         }
     }

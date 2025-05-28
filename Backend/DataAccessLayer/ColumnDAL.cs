@@ -18,7 +18,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private readonly ColumnController _controller = new ColumnController();
         private bool isPersisted = false;
 
-        private int boardId;
+        private long boardId;
         private int limit;
         private string title;
 
@@ -28,7 +28,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <param name="boardId">The board identifier.</param>
         /// <param name="title">The column title.</param>
         /// <param name="limit">The column limit.</param>
-        public ColumnDAL(int boardId, string title, int limit)
+        public ColumnDAL(long boardId, string title, int limit)
         {
             BoardId = boardId;
             Title = title;
@@ -39,7 +39,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// The board identifier that this column belongs to.
         /// </summary>
-        public int BoardId { get => boardId; private set => boardId = value; }
+        public long BoardId { get => boardId; private set => boardId = value; }
 
         /// <summary>
         /// The column's title (state name).

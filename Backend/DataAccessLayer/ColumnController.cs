@@ -23,13 +23,22 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             _connectionString = $"Data Source={path}; Version=3;";
         }
 
+        private ColumnDAL ConvertReaderToColumnDAL(SQLiteDataReader reader)
+        {
+            return new ColumnDAL(
+                        (long) reader.GetValue(0),
+                        reader.GetString(1),
+                        (int) reader.GetValue(2)
+                    );
+        }
+
         /// <summary>
         /// Retrieves a column limit entry for the given board and title.
         /// </summary>
         /// <param name="boardId">The board identifier.</param>
         /// <param name="title">The column title.</param>
         /// <returns>A ColumnDAL if found; otherwise null.</returns>
-        public ColumnDAL Select(int boardId, string title)
+        public ColumnDAL Select(long boardId, string title)
         {
             Log.Info($"Selecting Column [Board={boardId}, Title={title}].");
 
@@ -47,11 +56,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 reader = command.ExecuteReader();
                 if (reader.Read())
                 {
-                    var dal = new ColumnDAL(
-                        reader.GetInt32(0),
-                        reader.GetString(1),
-                        reader.GetInt32(2)
-                    );
+                    var dal = ConvertReaderToColumnDAL(reader);
                     Log.Info($"Column found: [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}, {ColumnDAL.ColomnNameLimit} ={dal.Limit}].");
                     return dal;
                 }
@@ -149,7 +154,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <param name="boardId">The board identifier.</param>
         /// <param name="title">The column title.</param>
         /// <returns>True if delete succeeded; otherwise false.</returns>
-        public bool Remove(int boardId, string title)
+        public bool Remove(long boardId, string title)
         {
             Log.Info($"Deleting Column [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}].");
             using var connection = new SQLiteConnection(_connectionString);
