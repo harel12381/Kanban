@@ -273,6 +273,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 {
                     Log.Error($"Error executing update on Task {taskId} in board {boardId}.", ex);
                 }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
 
                 if (affected > 0)
                 {
