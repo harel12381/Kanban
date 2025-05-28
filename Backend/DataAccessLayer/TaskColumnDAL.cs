@@ -70,7 +70,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if (!isPersisted)
             {
                 Log.Info($"Saving TaskColumn with TaskId {TaskId} to the database.");
-                controller.Save(this);
+                controller.Insert(this);
                 isPersisted = true;
             }
             else
@@ -88,7 +88,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if (isPersisted)
             {
                 Log.Info($"Deleting TaskColumn with TaskId {TaskId} from the database.");
-                controller.Delete(this);
+                controller.Delete(BoardId,TaskId);
                 isPersisted = false;
             }
             else
