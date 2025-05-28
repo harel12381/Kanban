@@ -41,11 +41,5 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// JSON‑deserialization constructor (parameterless).
         /// </summary>
         public ColumnSL() { }  //for Json deserialization
-
-
-
-
-
-
     }
 }
