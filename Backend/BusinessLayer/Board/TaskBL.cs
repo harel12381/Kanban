@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.DataAccessLayer;
@@ -52,8 +53,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
             this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, creationTime);
+            dto.Save();
+            Log.Info($"Task with title {title} id {id} created successfully in DAL object.");
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TaskBL"/> class from a data access layer (DAL) task object.
+        /// </summary>
+        /// <param name="dbTask">The TaskDAL object to initialize from.</param>
         public TaskBL(TaskDAL dbTask)
         {
             this.id = dbTask.Id;
@@ -246,6 +253,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 
             Log.Info(msg);
             return AssigneeId == userID;
+        }
+
+        /// <summary>
+        /// Deletes the task from the data base.
+        /// </summary>
+        public void Delete(long userId)
+        {
+            if (assigneeId != userId)
+            {
+                Log.Error("Critical error: delete task failed, task is assigned not to the current user");
+                throw new InvalidOperationException("You can only delete a task that is assigned to you or not assigned");
+            }
+            dto.Delete();
+            Log.Info($"Task with id {id} deleted successfully.");
         }
     }
 }
