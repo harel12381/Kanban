@@ -10,13 +10,21 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 {
     internal class TaskDAL
     {
+        public const string IdColumnName = "Id";
+        public const string BoardIdColumnName = "BoardId";
+        public const string TitleColumnName = "Title";
+        public const string DescriptionColumnName = "Description";
+        public const string AssigneeIdColumnName = "AssigneeId";
+        public const string CreationTimeColumnName = "CreationTime";
+        public const string DueDateColumnName = "DueDate";
+
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-        public long id;
-        public string title;
-        public string description;
-        public long assigneeId;
-        public DateTime creationTime;
-        public DateTime dueDate;
+        private long id;
+        private string title;
+        private string description;
+        private long assigneeId;
+        private DateTime creationTime;
+        private DateTime dueDate;
         private TaskController controller = new TaskController();
         private bool IsPersisted = false;
 
@@ -51,7 +59,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Title for Task {Id}: '{title}' -> '{value}'");
-                    controller.UpdateTitle(id, value);
+                    controller.UpdateTitle(id, value); //need to add boardId
                 }
 
                 title = value;
@@ -70,7 +78,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
-                    controller.UpdateDescription(id, value);
+                    controller.UpdateDescription(id, value); //need to add boardId
                 }
 
                 description = value;
@@ -89,7 +97,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
-                    controller.UpdateAssigneeId(id, value);
+                    controller.UpdateAssigneeId(id, value); //need to add boardId
                 }
 
                 assigneeId = value;
@@ -115,7 +123,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (IsPersisted)
                 {
                     Log.Info($"Updating DueDate for Task {Id}: '{dueDate}' -> '{value}'");
-                    controller.UpdateDueDate(id, value);
+                    controller.UpdateDueDate(id, value); //need to add boardId         
                 }
 
                 dueDate = value;
@@ -124,7 +132,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Persists the current task to the data source.
         /// </summary>
-        public void Save()
+        public void Save(long boardId)
         {
             if (IsPersisted)
             {
@@ -133,14 +141,14 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
 
             Log.Info($"Saving Task {Id} to the DB.");
-            controller.Insert(this);
+            controller.Insert(boardId, this);
             IsPersisted = true;
         }
 
         /// <summary>
         /// Deletes the current task from the data source.
         /// </summary>
-        public void Delete()
+        public void Delete(long boardId)
         {
             if (!IsPersisted)
             {
@@ -149,7 +157,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
 
             Log.Info($"Deleting Task {Id} from the DB.");
-            controller.Remove(Id);
+            controller.Remove(boardId, Id);
             IsPersisted = false;
         }
     }
