@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 using Microsoft.VisualBasic;
 
@@ -18,30 +20,58 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
+        private TaskDAL dto;
+        private readonly long id;
+        private readonly long boardId;
         private string title;
         private string description;
         private long assigneeId; 
-        private readonly long id;
         private readonly DateTime creationTime;
         private DateTime dueDate;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TaskBL"/> class.
+        /// Creates a business-layer task with validated title, description, and due date.
+        /// Sets the creation time (to now if not provided), initializes the assignee to unassigned (-1),
+        /// and creates the corresponding data access layer (TaskDAL) object.
+        /// Emits a log4net event upon successful creation.
         /// </summary>
-        /// <param name="id">Unique identifier that stays constant for the task's lifetime.</param>
-        /// <param name="title">Task title (1‑50 characters).</param>
-        /// <param name="description">Task description (≤ 300 characters).</param>
+        /// <param name="id">Unique identifier for the task (constant for its lifetime).</param>
+        /// <param name="bid">Identifier of the board to which the task belongs.</param>
+        /// <param name="title">Task title (1–50 characters, non-empty).</param>
+        /// <param name="description">Task description (up to 300 characters, non-empty).</param>
         /// <param name="dueDate">Task due date (must be in the future).</param>
-        /// <exception cref="ArgumentException">Thrown when any of the supplied values violate validation rules.</exception>
-        public TaskBL(long id, string title, string description, DateTime dueDate)
+        /// <param name="creationTime">Optional creation timestamp; if null, uses current time.</param>
+        /// <exception cref="ArgumentException">Thrown if any supplied value violates validation rules.</exception>
+        public TaskBL(long id, long bid, string title, string description, DateTime dueDate)
         {
+            this.id = id;
+            this.boardId = bid;
             Title = title;
             Description = description;
-            this.id = id;
             AssigneeId = -1;
-            creationTime = DateTime.Now;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
+            this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, creationTime);
+            dto.Save();
+            Log.Info($"Task with title {title} id {id} created successfully in DAL object.");
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TaskBL"/> class from a data access layer (DAL) task object.
+        /// </summary>
+        /// <param name="dbTask">The TaskDAL object to initialize from.</param>
+        public TaskBL(TaskDAL dbTask)
+        {
+            this.id = dbTask.Id;
+            this.boardId = dbTask.BoardId;
+            this.title = dbTask.Title;
+            this.description = dbTask.Description;
+            this.assigneeId = dbTask.AssigneeId;
+            this.creationTime = dbTask.CreationTime;
+            this.dueDate = dbTask.DueDate;
+            this.dto = dbTask;
+            Log.Info($"Task with title {title} id {id} created successfully from DAL object.");
         }
 
         /// <summary>
@@ -67,6 +97,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 title = value;
+                dto.Title = value;
                 Log.Info($"Task with id {id} title changed to {title}.");
             }
         }
@@ -92,6 +123,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 description = value;
+                dto.Description = value;
                 Log.Info($"Task with id {id} description changed to {description}.");
             }
         }
@@ -113,6 +145,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 assigneeId = value;
+                dto.AssigneeId = value;
                 Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
             } 
         }
@@ -138,6 +171,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 dueDate = value;
+                dto.DueDate = value;
                 Log.Info($"Task with id {id} due date changed to {dueDate}.");
             }
         }
@@ -150,7 +184,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="dueDate">New due date.</param>
         public void EditTask(long userId, string title, string description, DateTime dueDate)
         {
-            if (assigneeId != -1 && assigneeId != userId)
+            if (assigneeId != userId)
             {
                 Log.Error("Critical error: edit task failed, task is assigned not to the current user");
                 throw new InvalidOperationException("You can only edit a task that is assigned to you or not assigned");
@@ -168,16 +202,22 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private void EditTitle(string title)
         {
            Title = title;
+            dto.Title = title;
+            Log.Info($"Task with id {id} title changed to {title}.");
         }
 
         private void EditDescription(string description)
         {
             Description = description;
+            dto.Description = description;
+            Log.Info($"Task with id {id} description changed to {description}.");
         }
 
         private void EditDueDate(DateTime dueDate)
         {
             DueDate = dueDate;
+            dto.DueDate = dueDate;
+            Log.Info($"Task with id {id} due date changed to {dueDate}.");
         }
 
         /// <summary>
@@ -197,6 +237,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
 
             AssigneeId = assignerID;
+            dto.AssigneeId = assigneeID;
+            Log.Info($"Task with id {id} assigned to user with id {assigneeID} by user with id {assignerID}.");
         }
 
         /// <summary>
@@ -211,6 +253,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 
             Log.Info(msg);
             return AssigneeId == userID;
+        }
+
+        /// <summary>
+        /// Deletes the task from the data base.
+        /// </summary>
+        public void Delete(long userId)
+        {
+            if (assigneeId != userId)
+            {
+                Log.Error("Critical error: delete task failed, task is assigned not to the current user");
+                throw new InvalidOperationException("You can only delete a task that is assigned to you or not assigned");
+            }
+            dto.Delete();
+            Log.Info($"Task with id {id} deleted successfully.");
         }
     }
 }
