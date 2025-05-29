@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
-using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
@@ -22,7 +21,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private long nextID;
         private Dictionary<string, UserBL> users;
         private AuthFacade authFacade;
-        private readonly UserController controller = new UserController();
 
 
         /// <summary>
@@ -35,8 +33,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             this.authFacade = authFacade;
             users = new Dictionary<string, UserBL>();
             Log.Info("UserFacade initialized.");
-            LoadAllUser();
-            Log.Info($"UserFacade loaded {users.Count} users from the database.");
         }
 
         /// <summary>
@@ -156,19 +152,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                 Log.Error($"Critical error: User ID retrieval failed: User with email {email} is not logged in.");
                 throw new InvalidOperationException("User is not logged in");
             }
-        }
-        private void LoadAllUser()
-        {
-            Log.Info("Loading all users from the database.");
-            List<UserDAL> userDALs = controller.SelectAll();
-            foreach (UserDAL userDAL in userDALs)
-            {
-                UserBL userBL = new UserBL(userDAL);
-                users[userBL.Email] = userBL;
-                if (userBL.Id >= nextID)
-                    nextID = userBL.Id + 1;
-            }
-            Log.Info($"Loaded {users.Count} users from the database.");
         }
     }
 }

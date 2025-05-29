@@ -36,7 +36,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <param name="email">Desired e‑mail address.</param>
         /// <param name="pass">Desired password.</param>
         /// <returns>JSON response containing a <see cref="UserSL"/> DTO or an error message.</returns>
-        public string Register(string email, string pass) 
+        public string Register(string email, string pass)
         {
             UserSL newUser;
             try
@@ -68,7 +68,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<UserSL>(ex.Message));
             }
             return JsonSerializer.Serialize(new Response<UserSL>(user));
-           
+
         }
 
         /// <summary>
@@ -76,7 +76,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// </summary>
         /// <param name="email">User e‑mail address.</param>
         /// <returns>Empty JSON response on success, or error.</returns>
-        public string Logout(string email) 
+        public string Logout(string email)
         {
             try
             {
@@ -106,7 +106,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             {
                 return JsonSerializer.Serialize(new Response<long>(ex.Message));
             }
-            return JsonSerializer.Serialize (new Response<long>(id));
+            return JsonSerializer.Serialize(new Response<long>(id));
         }
     }
 }

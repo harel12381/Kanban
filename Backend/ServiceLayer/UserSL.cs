@@ -24,10 +24,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <summary>
         /// User's e‑mail address.
         /// </summary>
-        public string Email { get=> email; set { email = value; } }
+        public string Email { get => email; set { email = value; } }
 
 
-        
+
         /// <summary>
         /// Parameterless constructor required for JSON deserialization.
         /// </summary>
@@ -37,7 +37,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// Initializes a new <see cref="UserSL"/> from a business‑layer <see cref="UserBL"/> object.
         /// </summary>
         /// <param name="user">Source user.</param>
-        internal UserSL(UserBL user) 
+        internal UserSL(UserBL user)
         {
             Id = user.Id;
             Email = user.Email;
