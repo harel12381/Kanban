@@ -26,7 +26,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private ColumnBL[] columns;
 
         public const int NUMBER_OF_COLUMNS = 3;
-        public const int BECKLOG_COLUMN = 0;
+        public const int BACKLOG_COLUMN = 0;
         public const int INPROGERS_COLUMN = 1;
         public const int DONE_COLUMN = 2;
 
@@ -178,7 +178,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             CheckMember(userID);
 
             TaskBL newTask = new TaskBL(userID, boardID, title, description, dueDate);
-            columns[BECKLOG_COLUMN].InsertTask(newTask);
+            columns[BACKLOG_COLUMN].InsertTask(newTask);
             Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
             nextTaskID++;
             return newTask;
@@ -284,7 +284,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new ArgumentException("Cannot progres a task on the last column.");
             }
 
-            if (columns[BECKLOG_COLUMN].GetTask(taskId) != null && columns[INPROGERS_COLUMN].GetTask(taskId) != null)
+            if (columns[BACKLOG_COLUMN].GetTask(taskId) != null && columns[INPROGERS_COLUMN].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Progression of task failed, task {taskId} does not exist.");
                 throw new InvalidOperationException("Task does not exist in the board.");
@@ -313,7 +313,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            if (col < BECKLOG_COLUMN || col > DONE_COLUMN)
+            if (col < BACKLOG_COLUMN || col > DONE_COLUMN)
             {
                 Log.Error($"Critical error: Listing of column failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new InvalidOperationException("Column number not in range");
@@ -336,7 +336,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            if (col > DONE_COLUMN || col < BECKLOG_COLUMN)
+            if (col > DONE_COLUMN || col < BACKLOG_COLUMN)
             {
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new ArgumentException("Not a valid coloumn.");
