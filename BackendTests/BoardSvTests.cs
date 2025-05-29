@@ -184,7 +184,16 @@ namespace BackendTests
                 return $"Error in ColumnLimitTestDefault in Creation of BoardSL with attributes {userResp.ReturnValue.Id}, BoardName. with error message: {boardResp.ErrorMessage}";
 
             BoardSL b = boardResp.ReturnValue;
-            if (b.colLimit[0] == -1 && b.colLimit[1] == -1 && b.colLimit[2] == -1)
+            bool passed = true;
+            for (int i = 0; i < 3 && passed; i++)
+            {
+                Response<int> res = JsonSerializer.Deserialize<Response<int>>(bs.GetLimitCol(userResp.ReturnValue.Id,b.Id,i));
+                if (res.ErrorMessage != null)
+                    return $"Error in ColumnLimitTestDefault in Setting column limit with attributes {userResp.ReturnValue.Id}, {b.Id}, {i}, -1. with error message: {res.ErrorMessage}";
+                if (res.ReturnValue != -1)
+                    passed = false;
+            }
+            if (passed)
                 return "SUCCESS - ColumnLimitTestDefault Sucsess";
             else
                 return "FAIL - ColumnLimitTestDefault Failed";
