@@ -326,7 +326,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
 
         /// <summary>
-        /// Sets the maximum number of tasks allowed in a column.
+        /// Gets the maximum number of tasks allowed in a column.
         /// </summary>
         /// <param name="col">Column ordinal (0‑2).</param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="col"/> is outside the valid range. </exception>
