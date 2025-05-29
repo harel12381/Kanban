@@ -206,5 +206,46 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+        /// <summary>
+        /// Deletes all BoardMemberDAL records associated with a specific board ID.
+        /// </summary>
+        /// <param name="boardId">The identifier of the board whose members are to be deleted.</param>
+        /// <returns>True if at least one record was deleted, false otherwise.</returns>
+        /// <exception cref="InvalidOperationException">Thrown if an error occurs while deleting the records.</exception>
+        public bool DeleteAll(long boardId)
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"DELETE FROM {_tableName} WHERE {BoardMemberDAL.BoardIdColumnName} = @boardId";
+                command.Parameters.AddWithValue(@"boardId", boardId);
+                try
+                {
+                    connection.Open();
+                    int res = command.ExecuteNonQuery();
+                    if (res > 0)
+                    {
+                        Log.Info($"All BoardMemberDAL records for BoardId: {boardId} deleted successfully.");
+                        return true;
+                    }
+                    else
+                    {
+                        Log.Warn($"No BoardMemberDAL records found for deletion with BoardId: {boardId}.");
+                        return false;
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"Error deleting all BoardMemberDAL records for BoardId: {boardId}: {e.Message}");
+                    throw new InvalidOperationException("Error deleting all BoardMemberDAL records");
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
+
     }
 }
