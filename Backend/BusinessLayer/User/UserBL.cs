@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.User
@@ -21,7 +22,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private readonly long id;
         private string password;
         private string email;
+        private UserDAL dto;
 
+
+        public const int MIN_PASSWORD_LENGTH = 6;
+        public const int MAX_PASSWORD_LENGTH = 20;
+        public const int MIN_EMAIL_LENGTH = 3;
+        public const int MAX_EMAIL_LENGTH = 254;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UserBL"/> class.
@@ -34,15 +41,27 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// </exception>
         public UserBL (long id, string email, string password)
         {
-            if (!IsValidPassword(password))
-            {
-                Log.Error($"Critical error: Creation of user faild, password {password} is invalid.");
-                throw new ArgumentException("not a valid password");
-            }
             this.id = id;
-            this.password = password;
+            Password = password;
             Email = email;
+            dto = new UserDAL(Id, Email, Password);
+            dto.Save();
             Log.Info($"User with email {email} and id {id} created successfully.");
+        }
+
+
+        ///<summary>
+        /// Initializes a new instance of the <see cref="UserBL"/> class from a data access layer user object.
+        /// Does not persist or save the user again.
+        /// </summary>
+        /// <param name="dto">The <see cref="UserDAL"/> data transfer object to wrap.</param>
+        public UserBL(UserDAL dto)
+        {
+            this.dto = dto;
+            this.id = dto.Id;
+            Email = dto.Email;
+            Password = dto.Password;
+            Log.Info($"User with email {email} and id {id} loaded from database.");
         }
 
         /// <summary>
@@ -59,7 +78,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             get => email;
             set
             {
-                if (string.IsNullOrWhiteSpace(value) || value.Length < 3 || value.Length > 254)
+                if (string.IsNullOrWhiteSpace(value) || value.Length < MIN_EMAIL_LENGTH || value.Length > MAX_EMAIL_LENGTH)
                 {
                     Log.Error($"Critical error: Creation of user failed, email {value} is invalid (length).");
                     throw new ArgumentException("Invalid email length.", nameof(value));
@@ -90,6 +109,25 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             }
         }
 
+        /// <summary>
+        /// Gets or sets the user's password.
+        /// </summary>
+        public string Password
+        {
+            get => password;
+            private set
+            {
+                if (!IsValidPassword(value))
+                {
+                    Log.Error($"Critical error: Attempt to set invalid password {value}.");
+                    throw new ArgumentException("not a valid password");
+                }
+                Log.Info($"User {email} changed password successfully.");
+                password = value;
+                if (dto != null)
+                    dto.Password = value; 
+            }
+        }
 
         /// <summary>
         /// Attempts to log the user in by validating the supplied password.
@@ -103,7 +141,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
 
         private bool IsValidPassword(string password) 
         {
-            if (password.Length < 6 || password.Length > 20)
+            if (password.Length < MIN_PASSWORD_LENGTH || password.Length > MAX_PASSWORD_LENGTH)
                 return false;
 
             bool upper = false, lower = false, digit = false;
@@ -125,21 +163,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <param name="newPassword">The new password value.</param>
         /// <returns><c>true</c> if the password was changed; <c>false</c> if it failed validation.</returns>
         /// <exception cref="ArgumentException">Thrown when the new password is identical to the current one.</exception>
-        public bool ChangePassword (string newPassword)
+        public void ChangePassword (string newPassword)
         {
             if (newPassword.Equals(this.password))
             {
                 Log.Error($"Critical error: Attempt to change password to the same value {newPassword}.");
                 throw new ArgumentException("new password can't be the same as old one.");
             }
-            if (IsValidPassword(newPassword))
-            {
-                Log.Info($"User {email} changed password successfully.");
-                password = newPassword;
-                return true;
-            }
-            Log.Error($"Critical error: Attempt to change password to an invalid value {newPassword}.");
-            return false;
+            Password = newPassword;
+            Log.Info($"User {email} changed password successfully.");
         }
     }
 }

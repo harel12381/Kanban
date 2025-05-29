@@ -15,27 +15,34 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
     public class BoardSL
     {
         private long id;
+        private long ownerId;
 
         /// <summary>
         /// Board name (as provided by the user).
         /// </summary>
-        public string name { get; set; }
-        
-        /// <summary>
-        /// Per‑column task limits where index <c>i</c> corresponds to column <c>i</c>.
-        /// A value of <c>-1</c> means "unlimited".
-        /// </summary>
-        public int[] colLimit { get; set; }
+        public string Name { get; set; }
 
         /// <summary>
         /// Unique board identifier.
         /// </summary>
         public long Id { get => id; set { this.id = value; } }
 
+        
+        /// <summary>
+        /// Board owner Id.
+        /// </summary>
+        public long OwnerId { get=>ownerId; set { this.ownerId = value; } }
+
+        /// <summary>
+        /// Members of the board
+        /// </summary>
+        public long[] Members{ get; set; }
+
         /// <summary>
         /// JSON‑deserialization constructor (parameterless).
         /// </summary>
         public BoardSL() { }  //for Json deserialization
+
 
         /// <summary>
         /// Initializes a new <see cref="BoardSL"/> from its business‑layer counterpart.
@@ -43,9 +50,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <param name="board">The source <see cref="BoardBL"/>.</param>
         internal BoardSL(BoardBL board)
         {
-            this.name = board.Name;
-            this.colLimit = board.ColLim;
-            this.id = board.Id;
+            this.Name = board.Name;
+            this.Id = board.Id;
+            this.OwnerId = board.OwnerID;
+            this.Members = board.Members.ToArray();
         }
     }
 }

@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Xml.Linq;
+using IntroSE.Kanban.Backend.BusinessLayer.Board;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
@@ -134,7 +137,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -164,24 +167,13 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
             }
 
-            string jsonRes3 = boardService.GetBoard(res.ReturnValue, res2.ReturnValue);
-            Response<BoardSL> res3 = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes3);
-            if (res3.ErrorMessage != null)
-            {
-                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage));
-            }
-            if (res3.ReturnValue == null)
-            {
-                return JsonSerializer.Serialize(new Response<object>("There was an erorr in get column limit"));
-            }
-
-            return JsonSerializer.Serialize(new Response<object>(res3.ReturnValue.colLimit[columnOrdinal]));
+            return JsonSerializer.Serialize(new Response<object>(boardService.GetLimitCol(res.ReturnValue, res2.ReturnValue, columnOrdinal)));
         }
 
 
@@ -207,7 +199,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -236,7 +228,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -280,7 +272,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -335,7 +327,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -389,7 +381,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -436,14 +428,14 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             {
                 return JsonSerializer.Serialize(new Response<object>("Invalid column ordinal"));
             }
-            
+
             Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
             if (res.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -484,7 +476,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -554,7 +546,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, name));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(name));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -600,5 +592,206 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 
             return JsonSerializer.Serialize(new Response<object>(tasksArray));
         }
+
+        /* FROM HERE: NEW METHODS FOR MILESTONE 2-3 */
+
+        /// <summary>		 
+        /// This method returns a list of IDs of all user's boards.		 
+        /// </summary>		 
+        /// <param name="email">Email of the user. Must be logged in</param>		 
+        /// <returns>A response with a list of IDs of all user's boards, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string GetUserBoards(string email)
+        {
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
+            }
+
+            string jsonRes2 = boardService.GetUserBoards(res.ReturnValue);
+            Response<List<long>> res2 = JsonSerializer.Deserialize<Response<List<long>>>(jsonRes2);
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
+            }
+            if (res2.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>("There was an error in getting user boards"));
+            }
+
+            List<long> boardIds = res2.ReturnValue;
+            return JsonSerializer.Serialize(new Response<object>(boardIds.ToArray()));
+        }
+
+        /// <summary>		 
+        /// This method adds a user as member to an existing board.		 
+        /// </summary>		 
+        /// <param name="email">The email of the user that joins the board. Must be logged in</param>		 
+        /// <param name="boardID">The board's ID</param>		 
+        /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string JoinBoard(string email, int boardID)
+        {
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
+            }
+
+            return boardService.JoinBoard(res.ReturnValue, boardID);
+        }
+
+        /// <summary>		 
+        /// This method removes a user from the members list of a board.		 
+        /// </summary>		 
+        /// <param name="email">The email of the user. Must be logged in</param>		 
+        /// <param name="boardID">The board's ID</param>		 
+        /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string LeaveBoard(string email, int boardID)
+        {
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
+            }
+
+            return boardService.LeaveBoard(res.ReturnValue, boardID);
+        }
+
+        /// <summary>		 
+        /// This method assigns a task to a user		 
+        /// </summary>		 
+        /// <param name="email">Email of the user. Must be logged in</param>		 
+        /// <param name="boardName">The name of the board</param>		 
+        /// <param name="columnOrdinal">The column number. The first column is 0, the number increases by 1 for each column</param>		 
+        /// <param name="taskID">The task to be updated identified a task ID</param>        		 
+        /// <param name="emailAssignee">Email of the asignee user</param>		 
+        /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string AssignTask(string email, string boardName, int columnOrdinal, int taskID, string emailAssignee)
+        {
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(email));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(emailAssignee));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
+            }
+
+            Response<long> res3 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            if (res3.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage));
+            }
+
+            return taskService.AssignTask(res.ReturnValue, res2.ReturnValue, res3.ReturnValue, taskID);
+        }
+
+        /// <summary>		 
+        /// This method returns a board's name		 
+        /// </summary>		 
+        /// <param name="boardId">The board's ID</param>		 
+        /// <returns>A response with the board's name, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string GetBoardName(int boardId)
+        {
+            Response<BoardSL> res = JsonSerializer.Deserialize<Response<BoardSL>>(boardService.GetBoard(boardId));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
+            }
+            if (res.ReturnValue == null)
+            {
+                return JsonSerializer.Serialize(new Response<object>("There was an error in getting board"));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>(null, res.ReturnValue.Name));
+        }
+
+        /// <summary>		 
+        /// This method transfers a board ownership.		 
+        /// </summary>		 
+        /// <param name="currentOwnerEmail">Email of the current owner. Must be logged in</param>		 
+        /// <param name="newOwnerEmail">Email of the new owner</param>		 
+        /// <param name="boardName">The name of the board</param>		 
+        /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string TransferOwnership(string currentOwnerEmail, string newOwnerEmail, string boardName)
+        {
+            Response<long> res = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(currentOwnerEmail));
+            if (res.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
+            }
+
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(userService.GetUserId(newOwnerEmail));
+            if (res2.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
+            }
+
+            Response<long> res3 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            if (res3.ErrorMessage != null)
+            {
+                return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage));
+            }
+
+            return boardService.TransferBoard(res.ReturnValue, res2.ReturnValue, res3.ReturnValue);
+
+        }
+
+        ///<summary>This method loads all persisted data.		 
+        ///<para>		 
+        ///<b>IMPORTANT:</b> When starting the system via the GradingService - do not load the data automatically, only through this method.		 
+        ///In some cases we will call LoadData when the program starts and in other cases we will call DeleteData. Make sure you support both options.		 
+        ///</para>		 
+        /// </summary>		 
+        /// <returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string LoadData()
+        {
+            try
+            {
+                ServiceFactory serviceFactory = new ServiceFactory();
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            return JsonSerializer.Serialize(new Response<object>());
+        }
+
+        ///<summary>This method deletes all persisted data.		 
+        ///<para>		 
+        ///<b>IMPORTANT:</b>		 
+        ///In some cases we will call LoadData when the program starts and in other cases we will call DeleteData. Make sure you support both options.		 
+        ///</para>		 
+        /// </summary>		 
+        ///<returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
+        public string DeleteData()
+        {
+            BoardController boardController = new BoardController();
+            BoardMemberController boardMemberController = new BoardMemberController();
+            TaskController taskController = new TaskController();
+            UserController userController = new UserController();
+            ColumnController columnController = new ColumnController();
+            TaskColumnController taskColumnController = new TaskColumnController();
+
+            try
+            {
+                boardController.DeletAllData();
+                boardMemberController.DeletAllData();
+                taskController.DeletAllData();
+                userController.DeletAllData();
+                columnController.DeletAllData();
+                taskColumnController.DeletAllData();
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+
+            return JsonSerializer.Serialize(new Response<object>());
+        }
     }
 }
+

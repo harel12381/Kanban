@@ -73,6 +73,25 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         }
 
         /// <summary>
+        /// Retrieves a single board.
+        /// </summary>
+        /// <param name="boardID">Board identifier.</param>
+        /// <returns>JSON <see cref="Response{T}"/> with <see cref="BoardSL"/> or an error.</returns>
+        public string GetBoard(long boardID)
+        {
+            BoardSL ret;
+            try
+            {
+                ret = new BoardSL(boards.GetBoard(boardID));
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<BoardSL>(e.Message));
+            }
+            return JsonSerializer.Serialize(new Response<BoardSL>(ret));
+        }
+
+        /// <summary>
         /// Deletes a board.
         /// </summary>
         /// <param name="userID">User identifier.</param>
@@ -113,6 +132,31 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 
             return JsonSerializer.Serialize(new Response<Dictionary<long, BoardSL>>(userBoards));
         }
+
+
+
+        /// <summary>
+        /// Gets the task‑limit for a specific column in a board.
+        /// </summary>
+        /// <param name="userID">User identifier.</param>
+        /// <param name="boardID">Board identifier.</param>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <returns>JSON <see cref="Response{T}"/> with <see cref="int"/> or an error.</returns>
+        public string GetLimitCol(long userID, long boardID, int col)
+        {
+            int lim;
+            try
+            {
+                lim = boards.GetColLimit(userID, boardID, col);
+                return JsonSerializer.Serialize(new Response<int>(lim));
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<int>(e.Message));
+            }
+        }
+
+
 
         /// <summary>
         /// Sets the task‑limit for a specific column in a board.
@@ -177,6 +221,110 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<long>(boardId));
         }
 
+        /// <summary>
+        /// Returns a board's ID by its name.
+        /// </summary>
+        /// <param name="boardName">Board name.</param>
+        /// <returns>JSON response containing the board ID.</returns>
+        public string GetBoardId(string boardName)
+        {
+            long boardId;
+            try
+            {
+                boardId = boards.GetBoardId(boardName);
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<long>(ex.Message));
+            }
+            return JsonSerializer.Serialize(new Response<long>(boardId));
+        }
+
+        /// <summary>
+        /// Retrieves a list of board IDs the specified user is a member of.
+        /// </summary>
+        /// <param name="uid">User identifier.</param>
+        /// <returns>JSON response containing an array of board IDs.</returns>
+        public string GetUserBoards(long uid)
+        {
+            long[] boardIDs;
+            try
+            {
+                Dictionary<long, BoardBL> dict = boards.ListBoards(uid);
+                boardIDs = dict.Keys.ToArray();
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to get user: {uid} boards.");
+                return JsonSerializer.Serialize(new Response<long[]>(e.Message));
+            }
+            Log.Info($"Successfully got all user: {uid} boards.");
+            return JsonSerializer.Serialize(new Response<long[]> (boardIDs));
+        }
+
+        /// <summary>
+        /// Adds the specified user to the specified board.
+        /// </summary>
+        /// <param name="uid">User identifier.</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>Empty JSON response on success, or error.</returns>
+        public string JoinBoard(long uid, long bid)
+        {
+            try
+            {
+                boards.JoinBoard(uid, bid);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to join board {bid} for user: {uid}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {uid} has successfully joined the board: {bid}");
+            return JsonSerializer.Serialize(new Response<Object>());
+        }
+
+        /// <summary>
+        /// Removes the specified user from the specified board.
+        /// </summary>
+        /// <param name="uid">User identifier.</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>Empty JSON response on success, or error.</returns>
+        public string LeaveBoard(long uid, long bid)
+        {
+            try
+            {
+                boards.LeaveBoard(uid, bid);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to leave board {bid} for user: {uid}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {uid} has successfully left the board: {bid}");
+            return JsonSerializer.Serialize(new Response<Object>());
+        }
+
+        /// <summary>
+        /// Transfers board ownership to the specified user.
+        /// </summary>
+        /// <param name="ownerId">Current owner's user ID.</param>
+        /// <param name="uid">New owner's user ID.</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>Empty JSON response on success, or error.</returns>
+        public string TransferBoard(long ownerId, long uid, long bid)
+        {
+            try
+            {
+                boards.TransferBoard(ownerId, uid, bid);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to tranfer board {bid} from user: {ownerId} to user: {uid}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {ownerId} has successfully tranfered the board: {bid} to user: {uid}");
+            return JsonSerializer.Serialize(new Response<Object>());
+        }
 
     }
 }

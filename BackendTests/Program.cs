@@ -13,7 +13,7 @@ namespace BackendTests
         static void Main(string[] args)
         {
             var logReposetory = LogManager.GetRepository(Assembly.GetEntryAssembly());
-            XmlConfigurator.Configure(logReposetory, new FileInfo("..\\..\\..\\..\\Backend\\log4net.config"));
+            XmlConfigurator.Configure(logReposetory, new FileInfo(Path.GetFullPath(Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory()).Parent.Parent.Parent.FullName, "Backend\\log4net.config"))));
 
             ServiceFactory sv = new ServiceFactory();
             UserService user = sv.UserService;
@@ -34,6 +34,9 @@ namespace BackendTests
             Console.WriteLine();
             Console.WriteLine("Testing TaskService:");
             TaskServiceTesting(task, board, user);
+
+            GradingService gradingService = new GradingService();
+            gradingService.DeleteData();
 
         }
         static void UserServiceTesting(UserService us) 
@@ -62,6 +65,7 @@ namespace BackendTests
             Console.Write("Login Unsuccessfully: ");
             Console.WriteLine(UserSvTests.LoginUnsuccessfull(us));
 
+
         }
 
         static void TaskServiceTesting(TaskService ts,BoardService bs, UserService us) 
@@ -80,8 +84,16 @@ namespace BackendTests
             Console.WriteLine(TaskSvTests.TestAddTaskUnsucessful(ts, us, bs));
             Console.Write("Test Get Task Successfully: ");
             Console.WriteLine(TaskSvTests.TestGetTaskSucessful(ts, us, bs));
-            Console.Write("Test Get Task Unsuccessfully: ");
-            Console.WriteLine(TaskSvTests.TestGetTaskUnsucessful(ts, us, bs));
+            Console.Write("Test Assign Task Assignee Not Board Member: ");
+            Console.WriteLine(TaskSvTests.TestAssignTaskAssigneeNotBoardMember(ts, us, bs));
+            Console.Write("Test Assign Task Invalid Board: ");
+            Console.WriteLine(TaskSvTests.TestAssignTaskInvalidBoard(ts, us, bs));
+            Console.Write("Test Assign Task Invalid Task: ");
+            Console.WriteLine(TaskSvTests.TestAssignTaskInvalidTask(ts, us, bs));
+            Console.Write("Test Assign Task Invalid Assignee: ");
+            Console.WriteLine(TaskSvTests.TestAssignTaskInvalidAssignee(ts, us, bs));
+            Console.Write("Test Assign Task Successful: ");
+            Console.WriteLine(TaskSvTests.TestAssignTaskSuccessful(ts, us, bs));
         }
 
         static void BoardSreviceTesting(TaskService ts, BoardService bs, UserService us)
@@ -92,6 +104,20 @@ namespace BackendTests
             Console.WriteLine(BoardSvTests.SetLimitColTest(us, bs, ts));
             Console.Write("test Column Limit default: ");
             Console.WriteLine(BoardSvTests.ColumnLimitDefaultTest(us, bs));
+            Console.Write("Test Get User Boards: ");
+            Console.WriteLine(BoardSvTests.GetUserBoardsTest(us, bs));
+            Console.Write("test Succsessful Join Board: ");
+            Console.WriteLine(BoardSvTests.SuccsessfulJoinBoardTest(us, bs));
+            Console.Write("test Unsuccsessful Join Board: ");
+            Console.WriteLine(BoardSvTests.UnsuccsessfulJoinBoardTest(us, bs));
+            Console.Write("test Succesful Leave Board: ");
+            Console.WriteLine(BoardSvTests.SuccesfulLeaveBoardTest(us, bs));
+            Console.Write("test Unsuccessful Leave Board: ");
+            Console.WriteLine(BoardSvTests.UnsuccessfulLeaveBoardTest(us, bs));
+            Console.Write("test Successfull Transfer Board: ");
+            Console.WriteLine(BoardSvTests.SuccessfullTransferBoard(us, bs));
+            Console.Write("test Unsuccessful TransferBoard: ");
+            Console.WriteLine(BoardSvTests.UnsuccessfulTransferBoardTest(us, bs));
         }
 
     }
