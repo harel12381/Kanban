@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using System.Data.SQLite;
 using log4net;
 using System.Reflection;
-using System.Data;
 
 namespace IntroSE.Kanban.Backend.DataAccessLayer
 {
@@ -184,8 +183,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Error occurred while inserting user with ID {user.Id} into the database.");
-                    throw;
+                    Log.Error($"Error occurred while inserting user with ID {user.Id} into the database.",ex);
+                    return false;
                 }
                 finally
                 {
@@ -229,8 +228,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Error occurred while updating password for user with ID {userID} in the database.");
-                    throw;
+                    Log.Error($"Error occurred while updating password for user with ID {userID} in the database.",ex);
+                    return false;
                 }
                 finally
                 {
