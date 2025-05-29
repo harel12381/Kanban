@@ -7,7 +7,6 @@ using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using log4net;
 using System.Reflection;
-
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     /// <summary>
@@ -176,8 +175,15 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>Empty JSON response on success, or error.</returns>
         public string AssignTask(long assignerID, long assigneeID, long boardID, long taskID)
         {
+            try
+            {
+                boards.AssignTask(assignerID,assigneeID,boardID,taskID);
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
             return JsonSerializer.Serialize(new Response<Object>());
         }
-
     }
 }
