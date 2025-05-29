@@ -25,6 +25,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private UserDAL dto;
 
 
+        public const int MIN_PASSWORD_LENGTH = 6;
+        public const int MAX_PASSWORD_LENGTH = 20;
+        public const int MIN_EMAIL_LENGTH = 3;
+        public const int MAX_EMAIL_LENGTH = 254;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="UserBL"/> class.
         /// </summary>
@@ -73,7 +78,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             get => email;
             set
             {
-                if (string.IsNullOrWhiteSpace(value) || value.Length < 3 || value.Length > 254)
+                if (string.IsNullOrWhiteSpace(value) || value.Length < MIN_EMAIL_LENGTH || value.Length > MAX_EMAIL_LENGTH)
                 {
                     Log.Error($"Critical error: Creation of user failed, email {value} is invalid (length).");
                     throw new ArgumentException("Invalid email length.", nameof(value));
@@ -136,7 +141,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
 
         private bool IsValidPassword(string password) 
         {
-            if (password.Length < 6 || password.Length > 20)
+            if (password.Length < MIN_PASSWORD_LENGTH || password.Length > MAX_PASSWORD_LENGTH)
                 return false;
 
             bool upper = false, lower = false, digit = false;
