@@ -35,6 +35,9 @@ namespace BackendTests
             Console.WriteLine("Testing TaskService:");
             TaskServiceTesting(task, board, user);
 
+            GradingService gradingService = new GradingService();
+            gradingService.DeleteData();
+
         }
         static void UserServiceTesting(UserService us) 
         {
