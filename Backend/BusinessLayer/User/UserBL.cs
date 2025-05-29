@@ -44,6 +44,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             Log.Info($"User with email {email} and id {id} created successfully.");
         }
 
+        public UserBL(UserDAL dto)
+        {
+            this.dto = dto;
+            this.id = dto.Id;
+            Email = dto.Email;
+            Password = dto.Password;
+            Log.Info($"User with email {email} and id {id} loaded from database.");
+        }
+
         /// <summary>
         /// Gets the immutable user identifier.
         /// </summary>
@@ -89,6 +98,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             }
         }
 
+        /// <summary>
+        /// Gets or sets the user's password.
+        /// </summary>
         public string Password
         {
             get => password;
