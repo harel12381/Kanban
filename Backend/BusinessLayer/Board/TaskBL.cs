@@ -29,6 +29,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private readonly DateTime creationTime;
         private DateTime dueDate;
 
+        public const int MAX_TITLE_LENGTH = 50;
+        public const int MAX_DESCRIPTION_LENGTH = 300;
+        public const int MIN_TITLE_LENGTH = 1;
+        public const int UNASSIGNED = -1;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="TaskBL"/> class.
         /// Creates a business-layer task with validated title, description, and due date.
@@ -49,7 +54,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             this.boardId = bid;
             Title = title;
             Description = description;
-            AssigneeId = -1;
+            AssigneeId = UNASSIGNED;
             DueDate = dueDate;
             Log.Info($"Task with title {title} id {id} created successfully.");
             this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, creationTime);
@@ -90,7 +95,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Title cannot be empty or whitespace.");
                 }
 
-                if (value.Length < 1 || value.Length > 50)
+                if (value.Length < MIN_TITLE_LENGTH || value.Length > MAX_TITLE_LENGTH)
                 {
                     Log.Error($"Critical error: Creation/Edit of task failed, title {value} is invalid.");
                     throw new ArgumentException("Title not valid");
@@ -117,7 +122,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Description cannot be empty or whitespace.");
                 }
 
-                if (value.Length > 300)
+                if (value.Length > MAX_DESCRIPTION_LENGTH)
                 {
                     Log.Error($"Critical error: Creation/Edit of task failed, description '{value}' is too long.");
                     throw new ArgumentException("Description not valid");
@@ -234,7 +239,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="assigneeID">the assigneeID</param>
         public void AssignTask(long assignerID, long assigneeID)
         {
-            if (assigneeID == -1)
+            if (assigneeID == UNASSIGNED)
                 AssigneeId = assignerID;
 
             if (assignerID != assigneeId)
