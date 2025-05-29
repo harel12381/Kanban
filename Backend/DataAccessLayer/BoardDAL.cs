@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using log4net;
 
 namespace IntroSE.Kanban.Backend.DataAccessLayer
@@ -19,7 +20,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
         private readonly BoardController _controller = new BoardController();
         private bool _isPersisted = false;
-        public static readonly string[] columnNames = { "Backlog", "In Progress", "Done" };
+        public static readonly string[] columnNames = ColumnBL.columnName;
 
         private long id;
         private long ownerId;
