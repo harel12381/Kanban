@@ -19,6 +19,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public const string NextTaskIdColumnName = "nextTaskID";
 
         private readonly BoardController _controller = new BoardController();
+        private readonly TaskController taskController = new TaskController();
+
         private bool _isPersisted = false;
         public static readonly string[] columnNames = ColumnBL.columnName;
 
@@ -123,6 +125,15 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             foreach (ColumnDAL column in columns)
                 column.Delete();
             _isPersisted = false;
+        }
+
+        /// <summary>
+        /// Selects all tasks associated with this board from the database.
+        /// </summary>
+        /// <returns></returns>
+        public List<TaskDAL> SelectAllTasks()
+        {
+            return taskController.SelectAll(Id);
         }
     }
 }
