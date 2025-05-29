@@ -89,7 +89,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
                     
                 limit = value;
-                dto.Limit = value;
+                if (dto != null)
+                    dto.Limit = value;
             }
         }
 

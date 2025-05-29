@@ -97,7 +97,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 title = value;
-                dto.Title = value;
+                if (dto != null)
+                    dto.Title = value;
                 Log.Info($"Task with id {id} title changed to {title}.");
             }
         }
@@ -123,7 +124,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 description = value;
-                dto.Description = value;
+                if (dto != null)
+                    dto.Description = value;
                 Log.Info($"Task with id {id} description changed to {description}.");
             }
         }
@@ -145,7 +147,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 assigneeId = value;
-                dto.AssigneeId = value;
+                if (dto != null)
+                    dto.AssigneeId = value;
                 Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
             } 
         }
@@ -171,7 +174,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
 
                 dueDate = value;
-                dto.DueDate = value;
+                if (dto != null)
+                    dto.DueDate = value;
                 Log.Info($"Task with id {id} due date changed to {dueDate}.");
             }
         }
@@ -202,21 +206,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private void EditTitle(string title)
         {
            Title = title;
-            dto.Title = title;
-            Log.Info($"Task with id {id} title changed to {title}.");
+           if (dto != null)
+               dto.Title = title;
+           Log.Info($"Task with id {id} title changed to {title}.");
         }
 
         private void EditDescription(string description)
         {
             Description = description;
-            dto.Description = description;
+            if (dto != null)
+                dto.Description = description;
             Log.Info($"Task with id {id} description changed to {description}.");
         }
 
         private void EditDueDate(DateTime dueDate)
         {
             DueDate = dueDate;
-            dto.DueDate = dueDate;
+            if (dto != null)
+                dto.DueDate = dueDate;
             Log.Info($"Task with id {id} due date changed to {dueDate}.");
         }
 
@@ -237,7 +244,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
 
             AssigneeId = assignerID;
-            dto.AssigneeId = assigneeID;
+            if (dto != null)
+                dto.AssigneeId = assigneeID;
             Log.Info($"Task with id {id} assigned to user with id {assigneeID} by user with id {assignerID}.");
         }
 
@@ -265,6 +273,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error("Critical error: delete task failed, task is assigned not to the current user");
                 throw new InvalidOperationException("You can only delete a task that is assigned to you or not assigned");
             }
+
             dto.Delete();
             Log.Info($"Task with id {id} deleted successfully.");
         }
