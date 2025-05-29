@@ -45,6 +45,14 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             Log.Info("ServiceFactory initilized");
         }
 
+        public void LoadData()
+        {
+            Log.Info("Loading data from database");
+            userFacade.LoadAllUser();
+            boardFacade.LoadAllBoards();
+            Log.Info("Data loaded successfully");
+        }
+
         /// <summary>
         /// Provides access to task‑related service operations.
         /// </summary>

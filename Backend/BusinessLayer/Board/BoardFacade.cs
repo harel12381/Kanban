@@ -39,8 +39,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             this.authFac = authFac;
             nextID = 0;
             Log.Info("BoardFacade created successfully.");
-            LoadAllBoards();
-            Log.Info("All boards loaded from the database.");
+            //LoadAllBoards();
+            //Log.Info("All boards loaded from the database.");
         }
 
         private void UserExceptionCheck(long uid)
@@ -458,7 +458,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Log.Info("Loading all boards from the database.");
             foreach (BoardDAL board in dtoBoard.SelectAll())
             {
-                boards[board.Id] = new BoardBL(board);
+                BoardBL ret = new BoardBL(board);
+                ret.LoadAllTasks();
+                boards[board.Id] = ret;
+                
                 foreach (BoardMemberDAL member in dtoBoardMember.SelectAllInBoard(board.Id))
                 {
                     if (!userBoards.ContainsKey(member.UserId))

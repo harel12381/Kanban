@@ -72,7 +72,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 columns[i] = new ColumnBL(dto.Columns[i]);
             Log.Info($"Board with name {name} and id {boardID} loaded successfully.");
 
-            LoadAllTasks();
+            //LoadAllTasks();
         }
 
         /// <summary>

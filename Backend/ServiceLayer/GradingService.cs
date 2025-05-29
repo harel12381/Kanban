@@ -751,7 +751,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         {
             try
             {
-                ServiceFactory serviceFactory = new ServiceFactory();
+                sv.LoadData();
             }
             catch (Exception e)
             {
