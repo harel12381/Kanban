@@ -23,6 +23,37 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             this._connectionString = $"Data Source={path}; Version=3;";
             this._tableName = BoardMemberTableName;
+            CreateTableIfNotExist();
+        }
+
+
+        private void CreateTableIfNotExist()
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"CREATE TABLE IF NOT EXISTS {BoardMemberTableName}" +
+                    $" ({BoardMemberDAL.BoardIdColumnName} INTEGER NOT NULL," +
+                    $" {BoardMemberDAL.UserIdColumnName} INTEGER NOT NULL, " +
+                    $"PRIMARY KEY ({BoardMemberDAL.BoardIdColumnName}, {BoardMemberDAL.UserIdColumnName}));";
+                try
+                {
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                    Log.Info("BoardMember table created successfully or already exists.");
+                }
+                catch (Exception e)
+                {
+                    Log.Error("Error creating BoardMember table: " ,e);
+                    throw new InvalidOperationException("Error creating BoardMember table");
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+
         }
 
         /// <summary>
@@ -31,7 +62,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         /// <param name="dataReader">The SQLiteDataReader positioned at the row to convert.</param>
         /// <returns>A BoardMemberDAL object representing the current row in the data reader.</returns>
-        public BoardMemberDAL ConvertReaderToBoardMember(SQLiteDataReader dataReader)
+        private BoardMemberDAL ConvertReaderToBoardMember(SQLiteDataReader dataReader)
         {
             return new BoardMemberDAL((long)dataReader.GetValue(0), (long)dataReader.GetValue(1));
         }
