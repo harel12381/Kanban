@@ -27,7 +27,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
         public const int NUMBER_OF_COLUMNS = 3;
         public const int BACKLOG_COLUMN = 0;
-        public const int INPROGERS_COLUMN = 1;
+        public const int INPROGRES_COLUMN = 1;
         public const int DONE_COLUMN = 2;
 
         /// <summary>
@@ -284,7 +284,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new ArgumentException("Cannot progres a task on the last column.");
             }
 
-            if (columns[BACKLOG_COLUMN].GetTask(taskId) != null && columns[INPROGERS_COLUMN].GetTask(taskId) != null)
+            if (columns[BACKLOG_COLUMN].GetTask(taskId) != null && columns[INPROGRES_COLUMN].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Progression of task failed, task {taskId} does not exist.");
                 throw new InvalidOperationException("Task does not exist in the board.");

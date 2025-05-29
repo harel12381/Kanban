@@ -256,8 +256,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             UserExceptionCheck(uid);
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
             foreach (long bid in userBoards[uid])
-                if (boards[bid].ListBoardCol(uid, BoardBL.INPROGERS_COLUMN).Count != 0)
-                    foreach (TaskBL task in boards[bid].ListBoardCol(uid, BoardBL.INPROGERS_COLUMN).Values)
+                if (boards[bid].ListBoardCol(uid, BoardBL.INPROGRES_COLUMN).Count != 0)
+                    foreach (TaskBL task in boards[bid].ListBoardCol(uid, BoardBL.INPROGRES_COLUMN).Values)
                         list.AddLast(task);
 
             Log.Info($"User with id {uid} listed all tasks in progress.");
