@@ -113,9 +113,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception e)
             {
+                Log.Error($"Critical error: Couldn't Progress task: {taskID} on board: {boardID}, belongs to user: {userID}.");
                 return JsonSerializer.Serialize(new Response<object>(e.Message));
             }
-
+            Log.Info($"Successfully Progressed task: {taskID} on board: {boardID}, belongs to user: {userID}.");
             return JsonSerializer.Serialize(new Response<object>());
         }
 
@@ -136,8 +137,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception e)
             {
+                Log.Error($"Critical error: Couldn't Get all user: {userID} in progress tasks.");
                 return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>(e.Message));
             }
+            Log.Info($"Successfully Got all user: {userID} in progress tasks.");
             return JsonSerializer.Serialize(new Response<LinkedList<TaskSL>>(list));
         }
 
