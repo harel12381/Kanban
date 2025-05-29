@@ -45,9 +45,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             members.Add(ownerID);
             nextTaskID = 0;
             columns = new ColumnBL[NUMBER_OF_COLUMNS];
-            for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
-                columns[i] = new ColumnBL(i, boardID);
             dto = new BoardDAL(id, ownerID, name, nextTaskID);
+            for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
+            {
+                columns[i] = new ColumnBL(dto.Columns[i]);
+            }
             dto.Save();
 
             Log.Info($"Board with name {name} and id {boardID} created successfully.");
@@ -67,7 +69,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             this.members = new List<long>();
             columns = new ColumnBL[NUMBER_OF_COLUMNS];
             for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
-                columns[i] = new ColumnBL(i, boardID);
+                columns[i] = new ColumnBL(dto.Columns[i]);
             Log.Info($"Board with name {name} and id {boardID} loaded successfully.");
 
             LoadAllTasks();
@@ -177,7 +179,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            TaskBL newTask = new TaskBL(userID, boardID, title, description, dueDate);
+            TaskBL newTask = new TaskBL(nextTaskID, boardID, title, description, dueDate);
             columns[BACKLOG_COLUMN].InsertTask(newTask);
             Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
             nextTaskID++;
