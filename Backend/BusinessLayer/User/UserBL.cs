@@ -68,7 +68,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             this.dto = dto;
             this.id = dto.Id;
             Email = dto.Email;
-            Password = dto.Password;
+            password = dto.Password;
             Log.Info($"User with email {email} and id {id} loaded from database.");
         }
 
