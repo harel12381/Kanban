@@ -70,8 +70,16 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if (!isPersisted)
             {
                 Log.Info($"Saving TaskColumn with TaskId {TaskId} to the database.");
-                controller.Insert(this);
-                isPersisted = true;
+                if (controller.Insert(this))
+                {
+                    Log.Info($"TaskColumn with TaskId {TaskId} saved successfully.");
+                    isPersisted = true;
+                }
+                else
+                {
+                    Log.Error($"Failed to save TaskColumn with TaskId {TaskId} to the database.");
+                    throw new Exception($"Failed to save TaskColumn with TaskId {TaskId} to the database.");
+                }
             }
             else
             {
@@ -88,8 +96,16 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if (isPersisted)
             {
                 Log.Info($"Deleting TaskColumn with TaskId {TaskId} from the database.");
-                controller.Delete(BoardId,TaskId);
-                isPersisted = false;
+                if (controller.Delete(BoardId, TaskId))
+                {
+                    isPersisted = false;
+                    Log.Info($"TaskColumn with TaskId {TaskId} deleted successfully.");
+                }
+                else
+                {
+                    Log.Error($"Failed to delete TaskColumn with TaskId {TaskId} from the database.");
+                    throw new Exception($"Failed to delete TaskColumn with TaskId {TaskId} from the database.");
+                }
             }
             else
             {

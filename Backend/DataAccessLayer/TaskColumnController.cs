@@ -30,6 +30,35 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             this._connectionString = $"Data Source={path}; Version=3;";
             this._tableName = TaskColumnTableName;
+            CreateTableIfNotExists();
+        }
+
+        private void CreateTableIfNotExists()
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"CREATE TABLE IF NOT EXISTS {this._tableName} " +
+                                      $"({TaskColumnDAL.BoardIdColumnName} INTEGER NOT NULL, " +
+                                      $"{TaskColumnDAL.TaskIdColumnName} INTEGER NOT NULL," +
+                                      $" {TaskColumnDAL.ColumnNameColumnName} TEXT NOT NULL," +
+                                      $" PRIMARY KEY ({TaskColumnDAL.BoardIdColumnName}, {TaskColumnDAL.TaskIdColumnName}));";
+                try
+                {
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                    Log.Info("Task column table created or already exists.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while creating task column table.", ex);
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
         }
 
         /// <summary>
