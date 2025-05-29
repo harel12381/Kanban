@@ -89,7 +89,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Name is invalid");
                 }
                 name = value;
-                dto.Name = value;
+                if (dto != null) 
+                {
+                    Log.Info($"Updating name for board {Id}: '{dto.Name}' -> '{value}'");
+                    dto.Name = value;
+                }
             }
         }
 
@@ -109,7 +113,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Owner ID cannot be negative.");
                 }
                 ownerID = value;
-                dto.OwnerID = value;
+                if (dto != null)
+                {
+                    Log.Info($"Updating owner for board {Id}: '{dto.OwnerID}' -> '{value}'");
+                    dto.OwnerID = value;
+                }
             }
         }
 
