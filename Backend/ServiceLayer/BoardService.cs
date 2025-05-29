@@ -114,6 +114,31 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             return JsonSerializer.Serialize(new Response<Dictionary<long, BoardSL>>(userBoards));
         }
 
+
+
+        /// <summary>
+        /// Gets the task‑limit for a specific column in a board.
+        /// </summary>
+        /// <param name="userID">User identifier.</param>
+        /// <param name="boardID">Board identifier.</param>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <returns>JSON <see cref="Response{T}"/> with <see cref="int"/> or an error.</returns>
+        public string GetLimitCol(long userID, long boardID, int col)
+        {
+            int lim;
+            try
+            {
+                lim = boards.GetColLimit(userID, boardID, col);
+                return JsonSerializer.Serialize(new Response<int>(lim));
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<int>(e.Message));
+            }
+        }
+
+
+
         /// <summary>
         /// Sets the task‑limit for a specific column in a board.
         /// </summary>
