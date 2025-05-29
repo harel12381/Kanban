@@ -45,8 +45,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception ex)
             {
+                Log.Error($"Critical error: Failed to Register the following user into the system. Email: {email}, passworrd{pass}. Error message: {ex.Message}.");
                 return JsonSerializer.Serialize(new Response<UserSL>(ex.Message));
             }
+            Log.Info($"Successfully Registered user to the system, with credentials: email: {email}, passworrd{pass}.");
             return JsonSerializer.Serialize(new Response<UserSL>(newUser));
         }
 
@@ -65,8 +67,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception ex)
             {
+                Log.Error($"Critical error: Failed to Login the following user into the system. Email: {email}, passworrd{pass}. Error message: {ex.Message}.");
                 return JsonSerializer.Serialize(new Response<UserSL>(ex.Message));
             }
+            Log.Info($"Successfully Login user to the system, with credentials: email: {email}, passworrd{pass}.");
             return JsonSerializer.Serialize(new Response<UserSL>(user));
            
         }
@@ -84,9 +88,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception ex)
             {
+                Log.Error($"Critical error: Failed to Logout the following user into the system. Email: {email}. Error message: {ex.Message}.");
                 return JsonSerializer.Serialize(new Response<object>(ex.Message));
             }
-
+            Log.Info($"Successfully Logout user to the system, with email: {email}.");
             return JsonSerializer.Serialize(new Response<object>());
         }
 
