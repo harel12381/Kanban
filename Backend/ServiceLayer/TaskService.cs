@@ -181,11 +181,8 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception e)
             {
-                Log.Error($"Critical error: Failed to Assign task: {taskID} from board: {boardID} from the assigner: {assignerID}" +
-                    $" to user: {assigneeID}, with error message: {e.Message}");
                 return JsonSerializer.Serialize(new Response<object>(e.Message));
             }
-            Log.Info($"User: {assignerID} has successfully Assigned task: {taskID} from the board: {boardID} to the user: {assigneeID}");
             return JsonSerializer.Serialize(new Response<Object>());
         }
     }
