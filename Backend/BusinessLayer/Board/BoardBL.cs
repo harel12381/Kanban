@@ -164,7 +164,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            TaskBL newTask = new TaskBL(nextTaskID, title, description, dueDate);
+            TaskBL newTask = new TaskBL(userID, boardID, title, description, dueDate);
             columns[0].InsertTask(newTask);
             Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
             nextTaskID++;
@@ -219,7 +219,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 TaskBL task = columns[i].RemoveTask(userID, taskId);
                 if (task != null)
                 {
-                    task.delete(userID);
+                    task.Delete(userID);
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} deleted successfully.");
                     return;
                 }
