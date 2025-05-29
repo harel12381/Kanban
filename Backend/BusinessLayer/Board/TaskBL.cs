@@ -199,9 +199,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("You can only edit a task that is assigned to you or not assigned");
             }
 
-            if (title != null && !title.Equals(this.title))
+            if (!title.Equals(this.title))
                 EditTitle(title);
-            if (description != null && !description.Equals(this.description))
+            if (!description.Equals(this.description))
                 EditDescription(description);
             if (!dueDate.Equals(this.dueDate))
                 EditDueDate(dueDate);
