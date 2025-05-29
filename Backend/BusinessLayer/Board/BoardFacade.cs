@@ -307,6 +307,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} tried to join a board they are already part of.");
                 throw new InvalidOperationException("User is already part of this board");
             }
+            foreach (long boardId in userBoards[uid])
+            {
+                if (boards[boardId].Name.Equals(boards[bid].Name, StringComparison.OrdinalIgnoreCase))
+                {
+                    Log.Error($"Critical error: User with id {uid} tried to join a board with a name that already exists in their boards.");
+                    throw new InvalidOperationException("User already has a board with this name");
+                }
+            }
             userBoards[uid].Add(bid);
             boards[bid].JoinBoard(uid);
             dtoBoardMember.Insert(new BoardMemberDAL(bid,uid));
