@@ -46,6 +46,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             dto.Save();
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ColumnBL"/> class using an existing ColumnDAL object.
+        /// </summary>
+        /// <param name="dto"></param>
+        public ColumnBL(ColumnDAL dto)
+        {
+            this.dto = dto;
+            this.title = dto.Title;
+            this.limit = dto.Limit;
+            tasks = new Dictionary<long, TaskBL>();
+            Log.Info($"Column with title: {title} was created successfully.");
+        }
+
 
         /// <summary>
         /// Gets the column's title.
