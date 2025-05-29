@@ -87,6 +87,49 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
+        /// Deletes all tasks from the specified board, including their task-column mappings.
+        /// </summary>
+        /// <param name="boardId">The ID of the board whose tasks should be deleted.</param>
+        /// <returns>True if at least one task was deleted; otherwise, false.</returns>
+        public bool DeleteAll(long boardId)
+        {
+            Log.Info($"Deleting all tasks from board {boardId} in the database.");
+            bool anyDeleted = false;
+            try
+            {
+                // First, delete all task-column mappings for this board
+                List<TaskDAL> tasks = SelectAll(boardId);
+                foreach (var task in tasks)
+                {
+                    if (task.TaskCol != null)
+                    {
+                        _taskColumnController.Delete(boardId, task.Id);
+                    }
+                }
+
+                // Then, delete all tasks for this board
+                using (var connection = new SQLiteConnection(_connectionString))
+                using (var command = new SQLiteCommand(null, connection))
+                {
+                    command.CommandText = $"DELETE FROM {_tableName} WHERE {TaskDAL.BoardIdColumnName} = @bidVal;";
+                    command.Parameters.AddWithValue("@bidVal", boardId);
+                    connection.Open();
+                    int rowsAffected = command.ExecuteNonQuery();
+                    anyDeleted = rowsAffected > 0;
+                    if (anyDeleted)
+                        Log.Info($"All tasks from board {boardId} deleted successfully.");
+                    else
+                        Log.Warn($"No tasks found to delete for board {boardId}.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error deleting all tasks from board {boardId}.", ex);
+            }
+            return anyDeleted;
+        }
+
+        /// <summary>
         /// Selects a specific task from the database by its ID and board ID.
         /// </summary>
         /// <param name="boardId"></param>
