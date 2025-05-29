@@ -235,6 +235,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
+        /// Gets the maximum number of tasks allowed in a column.
+        /// </summary>
+        /// <param name="uid">User identifier (must be logged‑in).</param>
+        /// <param name="bid">Board identifier.</param>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        public int GetColLimit(long uid, long bid, int col)
+        {
+            return GetBoard(uid,bid).GetColLimit(uid, col);
+        }
+
+
+        /// <summary>
         /// Sets the maximum number of tasks allowed in a column.
         /// </summary>
         /// <param name="uid">User identifier (must be logged‑in).</param>
