@@ -32,7 +32,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public const int MAX_TITLE_LENGTH = 50;
         public const int MAX_DESCRIPTION_LENGTH = 300;
         public const int MIN_TITLE_LENGTH = 1;
-        public const long UNASSIGNED = -1;
+        public const int UNASSIGNED = -1;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TaskBL"/> class.
