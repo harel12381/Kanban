@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
@@ -24,6 +25,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private AuthFacade authFac;
         private long nextID;
 
+        private BoardController dtoBoard;
+        private BoardMemberController dtoBoardMember;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="BoardFacade"/> class.
         /// </summary>
@@ -34,7 +38,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             boards = new Dictionary<long, BoardBL>();
             this.authFac = authFac;
             nextID = 0;
+            dtoBoard = new BoardController();
+            dtoBoardMember = new BoardMemberController();
             Log.Info("BoardFacade created successfully.");
+            LoadAllBoards();
+            Log.Info("All boards loaded from the database.");
         }
 
         private void UserExceptionCheck(long uid)
@@ -99,8 +107,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} tried to delete a board that does not belong to them.");
                 throw new InvalidOperationException("User does not have such board");
             }
-
             boards.Remove(bid);
+            dtoBoardMember.RemoveAll(bid);
             Log.Info($"User with id {uid} deleted board with id {bid}.");
         }
 
@@ -303,6 +311,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
             userBoards[uid].Add(bid);
             boards[bid].JoinBoard(uid);
+            dtoBoardMember.Insert(new BoardMemberDAL(bid,uid));
             Log.Info($"User with id {uid} joined board with id {bid}.");
         }
 
@@ -333,6 +342,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
             userBoards[uid].Remove(bid);
             boards[bid].LeaveBoard(uid);
+            dtoBoardMember.Delete(new BoardMemberDAL(bid, uid));
             Log.Info($"User with id {uid} left board with id {bid}.");
         }
 
@@ -386,6 +396,25 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public void AssignTask(long assignerID, long assigneeId, long bid, long tid)
         {
             GetBoard(assignerID, bid).AssignTask(assignerID, assigneeId, tid);
+        }
+
+        public void LoadAllBoards()
+        {
+            Log.Info("Loading all boards from the database.");
+            foreach (BoardDAL board in dtoBoard.SelectAll())
+            {
+                boards[board.Id] = new BoardBL(board);
+                foreach (BoardMemberDAL member in dtoBoardMember.SelectAllInBoard(board.Id))
+                {
+                    if (!userBoards.ContainsKey(member.UserId))
+                    {
+                        userBoards[member.UserId] = new List<long>();
+                    }
+                    userBoards[member.UserId].Add(board.Id);
+                    boards[board.Id].Members.Add(member.UserId);
+                }
+            }
+            Log.Info("All boards loaded successfully.");
         }
     }
 }
