@@ -74,7 +74,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
             else 
                 foreach (long boardId in userBoards[uid])
-                    if (boards[boardId].OwnerID == uid && boards[boardId].Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    if (boards[boardId].Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                     {
                         Log.Error($"Critical error: User with id {uid} tried to add a board with an existing name {name}.");
                         throw new ArgumentException("Board name already exists for this user");
@@ -82,6 +82,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             BoardBL newBoard = new BoardBL(nextID, uid, name);
             boards[nextID++] = newBoard;
+            userBoards[uid].Add(newBoard.Id);
             Log.Info($"User with id {uid} added a new board with id {newBoard.Id} and name {name}.");
 
             return newBoard;

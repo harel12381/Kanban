@@ -142,7 +142,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <summary>
         /// Gets the task's unique assigneeId.
         /// </summary>
-        public long AssigneeId { get => AssigneeId; 
+        public long AssigneeId { get => assigneeId; 
             set 
             {
                 if (value == assigneeId)
@@ -193,7 +193,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="dueDate">New due date.</param>
         public void EditTask(long userId, string title, string description, DateTime dueDate)
         {
-            if (assigneeId != userId)
+            if (AssigneeId != UNASSIGNED && AssigneeId != userId)
             {
                 Log.Error("Critical error: edit task failed, task is assigned not to the current user");
                 throw new InvalidOperationException("You can only edit a task that is assigned to you or not assigned");
@@ -239,16 +239,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="assigneeID">the assigneeID</param>
         public void AssignTask(long assignerID, long assigneeID)
         {
-            if (assigneeID == UNASSIGNED)
-                AssigneeId = assignerID;
+            if (AssigneeId == UNASSIGNED)
+                AssigneeId = assigneeID;
 
-            if (assignerID != assigneeId)
+            else if (AssigneeId != assigneeId)
             {
                 Log.Error("Critical error: Assigning task failed, assignerId does not match assigneeId.");
                 throw new InvalidOperationException("You can only assign a task to yourself or to someone else if you are the task's assignee.");
             }
-
-            AssigneeId = assignerID;
+            else
+            {
+                AssigneeId = assigneeID;
+            }
             if (dto != null)
                 dto.AssigneeId = assigneeID;
             Log.Info($"Task with id {id} assigned to user with id {assigneeID} by user with id {assignerID}.");
