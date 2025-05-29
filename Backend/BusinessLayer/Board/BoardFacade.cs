@@ -100,11 +100,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
                 throw new InvalidOperationException("User does not have such board");
             }
-            else if (boards[bid].OwnerID != uid)
-            {
-                Log.Error($"Critical error: User with id {uid} tried to delete a board that does not belong to them.");
-                throw new InvalidOperationException("User does not have such board");
-            }
+            boards[bid].Delete(uid); // this will throw if the user is not the owner
             boards.Remove(bid);
             dtoBoardMember.DeleteAll(bid);
             Log.Info($"User with id {uid} deleted board with id {bid}.");
@@ -315,8 +311,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new InvalidOperationException("User already has a board with this name");
                 }
             }
-            userBoards[uid].Add(bid);
             boards[bid].JoinBoard(uid);
+            userBoards[uid].Add(bid);
             dtoBoardMember.Insert(new BoardMemberDAL(bid,uid));
             Log.Info($"User with id {uid} joined board with id {bid}.");
         }
@@ -346,8 +342,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} tried to leave a board they are not part of.");
                 throw new InvalidOperationException("User is not part of this board");
             }
-            userBoards[uid].Remove(bid);
             boards[bid].LeaveBoard(uid);
+            userBoards[uid].Remove(bid);
             dtoBoardMember.Delete(new BoardMemberDAL(bid, uid));
             Log.Info($"User with id {uid} left board with id {bid}.");
         }
