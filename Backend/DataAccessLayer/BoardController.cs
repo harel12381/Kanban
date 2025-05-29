@@ -39,6 +39,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     $"{BoardDAL.NextTaskIdColumnName} INTEGER NOT NULL);", connection);
                 try
                 {
+                    connection.Open();
                     command.ExecuteNonQuery();
                     Log.Info($"Table {BoardTableName} created or already exists.");
                 }

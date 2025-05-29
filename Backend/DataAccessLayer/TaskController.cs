@@ -32,17 +32,18 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             using (var connection = new SQLiteConnection(_connectionString))
             {
                 SQLiteCommand command = new SQLiteCommand(null, connection);
-                command.CommandText = $"CREATE TABLE IF NOT EXISTS {_tableName} (" +
+                command.CommandText = $"CREATE TABLE IF NOT EXISTS {_tableName} " +
                                       $"({TaskDAL.IdColumnName} INTEGER NOT NULL, " +
                                       $"{TaskDAL.BoardIdColumnName} INTEGER NOT NULL, " +
                                       $"{TaskDAL.TitleColumnName} TEXT NOT NULL, " +
                                       $"{TaskDAL.DescriptionColumnName} TEXT NOT NULL, " +
                                       $"{TaskDAL.AssigneeIdColumnName} INTEGER NOT NULL, " +
                                       $"{TaskDAL.CreationTimeColumnName} TEXT NOT NULL, " +
-                                      $"{TaskDAL.DueDateColumnName} TEXT NOT NULL" +
+                                      $"{TaskDAL.DueDateColumnName} TEXT NOT NULL," +
                                       $"PRIMARY KEY ({TaskDAL.IdColumnName},{TaskDAL.BoardIdColumnName}));";
                 try
                 {
+                    connection.Open();
                     command.ExecuteNonQuery();
                     Log.Info("Task table created successfully or already exists.");
                 }
@@ -141,17 +142,18 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         Log.Info($"All tasks from board {boardId} deleted successfully.");
                     else
                         Log.Warn($"No tasks found for board {boardId} to delete.");
+                    return true;
                 }
                 catch (Exception ex)
                 {
                     Log.Error($"Error deleting tasks from board {boardId}.", ex);
+                    return false;
                 }
                 finally
                 {
                     command.Dispose();
                     connection.Close();
                 }
-                return affectedRows > 0;
             }
         }
 

@@ -12,7 +12,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
     {
         public const string ColumnNameBoardId = "BoardId";
         public const string ColomnNameTitle = "Title";
-        public const string ColomnNameLimit = "Limit";
+        public const string ColomnNameLimit = "LimitCol";
 
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ColumnController _controller = new ColumnController();

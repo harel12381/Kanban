@@ -153,7 +153,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             Log.Info($"Updating Column [{ColumnDAL.ColumnNameBoardId} ={column.BoardId}, {ColumnDAL.ColomnNameTitle} ={column.Title}] to {ColumnDAL.ColomnNameLimit} ={column.Limit}.");
             using var connection = new SQLiteConnection(_connectionString);
             using var command = new SQLiteCommand(
-                $"UPDATE {TableName} SET Limit=@l WHERE BoardId=@b AND Title=@t;",
+                $"UPDATE {TableName} SET {ColumnDAL.ColomnNameLimit}=@l WHERE {ColumnDAL.ColumnNameBoardId}=@b AND {ColumnDAL.ColomnNameTitle}=@t;",
                 connection);
             command.Parameters.AddWithValue("@l", column.Limit);
             command.Parameters.AddWithValue("@b", column.BoardId);
@@ -188,7 +188,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         {
             Log.Info($"Deleting Column [{ColumnDAL.ColumnNameBoardId} ={boardId}, {ColumnDAL.ColomnNameTitle} ={title}].");
             using var connection = new SQLiteConnection(_connectionString);
-            using var command = new SQLiteCommand($"DELETE FROM {TableName} WHERE BoardId=@b AND Title=@t;",connection);
+            using var command = new SQLiteCommand($"DELETE FROM {TableName} WHERE {ColumnDAL.ColumnNameBoardId}=@b AND {ColumnDAL.ColomnNameTitle}=@t;",connection);
             command.Parameters.AddWithValue("@b", boardId);
             command.Parameters.AddWithValue("@t", title);
 
