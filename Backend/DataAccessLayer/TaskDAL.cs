@@ -40,7 +40,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             AssigneeId = assigneeId;
             CreationTime = creationTime;
             DueDate = dueDate;
-            taskCol = new TaskColumnDAL(boardId, id, "becklog");
+            taskCol = new TaskColumnDAL(boardId, id, BoardDAL.columnNames[0]);
         }
 
         /// <summary>
