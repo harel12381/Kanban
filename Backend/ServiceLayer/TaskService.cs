@@ -49,9 +49,11 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch(Exception e)
             {
+                Log.Error($"Critical error: Couldn't Add Task to user: {userID} on board: {boardID}, with error message: {e.Message}" +
+                    $" Task title: {title}, description: {descripition}, dueDate: {dueDate}.");
                 return JsonSerializer.Serialize(new Response<TaskSL>(e.Message));
             }
-
+            Log.Info($"Successfully Add task to user: {userID} board: {boardID}. Task title: {title}, description: {descripition}, dueDate: {dueDate}.");
             return JsonSerializer.Serialize(new Response<TaskSL>(newTask));
         }
 
@@ -70,9 +72,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception e)
             {
+                Log.Error($"Critical error: Couldn't Delete task: {taskID} from board: {boardID} belongs to user: {userID}.");
                 return JsonSerializer.Serialize(new Response<object>(e.Message));
             }
-
+            Log.Info($"Successfully Deleted task: {taskID} from board: {boardID} belongs to usr: {userID}.");
             return JsonSerializer.Serialize(new Response<object>());
         }
 
@@ -92,9 +95,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception e)
             {
+                Log.Error($"Critical error: Couldn't get task: {taskID} from board: {boardID} belongs to user: {userID}.");
                 return JsonSerializer.Serialize(new Response<TaskSL>(e.Message));
             }
-
+            Log.Info($"Successfully Get task: {taskID} from board: {boardID} belongs to usr: {userID}.");
             return JsonSerializer.Serialize(new Response<TaskSL>(newTask));
         }
 
@@ -160,9 +164,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception e)
             {
+                Log.Error($"Critical error: Couldn't Edit task: {taskID} from board: {boardID} belongs to user: {userID}." +
+                    $" Task title: {title}, description: {desc}, dueDate: {dueDate}.");
                 return JsonSerializer.Serialize(new Response<TaskSL>(e.Message));
             }
-
+            Log.Info($"Successfully Edit task: {taskID} from board: {boardID} belongs to usr: {userID}." +
+                $" Task title: {title}, description: {desc}, dueDate: {dueDate}.");
             return JsonSerializer.Serialize(new Response<TaskSL>(newTask));
         }
 
