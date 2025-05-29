@@ -41,9 +41,15 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// </exception>
         public UserBL (long id, string email, string password)
         {
+            if (!IsValidPassword(password))
+            {
+                Log.Error($"Critical error: Creation of user faild, password {password} is invalid.");
+                throw new ArgumentException("not a valid password");
+            }
             this.id = id;
-            Password = password;
+            this.password = password;
             Email = email;
+
             dto = new UserDAL(Id, Email, Password);
             dto.Save();
             Log.Info($"User with email {email} and id {id} created successfully.");
@@ -59,8 +65,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         {
             this.dto = dto;
             this.id = dto.Id;
-            Email = dto.Email;
-            Password = dto.Password;
+            email = dto.Email;
+            password = dto.Password;
             Log.Info($"User with email {email} and id {id} loaded from database.");
         }
 

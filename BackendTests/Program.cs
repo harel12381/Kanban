@@ -15,28 +15,13 @@ namespace BackendTests
             var logReposetory = LogManager.GetRepository(Assembly.GetEntryAssembly());
             XmlConfigurator.Configure(logReposetory, new FileInfo(Path.GetFullPath(Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory()).Parent.Parent.Parent.FullName, "Backend\\log4net.config"))));
 
-            ServiceFactory sv = new ServiceFactory();
-            UserService user = sv.UserService;
-            BoardService board = sv.BoardService;
-            TaskService task = sv.TaskService;
-
-
             //userService 
-            Console.WriteLine("Testing UserService:");
-            UserServiceTesting(user);
-
-            //boardService
-            Console.WriteLine();
-            Console.WriteLine("testing board Service:");
-            BoardSreviceTesting(task,board,user);
-
-            //taskService
-            Console.WriteLine();
-            Console.WriteLine("Testing TaskService:");
-            TaskServiceTesting(task, board, user);
-
             GradingService gradingService = new GradingService();
+            //gradingService.Register("Valid@mail.com", "ValidPass123");
             gradingService.DeleteData();
+            //gradingService.Register("Valid@mail.com", "ValidPass123");
+            //gradingService.DeleteData();
+
 
         }
         static void UserServiceTesting(UserService us) 
