@@ -72,7 +72,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Info($"User with id {uid} adding board for the first time, did not have boardID list - created a new one.");
                 userBoards[uid] = new List<long>();
             }
-            else foreach (long boardId in userBoards[uid])
+            else 
+                foreach (long boardId in userBoards[uid])
                     if (boards[boardId].OwnerID == uid && boards[boardId].Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                     {
                         Log.Error($"Critical error: User with id {uid} tried to add a board with an existing name {name}.");
@@ -157,7 +158,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {userID} does not have any boards.");
                 throw new InvalidOperationException("User does not have any boards");
             }
-            else foreach (long boardId in userBoards[userID])
+            else 
+                foreach (long boardId in userBoards[userID])
                     if (boards[boardId].Name == name)
                     {
                         Log.Info($"User with id {userID} got the ID {boardId} of the board with name {name}.");
@@ -254,8 +256,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             UserExceptionCheck(uid);
             LinkedList<TaskBL> list = new LinkedList<TaskBL>();
             foreach (long bid in userBoards[uid])
-                if (boards[bid].ListBoardCol(uid, 1).Count != 0)
-                    foreach (TaskBL task in boards[bid].ListBoardCol(uid, 1).Values)
+                if (boards[bid].ListBoardCol(uid, BoardBL.INPROGRES_COLUMN).Count != 0)
+                    foreach (TaskBL task in boards[bid].ListBoardCol(uid, BoardBL.INPROGRES_COLUMN).Values)
                         list.AddLast(task);
 
             Log.Info($"User with id {uid} listed all tasks in progress.");
