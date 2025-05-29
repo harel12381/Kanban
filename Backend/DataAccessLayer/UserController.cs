@@ -247,5 +247,32 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 return result > 0;
             }
         }
+        /// <summary>
+        /// Deletes all user data from the database.
+        /// </summary>
+        public void DeletAllData()
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                try
+                {
+                    connection.Open();
+                    command.CommandText = $"DELETE FROM {UserTableName};";
+                    command.ExecuteNonQuery();
+                    Log.Info("All user data deleted successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error occurred while deleting all user data from the database.", ex);
+                    throw;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
+        }
     }
 }
