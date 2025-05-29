@@ -188,6 +188,8 @@ namespace BackendTests
             if (t.ErrorMessage != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
 
+            Response<object> assignRes = JsonSerializer.Deserialize<Response<object>>(taskSV.AssignTask(u.ReturnValue.Id, u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id));
+
             string progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b.ReturnValue.Id, t.ReturnValue.Id);
             Response<object> res1 = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
             if (res1.ErrorMessage != null)
@@ -290,8 +292,9 @@ namespace BackendTests
                 return $"On 'AddBoard' function: There was a problem in the creation of a new board, with the error message: {b3.ErrorMessage}";
 
             // Tasks creation & validation checks.
-            string addTaskJson, progTaskJson;
+            string addTaskJson, assignJson, progTaskJson;
             Response<TaskSL> t;
+            Response<object> assignRes;
             Response<object> res;
             for(int i = 0; i < 9; i++)
             {
@@ -302,7 +305,13 @@ namespace BackendTests
                     t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
                     if (t.ErrorMessage != null)
                         return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
-                    
+
+                    assignJson = taskSV.AssignTask(u.ReturnValue.Id, u.ReturnValue.Id, b1.ReturnValue.Id, t.ReturnValue.Id);
+                    assignRes = JsonSerializer.Deserialize<Response<object>>(assignJson);
+                    if (assignRes.ErrorMessage != null)
+                        return $"On 'AssignTask' function: There was a problem in the assignment of the task, with the error message: {assignRes.ErrorMessage}";
+
+
                     progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b1.ReturnValue.Id, t.ReturnValue.Id);
                     res = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
                     if (res.ErrorMessage != null)
@@ -316,6 +325,11 @@ namespace BackendTests
                     t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
                     if (t.ErrorMessage != null)
                         return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
+                    
+                    assignJson = taskSV.AssignTask(u.ReturnValue.Id, u.ReturnValue.Id, b2.ReturnValue.Id, t.ReturnValue.Id);
+                    assignRes = JsonSerializer.Deserialize<Response<object>>(assignJson);
+                    if (assignRes.ErrorMessage != null)
+                        return $"On 'AssignTask' function: There was a problem in the assignment of the task, with the error message: {assignRes.ErrorMessage}";
 
                     progTaskJson = taskSV.ProgressTask(u.ReturnValue.Id, b2.ReturnValue.Id, t.ReturnValue.Id);
                     res = JsonSerializer.Deserialize<Response<object>>(progTaskJson);
@@ -328,6 +342,11 @@ namespace BackendTests
                 t = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
                 if (t.ErrorMessage != null)
                     return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {t.ErrorMessage}";
+
+                assignJson = taskSV.AssignTask(u.ReturnValue.Id, u.ReturnValue.Id, b3.ReturnValue.Id, t.ReturnValue.Id);
+                assignRes = JsonSerializer.Deserialize<Response<object>>(assignJson);
+                if (assignRes.ErrorMessage != null)
+                    return $"On 'AssignTask' function: There was a problem in the assignment of the task, with the error message: {assignRes.ErrorMessage}";
 
                 if (i == 8) continue; // Won't progress the final task
 
@@ -515,11 +534,6 @@ namespace BackendTests
             Response<TaskSL> taskRes = JsonSerializer.Deserialize<Response<TaskSL>>(addTaskJson);
             if (taskRes.ErrorMessage != null)
                 return $"On 'AddTask' function: There was a problem in the creation of a new task, with the error message: {taskRes.ErrorMessage}";
-
-            string joinBoardJson = bs.JoinBoard(assignerRes.ReturnValue.Id, boardRes.ReturnValue.Id);
-            Response<object> joinBoardRes = JsonSerializer.Deserialize<Response<object>>(joinBoardJson);
-            if (joinBoardRes.ErrorMessage != null)
-                return $"On 'JoinBoard' function: There was a problem in joining the board, with the error message: {joinBoardRes.ErrorMessage}";
 
             long invalidAssigneeId = -1;
             string assignResult = AssignTaskTest(taskSV, assignerRes.ReturnValue.Id, invalidAssigneeId, boardRes.ReturnValue.Id, taskRes.ReturnValue.Id);

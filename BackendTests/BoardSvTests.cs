@@ -250,6 +250,10 @@ namespace BackendTests
             if (joinRes.ErrorMessage != null)
                 return $"FAIL - SuccsessfulJoinBoardTest Failed, Json rsponse was not null,null with errro message {joinRes.ErrorMessage}";
 
+            ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.GetBoard(owner.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            if (ownerBoard.ErrorMessage != null)
+                return $"Error in SuccsessfulJoinBoardTest in retriving the board with attributes {owner.ReturnValue.Id}, {ownerBoard.ReturnValue.Id}. with error message: {ownerBoard.ErrorMessage}";
+
             if (!ownerBoard.ReturnValue.Members.Contains(user.ReturnValue.Id))
                 return $"FAIL - SuccsessfulJoinBoardTest Failed, userId {user.ReturnValue.Id} is not in the member list of boardId {ownerBoard.ReturnValue.Id}";
 
