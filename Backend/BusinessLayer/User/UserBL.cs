@@ -163,15 +163,21 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <param name="newPassword">The new password value.</param>
         /// <returns><c>true</c> if the password was changed; <c>false</c> if it failed validation.</returns>
         /// <exception cref="ArgumentException">Thrown when the new password is identical to the current one.</exception>
-        public void ChangePassword (string newPassword)
+        public bool ChangePassword(string newPassword)
         {
             if (newPassword.Equals(this.password))
             {
                 Log.Error($"Critical error: Attempt to change password to the same value {newPassword}.");
                 throw new ArgumentException("new password can't be the same as old one.");
             }
-            Password = newPassword;
-            Log.Info($"User {email} changed password successfully.");
+            if (IsValidPassword(newPassword))
+            {
+                Log.Info($"User {email} changed password successfully.");
+                this.password = newPassword; // Direct assignment to the field
+                return true;
+            }
+            Log.Error($"Critical error: Attempt to change password to an invalid value {newPassword}.");
+            return false;
         }
     }
 }
