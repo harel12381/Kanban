@@ -184,7 +184,19 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>JSON response containing an array of board IDs.</returns>
         public string GetUserBoards(long uid)
         {
-            return JsonSerializer.Serialize(new Response<long[]>());
+            long[] boardIDs;
+            try
+            {
+                Dictionary<long, BoardBL> dict = boards.ListBoards(uid);
+                boardIDs = dict.Keys.ToArray();
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to get user: {uid} boards.");
+                return JsonSerializer.Serialize(new Response<long[]>(e.Message));
+            }
+            Log.Info($"Successfully got all user: {uid} boards.");
+            return JsonSerializer.Serialize(new Response<long[]> (boardIDs));
         }
 
         /// <summary>
