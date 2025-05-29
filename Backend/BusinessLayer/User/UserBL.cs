@@ -44,6 +44,21 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             Log.Info($"User with email {email} and id {id} created successfully.");
         }
 
+
+        ///<summary>
+        /// Initializes a new instance of the <see cref="UserBL"/> class from a data access layer user object.
+        /// Does not persist or save the user again.
+        /// </summary>
+        /// <param name="dto">The <see cref="UserDAL"/> data transfer object to wrap.</param>
+        public UserBL(UserDAL dto)
+        {
+            this.dto = dto;
+            this.id = dto.Id;
+            Email = dto.Email;
+            Password = dto.Password;
+            Log.Info($"User with email {email} and id {id} loaded from database.");
+        }
+
         /// <summary>
         /// Gets the immutable user identifier.
         /// </summary>
@@ -89,6 +104,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             }
         }
 
+        /// <summary>
+        /// Gets or sets the user's password.
+        /// </summary>
         public string Password
         {
             get => password;
