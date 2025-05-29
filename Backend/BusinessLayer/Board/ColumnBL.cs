@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 using IntroSE.Kanban.Backend.ServiceLayer;
 using log4net;
 
@@ -17,9 +18,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     internal class ColumnBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-        private static string[] columnName = { "backlog", "in progress", "done" };
+        public static string[] columnName = { "backlog", "in progress", "done" };
 
         private string title;
+        private ColumnDAL dto;
         private Dictionary<long, TaskBL> tasks;
         private int limit;
         private static int UNLIMITED = -1;
@@ -29,9 +31,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// Initializes a new instance of the <see cref="ColumnBL"/> class.
         /// <param name="titleNum">A number representing the column name, values can be between 0 to 2. <see cref="Title"/> property.</param>
         /// </summary>
-        public ColumnBL(int titleNum)
+        public ColumnBL(int titleNum, long boardId)
         {
-
             tasks = new Dictionary<long, TaskBL>();
             
             if (titleNum < 0 || titleNum > 2)
@@ -41,13 +42,28 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             } 
             this.title = columnName[titleNum];
             this.limit = UNLIMITED;
+            dto = new ColumnDAL(boardId, title, limit);
+            dto.Save();
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ColumnBL"/> class using an existing ColumnDAL object.
+        /// </summary>
+        /// <param name="dto"></param>
+        public ColumnBL(ColumnDAL dto)
+        {
+            this.dto = dto;
+            this.title = dto.Title;
+            this.limit = dto.Limit;
+            tasks = new Dictionary<long, TaskBL>();
+            Log.Info($"Column with title: {title} was created successfully.");
         }
 
 
         /// <summary>
         /// Gets the column's title.
         /// </summary>      
-        public string Title { get => title; }
+        public string Title { get => title; private set => title = value; }
         
         /// <summary>
         /// Gets\Sets the column's task limit.
@@ -73,6 +89,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
                     
                 limit = value;
+                dto.Limit = value;
             }
         }
 
