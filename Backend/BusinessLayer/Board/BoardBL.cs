@@ -62,8 +62,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             this.members = new List<long>();
             columns = new ColumnBL[3];
             for (int i = 0; i < columns.Length; i++)
-                columns[i] = new ColumnBL(i);
+                columns[i] = new ColumnBL(i, boardID);
             Log.Info($"Board with name {name} and id {boardID} loaded successfully.");
+
+            LoadAllTasks();
         }
 
         /// <summary>
@@ -141,15 +143,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             Log.Info($"Loading all tasks for board {Name} id {Id}.");
             List<TaskDAL> tasks = dto.SelectAll();
-
             foreach (TaskDAL task in tasks)
             {
                 TaskBL newTask = new TaskBL(task);
-
-                for (int i = 0; i < Array.IndexOf(ColumnBL.columnName, task.TaskCol.ColumnName); i++)
-                {
-                    ProgressTask(newTask.AssigneeId, newTask.Id);
-                }
+                columns[Array.IndexOf(ColumnBL.columnName, task.TaskCol.ColumnName)].InsertTask(newTask);
             }
         }
 
