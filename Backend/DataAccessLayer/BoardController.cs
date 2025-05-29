@@ -128,7 +128,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 {
                     connection.Open();
                     command.CommandText =
-                        $"INSERT INTO {BoardTableName} (Id, OwnerID, Name, NextTaskID) VALUES (@id, @owner, @name, @next);";
+                        $"INSERT INTO {BoardTableName} ({BoardDAL.BoardIdColumnName}, {BoardDAL.OwnerIdColumnName}, {BoardDAL.NameColumnName}, {BoardDAL.NextTaskIdColumnName}) VALUES (@id, @owner, @name, @next);";
 
                     command.Parameters.AddWithValue("@id", board.Id);
                     command.Parameters.AddWithValue("@owner", board.OwnerID);
