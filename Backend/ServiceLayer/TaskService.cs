@@ -7,6 +7,7 @@ using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using log4net;
 using System.Reflection;
+using System.Security.Cryptography;
 
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
@@ -176,8 +177,18 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <returns>Empty JSON response on success, or error.</returns>
         public string AssignTask(long assignerID, long assigneeID, long boardID, long taskID)
         {
+            try
+            {
+                boards.AssignTask(assignerID,assigneeID,boardID,taskID);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Critical error: Failed to Assign task: {taskID} from board: {boardID} from the assigner: {assignerID}" +
+                    $" to user: {assigneeID}, with error message: {e.Message}");
+                return JsonSerializer.Serialize(new Response<object>(e.Message));
+            }
+            Log.Info($"User: {assignerID} has successfully Assigned task: {taskID} from the board: {boardID} to the user: {assigneeID}");
             return JsonSerializer.Serialize(new Response<Object>());
         }
-
     }
 }
