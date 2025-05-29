@@ -59,7 +59,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (isPersisted)
                 {
                     Log.Info($"Updating Limit for Column [Board={BoardId}, Title={Title}]: {limit} -> {value}");
-                    _controller.Update(this);
+                    if (!_controller.Update(this)) 
+                    {
+                        Log.Error($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                        throw new InvalidOperationException($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                    }
                 }
                 limit = value;
             }
@@ -77,8 +81,16 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
 
             Log.Info($"Inserting Column [Board={BoardId}, Title={Title}, Limit={Limit}].");
-            _controller.Insert(this);
-            isPersisted = true;
+            if (_controller.Insert(this)) 
+            {
+                Log.Info("Column inserted successfully.");
+                isPersisted = true;
+            }
+            else
+            {
+                Log.Error("Failed to insert column into the database.");
+                throw new InvalidOperationException("Failed to insert column into the database.");
+            }
         }
 
         /// <summary>
@@ -93,8 +105,16 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
 
             Log.Info($"Deleting Column [Board={BoardId}, Title={Title}].");
-            _controller.Remove(BoardId, Title);
-            isPersisted = false;
+            if(_controller.Remove(BoardId, Title))
+            {
+                isPersisted = false;
+               Log.Info("Column deleted successfully.");
+            }
+            else
+            {
+                Log.Error("Failed to delete column from the database.");
+                throw new InvalidOperationException("Failed to delete column from the database.");
+            }
         }
     }
 }
