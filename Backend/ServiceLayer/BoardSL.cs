@@ -20,7 +20,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <summary>
         /// Board name (as provided by the user).
         /// </summary>
-        public string name { get; set; }
+        public string Name { get; set; }
 
         /// <summary>
         /// Unique board identifier.
@@ -50,8 +50,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <param name="board">The source <see cref="BoardBL"/>.</param>
         internal BoardSL(BoardBL board)
         {
-            this.name = board.Name;
-            this.id = board.Id;
+            this.Name = board.Name;
+            this.Id = board.Id;
+            this.OwnerId = board.OwnerID;
+            this.Members = board.Members.ToArray();
         }
     }
 }
