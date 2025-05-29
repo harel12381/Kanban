@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 
 namespace IntroSE.Kanban.Backend.BusinessLayer.Board
@@ -15,7 +16,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
     internal class BoardBL
     {
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         private readonly long boardID;
+        private BoardDAL dto;
         private long ownerID;
         private string name;
         private List<long> members;
@@ -34,12 +37,35 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             OwnerID = ownerID;
             Name = name;
             members = new List<long>();
+            members.Add(ownerID);
             nextTaskID = 0;
             columns = new ColumnBL[3];
             for (int i = 0; i < columns.Length; i++)
-                columns[i] = new ColumnBL(i);
+                columns[i] = new ColumnBL(i, boardID);
+            dto = new BoardDAL(id, ownerID, name, nextTaskID);
+            dto.Save();
 
             Log.Info($"Board with name {name} and id {boardID} created successfully.");
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BoardBL"/> class from an existing <see cref="BoardDAL"/> object.
+        /// </summary>
+        /// <param name="boardDAL"></param>
+        public BoardBL(BoardDAL boardDAL)
+        {
+            this.dto = boardDAL;
+            this.boardID = boardDAL.Id;
+            this.ownerID = boardDAL.OwnerID;
+            this.name = boardDAL.Name;
+            this.nextTaskID = boardDAL.NextTaskID;
+            this.members = new List<long>();
+            columns = new ColumnBL[3];
+            for (int i = 0; i < columns.Length; i++)
+                columns[i] = new ColumnBL(i, boardID);
+            Log.Info($"Board with name {name} and id {boardID} loaded successfully.");
+
+            LoadAllTasks();
         }
 
         /// <summary>
@@ -63,6 +89,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Name is invalid");
                 }
                 name = value;
+                dto.Name = value;
             }
         }
 
@@ -82,6 +109,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Owner ID cannot be negative.");
                 }
                 ownerID = value;
+                dto.OwnerID = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the list of members in the board.
+        /// </summary>
+        public List<long> Members
+        {
+            get => members;
+            set
+            {
+                if (value == null)
+                {
+                    Log.Error($"Critical error: Creation of board failed, members list is null.");
+                    throw new ArgumentException("Members list cannot be null.");
+                }
+                members = value;
             }
         }
 
@@ -91,6 +136,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             {
                 Log.Error($"Critical error: User {userID} is not a member of board {Name} id {Id}.");
                 throw new InvalidOperationException("User is not a member of the board.");
+            }
+        }
+
+        public void LoadAllTasks()
+        {
+            Log.Info($"Loading all tasks for board {Name} id {Id}.");
+            List<TaskDAL> tasks = dto.SelectAll();
+            foreach (TaskDAL task in tasks)
+            {
+                TaskBL newTask = new TaskBL(task);
+                columns[Array.IndexOf(ColumnBL.columnName, task.TaskCol.ColumnName)].InsertTask(newTask);
             }
         }
 
@@ -160,8 +216,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
 
             for (int i = 0; i < columns.Length; i++)
             {
-                if (columns[i].RemoveTask(userID, taskId) != null)
+                TaskBL task = columns[i].RemoveTask(userID, taskId);
+                if (task != null)
                 {
+                    task.delete(userID);
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} deleted successfully.");
                     return;
                 }
@@ -344,17 +402,27 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </exception>
         public void TransferBoard(long ownerID, long newOwnerID)
         {
-            if (!members.Contains(newOwnerID))
+            if (!members.Contains(newOwnerID) || !members.Contains(ownerID))
             {
                 Log.Error($"Critical error: User {newOwnerID} is not a member of board {Name} id {Id}.");
                 throw new InvalidOperationException("New owner must be a member of the board.");
             }
 
-            members.Remove(newOwnerID);
-            members.Add(ownerID);
             OwnerID = newOwnerID;
+            dto.OwnerID = newOwnerID;
             Log.Info($"Ownership of board {Name} id {Id} transferred from user {ownerID} to user {newOwnerID} successfully.");
         }
 
+
+        public void Delete(long userId)
+        {
+            if (userId != ownerID)
+            {
+                Log.Error($"Critical error: User {userId} attempted to delete board {Name} id {Id} without being the owner.");
+                throw new InvalidOperationException("Only the owner can delete the board.");
+            }
+
+            dto.Delete();
+        }
     }
 }
