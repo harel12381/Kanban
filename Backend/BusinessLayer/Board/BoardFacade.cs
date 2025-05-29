@@ -145,6 +145,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
+        /// Retrieves a specific board.
+        /// </summary>
+        /// <param name="bid">Board identifier.</param>
+        /// <returns>The requested <see cref="BoardBL"/>.</returns>
+        /// <exception cref="InvalidOperationException">Board not found or user not logged‑in.</exception>
+        public BoardBL GetBoard(long bid)
+        {
+            if (!boards.ContainsKey(bid))
+            {
+                Log.Error($"Critical error: there is no such board with Id {bid}.");
+                throw new InvalidOperationException($"there is no such board with Id{bid}");
+            }
+            Log.Info($"got board with id {bid}.");
+            return boards[bid];
+        }
+
+
+        /// <summary>
         /// Looks up a board ID by its name for a particular user.
         /// </summary>
         /// <param name="userID">User identifier (must be logged‑in).</param>

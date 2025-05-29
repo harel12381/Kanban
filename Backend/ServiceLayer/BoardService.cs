@@ -73,6 +73,25 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         }
 
         /// <summary>
+        /// Retrieves a single board.
+        /// </summary>
+        /// <param name="boardID">Board identifier.</param>
+        /// <returns>JSON <see cref="Response{T}"/> with <see cref="BoardSL"/> or an error.</returns>
+        public string GetBoard(long boardID)
+        {
+            BoardSL ret;
+            try
+            {
+                ret = new BoardSL(boards.GetBoard(boardID));
+            }
+            catch (Exception e)
+            {
+                return JsonSerializer.Serialize(new Response<BoardSL>(e.Message));
+            }
+            return JsonSerializer.Serialize(new Response<BoardSL>(ret));
+        }
+
+        /// <summary>
         /// Deletes a board.
         /// </summary>
         /// <param name="userID">User identifier.</param>
