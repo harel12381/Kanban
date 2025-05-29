@@ -7,8 +7,6 @@ using System.Text.Json;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using log4net;
 using System.Reflection;
-using System.Security.Cryptography;
-
 namespace IntroSE.Kanban.Backend.ServiceLayer
 {
     /// <summary>
