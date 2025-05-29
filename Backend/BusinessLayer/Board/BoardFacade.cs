@@ -25,8 +25,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private AuthFacade authFac;
         private long nextID;
 
-        private BoardController dtoBoard;
-        private BoardMemberController dtoBoardMember;
+        private readonly BoardController dtoBoard = new BoardController();
+        private readonly BoardMemberController dtoBoardMember = new BoardMemberController();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BoardFacade"/> class.
@@ -38,8 +38,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             boards = new Dictionary<long, BoardBL>();
             this.authFac = authFac;
             nextID = 0;
-            dtoBoard = new BoardController();
-            dtoBoardMember = new BoardMemberController();
             Log.Info("BoardFacade created successfully.");
             LoadAllBoards();
             Log.Info("All boards loaded from the database.");
