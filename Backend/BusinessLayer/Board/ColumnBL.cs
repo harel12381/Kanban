@@ -63,7 +63,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <summary>
         /// Gets the column's title.
         /// </summary>      
-        public string Title { get => title; }
+        public string Title { get => title; private set => title = value; }
         
         /// <summary>
         /// Gets\Sets the column's task limit.
@@ -89,6 +89,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 }
                     
                 limit = value;
+                dto.Limit = value;
             }
         }
 
