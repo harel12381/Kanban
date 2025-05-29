@@ -124,7 +124,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             _controller.Remove(id);
             foreach (ColumnDAL column in columns)
                 column.Delete();
-            if (taskController.DeleteAll(Id))
+            if (taskController.RemoveAll(Id))
                 Log.Info($"Successfully deleted all tasks associated with board {id}.");
             else
             {

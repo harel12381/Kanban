@@ -91,42 +91,35 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         /// <param name="boardId">The ID of the board whose tasks should be deleted.</param>
         /// <returns>True if at least one task was deleted; otherwise, false.</returns>
-        public bool DeleteAll(long boardId)
+        public bool RemoveAll(long boardId)
         {
             Log.Info($"Deleting all tasks from board {boardId} in the database.");
-            bool anyDeleted = false;
-            try
+            using (var connection = new SQLiteConnection(_connectionString))
+            using (var command = new SQLiteCommand(null, connection))
             {
-                // First, delete all task-column mappings for this board
-                List<TaskDAL> tasks = SelectAll(boardId);
-                foreach (var task in tasks)
+                command.CommandText = $"DELETE FROM {_tableName} WHERE {TaskDAL.BoardIdColumnName} = @boardId;";
+                command.Parameters.AddWithValue("@boardId", boardId);
+                int affectedRows = -1;
+                try
                 {
-                    if (task.TaskCol != null)
-                    {
-                        _taskColumnController.Delete(boardId, task.Id);
-                    }
-                }
-
-                // Then, delete all tasks for this board
-                using (var connection = new SQLiteConnection(_connectionString))
-                using (var command = new SQLiteCommand(null, connection))
-                {
-                    command.CommandText = $"DELETE FROM {_tableName} WHERE {TaskDAL.BoardIdColumnName} = @bidVal;";
-                    command.Parameters.AddWithValue("@bidVal", boardId);
                     connection.Open();
-                    int rowsAffected = command.ExecuteNonQuery();
-                    anyDeleted = rowsAffected > 0;
-                    if (anyDeleted)
+                    affectedRows = command.ExecuteNonQuery();
+                    if (affectedRows > 0)
                         Log.Info($"All tasks from board {boardId} deleted successfully.");
                     else
-                        Log.Warn($"No tasks found to delete for board {boardId}.");
+                        Log.Warn($"No tasks found for board {boardId} to delete.");
                 }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error deleting tasks from board {boardId}.", ex);
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+                return affectedRows > 0;
             }
-            catch (Exception ex)
-            {
-                Log.Error($"Error deleting all tasks from board {boardId}.", ex);
-            }
-            return anyDeleted;
         }
 
         /// <summary>
