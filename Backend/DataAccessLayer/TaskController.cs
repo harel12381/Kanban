@@ -384,7 +384,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 try
                 {
                     connection.Open();
-                    command.CommandText = $"DELETE FROM {};";
+                    command.CommandText = $"DELETE FROM {TaskTableName};";
                     command.ExecuteNonQuery();
                     Log.Info("All user data deleted successfully.");
                 }
