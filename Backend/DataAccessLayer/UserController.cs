@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Data.SQLite;
 using log4net;
 using System.Reflection;
+using System.Data;
 
 namespace IntroSE.Kanban.Backend.DataAccessLayer
 {
@@ -26,6 +27,40 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             this._connectionString = $"Data Source={path}; Version=3;";
             this._tableName = UserTableName;
+            CreateTableIfMissing();
+        }
+
+        /// <summary>
+        /// Ensures that the "User" table exists in the database.
+        /// Creates it if it is missing.
+        /// </summary>
+        private void CreateTableIfMissing()
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"CREATE TABLE IF NOT EXISTS {UserTableName} (" +
+                                      $"{UserDAL.UserIDColumnName} INTEGER PRIMARY KEY, " +
+                                      $"{UserDAL.UserEmailColumnName} TEXT NOT NULL UNIQUE, " +
+                                      $"{UserDAL.UserPasswordColumnName} TEXT NOT NULL);";
+                try
+                {
+                    connection.Open();
+                    command.ExecuteNonQuery();
+                    Log.Info($"Verified (or created) table '{UserTableName}' successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Failed to create or verify table '{UserTableName}'.", ex);
+                    throw;   // Re-throw so the caller can handle it if needed.
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+
+                }
+            }
         }
 
         /// <summary>
@@ -65,7 +100,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error occurred while selecting all users from the database.", ex);
+                    Log.Error("Error occurred while selecting all users from the database.");
+                    throw;
                 }
                 finally
                 {
@@ -108,7 +144,8 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Error occurred while selecting user with ID {userID} from the database.", ex);
+                    Log.Error($"Error occurred while selecting user with ID {userID} from the database.");
+                    throw;
                 }
                 finally
                 {
@@ -145,9 +182,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Parameters.Add(passwordParam);
                     result = command.ExecuteNonQuery();
                 }
-                catch
+                catch (Exception ex)
                 {
                     Log.Error($"Error occurred while inserting user with ID {user.Id} into the database.");
+                    throw;
                 }
                 finally
                 {
@@ -189,9 +227,10 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     command.Parameters.Add(passwordParam);
                     result = command.ExecuteNonQuery();
                 }
-                catch
+                catch (Exception ex)
                 {
                     Log.Error($"Error occurred while updating password for user with ID {userID} in the database.");
+                    throw;
                 }
                 finally
                 {
