@@ -24,6 +24,38 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             _connectionString = $"Data Source={path}; Version=3;";
             _tableName = TaskTableName;
+            CreateTableIfNotExists();
+        }
+        private void CreateTableIfNotExists()
+        {
+            Log.Info("Creating Task table if it does not exist.");
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(null, connection);
+                command.CommandText = $"CREATE TABLE IF NOT EXISTS {_tableName} (" +
+                                      $"{TaskDAL.IdColumnName} INTEGER PRIMARY KEY, " +
+                                      $"{TaskDAL.BoardIdColumnName} INTEGER NOT NULL, " +
+                                      $"{TaskDAL.TitleColumnName} TEXT NOT NULL, " +
+                                      $"{TaskDAL.DescriptionColumnName} TEXT NOT NULL, " +
+                                      $"{TaskDAL.AssigneeIdColumnName} INTEGER NOT NULL, " +
+                                      $"{TaskDAL.CreationTimeColumnName} TEXT NOT NULL, " +
+                                      $"{TaskDAL.DueDateColumnName} TEXT NOT NULL);";
+                try
+                {
+                    command.ExecuteNonQuery();
+                    Log.Info("Task table created successfully or already exists.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error creating Task table.", ex);
+                    throw;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
         }
 
         /// <summary>

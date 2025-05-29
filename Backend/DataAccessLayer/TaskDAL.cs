@@ -157,9 +157,17 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
 
             Log.Info($"Saving Task {Id} to the DB.");
-            controller.Insert(boardId, this);
-            taskCol.Save();
-            IsPersisted = true;
+            if (controller.Insert(boardId, this))
+            {
+                Log.Info($"Task {Id} saved successfully.");
+                taskCol.Save();
+                IsPersisted = true;
+            }
+            else
+            {
+                Log.Error($"Failed to save Task {Id} to the DB.");
+                throw new InvalidOperationException($"Failed to save Task {Id} to the DB.");
+            }
         }
 
         /// <summary>
@@ -174,9 +182,17 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
 
             Log.Info($"Deleting Task {Id} from the DB.");
-            controller.Remove(boardId, Id);
-            taskCol.Delete();
-            IsPersisted = false;
+            if(controller.Remove(boardId, Id))
+            {
+                Log.Info($"Task {Id} deleted successfully.");
+                taskCol.Delete();
+                IsPersisted = false;
+            }
+            else
+            {
+                Log.Error($"Failed to delete Task {Id} from the DB.");
+                throw new InvalidOperationException($"Failed to delete Task {Id} from the DB.");
+            }
         }
     }
 }
