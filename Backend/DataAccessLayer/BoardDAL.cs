@@ -60,7 +60,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (_isPersisted)
                 {
                     Log.Info($"Updating OwnerID for Board {id}: '{ownerId}' -> '{value}'");
-                    _controller.TransferBoard(id, value);
+                    if(_controller.TransferBoard(id, value))
+                        Log.Info($"Successfully updated owner for board {id} to {value} in the database.");
+                    else
+                    {
+                        Log.Error($"Failed to update owner for board {id} in the database.");
+                        throw new InvalidOperationException($"Failed to update owner for board {id} in the database.");
+                    }
                 }
                 ownerId = value;
             }
@@ -77,7 +83,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 if (_isPersisted)
                 {
                     Log.Info($"Updating Name for Board {id}: '{name}' -> '{value}'");
-                    _controller.UpdateBoard(id, NameColumnName, value);
+                    if(_controller.UpdateBoard(id, NameColumnName, value))
+                        Log.Info($"Successfully updated name for board {id} to '{value}' in the database.");
+                    else
+                    {
+                        Log.Error($"Failed to update name for board {id} in the database.");
+                        throw new InvalidOperationException($"Failed to update name for board {id} in the database.");
+                    }
                 }
                 name = value;
             }
@@ -102,11 +114,18 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 throw new InvalidOperationException($"Board {id} is already persisted.");
             }
 
+            if (_controller.Insert(this))
+            {
             Log.Info($"Saving board {id} to database.");
-            _controller.Insert(this);
-            foreach (ColumnDAL column in columns)
-                column.Save();
-            _isPersisted = true;
+                foreach (ColumnDAL column in columns)
+                    column.Save();
+                _isPersisted = true;
+            }
+            else
+            {
+                Log.Error($"Failed to save board {id} to the database.");
+                throw new InvalidOperationException($"Failed to save board {id} to the database.");
+            }
         }
 
         /// <summary>
@@ -120,18 +139,25 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 throw new InvalidOperationException($"Board {id} is not persisted.");
             }
 
+            if (_controller.Remove(id))
+            {
             Log.Info($"Deleting board {id} from database.");
-            _controller.Remove(id);
-            foreach (ColumnDAL column in columns)
-                column.Delete();
-            if (taskController.RemoveAll(Id))
-                Log.Info($"Successfully deleted all tasks associated with board {id}.");
+                foreach (ColumnDAL column in columns)
+                    column.Delete();
+                if (taskController.RemoveAll(Id))
+                    Log.Info($"Successfully deleted all tasks associated with board {id}.");
+                else
+                {
+                    Log.Error($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
+                    throw new InvalidOperationException($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
+                }
+                _isPersisted = false;
+            }
             else
             {
-                Log.Error($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
-                throw new InvalidOperationException($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
+                Log.Error($"Failed to delete board {id} from the database.");
+                throw new InvalidOperationException($"Failed to delete board {id} from the database.");
             }
-            _isPersisted = false;
         }
 
         /// <summary>

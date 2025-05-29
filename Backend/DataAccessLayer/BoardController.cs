@@ -25,6 +25,34 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             _connectionString = $"Data Source={path}; Version=3;";
             _tableName = BoardTableName;
+            CreateTableIfNotExists();
+        }
+        private void CreateTableIfNotExists()
+        {
+            using (var connection = new SQLiteConnection(_connectionString))
+            {
+                SQLiteCommand command = new SQLiteCommand(
+                    $"CREATE TABLE IF NOT EXISTS {BoardTableName} (" +
+                    $"{BoardDAL.BoardIdColumnName} INTEGER PRIMARY KEY, " +
+                    $"{BoardDAL.OwnerIdColumnName} INTEGER NOT NULL, " +
+                    $"{BoardDAL.NameColumnName} TEXT NOT NULL, " +
+                    $"{BoardDAL.NextTaskIdColumnName} INTEGER NOT NULL);", connection);
+                try
+                {
+                    command.ExecuteNonQuery();
+                    Log.Info($"Table {BoardTableName} created or already exists.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error creating table {BoardTableName}.", ex);
+                    throw;
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+            }
         }
 
         private BoardDAL ConvertReaderToBoardDAL(SQLiteDataReader reader)
@@ -103,6 +131,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 catch (Exception ex)
                 {
                     Log.Error($"Failed to retrieve boards for user {user.Id}.", ex);
+                    throw;
                 }
                 finally
                 {
