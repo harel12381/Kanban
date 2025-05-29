@@ -41,9 +41,16 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// </exception>
         public UserBL (long id, string email, string password)
         {
+            if (!IsValidPassword(password))
+            {
+                Log.Error($"Critical error: Creation of user faild, password {password} is invalid.");
+                throw new ArgumentException("not a valid password");
+            }
             this.id = id;
-            Password = password;
+            this.password = password;
             Email = email;
+            if (dto != null)
+                dto.Password = password;
             dto = new UserDAL(Id, Email, Password);
             dto.Save();
             Log.Info($"User with email {email} and id {id} created successfully.");
@@ -57,6 +64,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <param name="dto">The <see cref="UserDAL"/> data transfer object to wrap.</param>
         public UserBL(UserDAL dto)
         {
+
             this.dto = dto;
             this.id = dto.Id;
             Email = dto.Email;
@@ -78,18 +86,18 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             get => email;
             set
             {
-                if (string.IsNullOrWhiteSpace(value) || value.Length < MIN_EMAIL_LENGTH || value.Length > MAX_EMAIL_LENGTH)
+                if (string.IsNullOrWhiteSpace(value) || value.Length < 3 || value.Length > 254)
                 {
                     Log.Error($"Critical error: Creation of user failed, email {value} is invalid (length).");
                     throw new ArgumentException("Invalid email length.", nameof(value));
                 }
-                
+
                 if (value.Contains(' '))
                 {
                     Log.Error($"Critical error: Creation of user failed, email {value} is invalid (whitespace).");
                     throw new ArgumentException("Email must not contain whitespace.", nameof(value));
                 }
-                
+
                 int at = value.IndexOf('@');
                 if (at <= 0 || at != value.LastIndexOf('@') || at == value.Length - 1)
                 {
@@ -139,13 +147,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             return this.password.Equals(password);
         }
 
-        private bool IsValidPassword(string password) 
+        private bool IsValidPassword(string password)
         {
-            if (password.Length < MIN_PASSWORD_LENGTH || password.Length > MAX_PASSWORD_LENGTH)
+            if (password.Length < 6 || password.Length > 20)
                 return false;
 
             bool upper = false, lower = false, digit = false;
-            foreach (char c in password) 
+            foreach (char c in password)
             {
                 if (char.IsUpper(c)) upper = true;
                 if (char.IsLower(c)) lower = true;
@@ -154,7 +162,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                     return true;
             }
             return false;
-            
+
         }
 
         /// <summary>
@@ -173,7 +181,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             if (IsValidPassword(newPassword))
             {
                 Log.Info($"User {email} changed password successfully.");
-                this.password = newPassword; // Direct assignment to the field
+                password = newPassword;
                 return true;
             }
             Log.Error($"Critical error: Attempt to change password to an invalid value {newPassword}.");
