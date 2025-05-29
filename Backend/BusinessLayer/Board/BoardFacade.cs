@@ -108,7 +108,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new InvalidOperationException("User does not have such board");
             }
             boards.Remove(bid);
-            dtoBoardMember.RemoveAll(bid);
+            dtoBoardMember.DeleteAll(bid);
             Log.Info($"User with id {uid} deleted board with id {bid}.");
         }
 
