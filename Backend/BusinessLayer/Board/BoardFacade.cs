@@ -171,6 +171,26 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             throw new InvalidOperationException("User does not have such board");
         }
 
+
+        /// <summary>
+        /// Looks up a board ID by its name for a particular user.
+        /// </summary>
+        /// <param name="name">Board name.</param>
+        /// <returns>The board's unique identifier.</returns>
+        /// <exception cref="InvalidOperationException">No board with that name exists.</exception>
+        public long GetBoardId(string name)
+        {
+            foreach (long board in boards.Keys)
+            if (boards[board].Name == name)
+            {
+                Log.Info($"{board} of the board with name {name}.");
+                return board;
+            }
+
+            Log.Error($"there is no board with name {name}.");
+            throw new InvalidOperationException($"there is no board with name {name}.");
+        }
+
         /// <summary>
         /// Adds a new task to the Backlog column of a given board.
         /// </summary>

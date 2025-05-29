@@ -203,6 +203,25 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         }
 
         /// <summary>
+        /// Returns a board's ID by its name.
+        /// </summary>
+        /// <param name="boardName">Board name.</param>
+        /// <returns>JSON response containing the board ID.</returns>
+        public string GetBoardId(string boardName)
+        {
+            long boardId;
+            try
+            {
+                boardId = boards.GetBoardId(boardName);
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<long>(ex.Message));
+            }
+            return JsonSerializer.Serialize(new Response<long>(boardId));
+        }
+
+        /// <summary>
         /// Retrieves a list of board IDs the specified user is a member of.
         /// </summary>
         /// <param name="uid">User identifier.</param>
