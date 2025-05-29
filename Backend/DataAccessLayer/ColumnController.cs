@@ -21,6 +21,36 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             Log.Info("ColumnController constructor called.");
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             _connectionString = $"Data Source={path}; Version=3;";
+            CreateTableIfNotExists();
+        }
+
+        private void CreateTableIfNotExists()
+        {
+            Log.Info("Creating Column table if it does not exist.");
+            using var connection = new SQLiteConnection(_connectionString);
+            using var command = new SQLiteCommand(null, connection);
+            try
+            {
+                command.CommandText = $"CREATE TABLE IF NOT EXISTS {TableName} (" +
+                $"{ColumnDAL.ColumnNameBoardId} INTEGER NOT NULL, " +
+                $"{ColumnDAL.ColomnNameTitle} TEXT NOT NULL, " +
+                $"{ColumnDAL.ColomnNameLimit} INTEGER NOT NULL, " +
+                $"PRIMARY KEY ({ColumnDAL.ColumnNameBoardId}, {ColumnDAL.ColomnNameTitle}));";
+
+                connection.Open();
+                command.ExecuteNonQuery();
+                Log.Info("Column table created successfully.");
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error creating Column table.", ex);
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+                command.Dispose();
+            }
         }
 
         private ColumnDAL ConvertReaderToColumnDAL(SQLiteDataReader reader)
