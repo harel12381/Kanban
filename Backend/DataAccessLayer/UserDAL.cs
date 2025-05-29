@@ -72,8 +72,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if (!isPersited)
             {
                 Log.Info($"Saving user with ID {Id} to the database.");
-                controller.Insert(this);
-                isPersited = true;
+                if (controller.Insert(this))
+                {
+                    Log.Info($"User with ID {Id} saved successfully.");
+                    isPersited = true;
+                }
+                else Log.Warn($"Failed to save user with ID {Id}.");
             }
             else
             {

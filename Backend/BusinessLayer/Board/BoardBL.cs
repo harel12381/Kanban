@@ -25,6 +25,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private long nextTaskID;
         private ColumnBL[] columns;
 
+        public const int NUMBER_OF_COLUMNS = 3;
+        public const int BACKLOG_COLUMN = 0;
+        public const int INPROGRES_COLUMN = 1;
+        public const int DONE_COLUMN = 2;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="BoardBL"/> class.
         /// </summary>
@@ -39,8 +44,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             members = new List<long>();
             members.Add(ownerID);
             nextTaskID = 0;
-            columns = new ColumnBL[3];
-            for (int i = 0; i < columns.Length; i++)
+            columns = new ColumnBL[NUMBER_OF_COLUMNS];
+            for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
                 columns[i] = new ColumnBL(i, boardID);
             dto = new BoardDAL(id, ownerID, name, nextTaskID);
             dto.Save();
@@ -60,8 +65,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             this.name = boardDAL.Name;
             this.nextTaskID = boardDAL.NextTaskID;
             this.members = new List<long>();
-            columns = new ColumnBL[3];
-            for (int i = 0; i < columns.Length; i++)
+            columns = new ColumnBL[NUMBER_OF_COLUMNS];
+            for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
                 columns[i] = new ColumnBL(i, boardID);
             Log.Info($"Board with name {name} and id {boardID} loaded successfully.");
 
@@ -173,7 +178,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             CheckMember(userID);
 
             TaskBL newTask = new TaskBL(userID, boardID, title, description, dueDate);
-            columns[0].InsertTask(newTask);
+            columns[BACKLOG_COLUMN].InsertTask(newTask);
             Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
             nextTaskID++;
             return newTask;
@@ -193,14 +198,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            if (columns[2].GetTask(taskId) != null)
+            if (columns[DONE_COLUMN].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Edit of task failed, task {taskId} is done.");
                 throw new ArgumentException("A task that is done cannot be editted.");
             }
 
             TaskBL toEdit;
-            for (int i = 0; i < columns.Length - 1; i++)
+            for (int i = 0; i < NUMBER_OF_COLUMNS - 1; i++)
                 if (columns[i].GetTask(taskId) != null)
                 {
                     toEdit = columns[i].GetTask(taskId);
@@ -222,7 +227,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            for (int i = 0; i < columns.Length; i++)
+            for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
             {
                 TaskBL task = columns[i].RemoveTask(userID, taskId);
                 if (task != null)
@@ -248,7 +253,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             CheckMember(assignerID);
             CheckMember(assigneeID);
 
-            for (int i = 0; i < columns.Length - 1; i++)
+            for (int i = 0; i < NUMBER_OF_COLUMNS  - 1; i++)
             {
                 if (columns[i].GetTask(taskID) != null)
                 {
@@ -273,19 +278,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            if (columns[2].GetTask(taskId) != null)
+            if (columns[DONE_COLUMN].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Progression of task failed, task {taskId} is done.");
                 throw new ArgumentException("Cannot progres a task on the last column.");
             }
 
-            if (columns[0].GetTask(taskId) != null && columns[1].GetTask(taskId) != null)
+            if (columns[BACKLOG_COLUMN].GetTask(taskId) != null && columns[INPROGRES_COLUMN].GetTask(taskId) != null)
             {
                 Log.Error($"Critical error: Progression of task failed, task {taskId} does not exist.");
                 throw new InvalidOperationException("Task does not exist in the board.");
             }
 
-            for (int i = 0; i < columns.Length - 1; i++)
+            for (int i = 0; i < NUMBER_OF_COLUMNS - 1; i++)
             {
                 if (columns[i].GetTask(taskId) != null)
                 {
@@ -308,7 +313,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            if (col < 0 || col > 2)
+            if (col < BACKLOG_COLUMN || col > DONE_COLUMN)
             {
                 Log.Error($"Critical error: Listing of column failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new InvalidOperationException("Column number not in range");
@@ -331,7 +336,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            if (col > 2 || col < 0)
+            if (col > DONE_COLUMN || col < BACKLOG_COLUMN)
             {
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new ArgumentException("Not a valid coloumn.");
@@ -351,7 +356,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             CheckMember(userID);
 
-            for (int i = 0; i < columns.Length; i++)
+            for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
                 if (columns[i].GetTask(taskId) != null)
                 {
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} got successfully.");
