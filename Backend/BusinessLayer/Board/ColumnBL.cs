@@ -35,7 +35,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             tasks = new Dictionary<long, TaskBL>();
             
-            if (titleNum < 0 || titleNum > 2)
+            if (titleNum < BoardBL.BACKLOG_COLUMN || titleNum > BoardBL.DONE_COLUMN)
             {
                 Log.Error($"Critical error: Column must be between 0 to 2.");
                 throw new InvalidOperationException($"Critical error: Column must be between 0 to 2.");
