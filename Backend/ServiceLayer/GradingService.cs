@@ -173,7 +173,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
             }
 
-            return JsonSerializer.Serialize(new Response<object>(boardService.GetColLimit(res.ReturnValue, res2.ReturnValue, columnOrdinal));
+            return JsonSerializer.Serialize(new Response<object>(boardService.GetLimitCol(res.ReturnValue, res2.ReturnValue, columnOrdinal)));
         }
 
 
@@ -778,12 +778,12 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
 
             try
             {
-                boardController.DeleteAllData();
-                boardMemberController.DeleteAllData();
-                taskController.DeleteAllData();
-                userController.DeleteAllData();
-                columnController.DeleteAllData();
-                taskColumnController.DeleteAllData();
+                boardController.DeletAllData();
+                boardMemberController.DeletAllData();
+                taskController.DeletAllData();
+                userController.DeletAllData();
+                columnController.DeletAllData();
+                taskColumnController.DeletAllData();
             }
             catch (Exception e)
             {
