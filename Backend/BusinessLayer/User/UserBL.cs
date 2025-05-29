@@ -44,7 +44,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             this.id = id;
             Password = password;
             Email = email;
-            dto = new UserDAL(Id, Email, password);
+            dto = new UserDAL(Id, Email, Password);
             dto.Save();
             Log.Info($"User with email {email} and id {id} created successfully.");
         }
