@@ -123,18 +123,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         public string Password
         {
             get => password;
-            private set
-            {
-                if (!IsValidPassword(value))
-                {
-                    Log.Error($"Critical error: Attempt to set invalid password {value}.");
-                    throw new ArgumentException("not a valid password");
-                }
-                Log.Info($"User {email} changed password successfully.");
-                password = value;
-                if (dto != null)
-                    dto.Password = value; 
-            }
+            //    private set
+            //    {
+            //        if (!IsValidPassword(value))
+            //        {
+            //            Log.Error($"Critical error: Attempt to set invalid password {value}.");
+            //            throw new ArgumentException("not a valid password");
+            //        }
+            //        Log.Info($"User {email} changed password successfully.");
+            //        password = value;
+            //        if (dto != null)
+            //            dto.Password = value; 
+            //    }
+            //}
         }
 
         /// <summary>
