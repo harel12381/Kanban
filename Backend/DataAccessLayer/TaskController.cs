@@ -33,13 +33,14 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             {
                 SQLiteCommand command = new SQLiteCommand(null, connection);
                 command.CommandText = $"CREATE TABLE IF NOT EXISTS {_tableName} (" +
-                                      $"{TaskDAL.IdColumnName} INTEGER PRIMARY KEY, " +
+                                      $"({TaskDAL.IdColumnName} INTEGER NOT NULL, " +
                                       $"{TaskDAL.BoardIdColumnName} INTEGER NOT NULL, " +
                                       $"{TaskDAL.TitleColumnName} TEXT NOT NULL, " +
                                       $"{TaskDAL.DescriptionColumnName} TEXT NOT NULL, " +
                                       $"{TaskDAL.AssigneeIdColumnName} INTEGER NOT NULL, " +
                                       $"{TaskDAL.CreationTimeColumnName} TEXT NOT NULL, " +
-                                      $"{TaskDAL.DueDateColumnName} TEXT NOT NULL);";
+                                      $"{TaskDAL.DueDateColumnName} TEXT NOT NULL" +
+                                      $"PRIMARY KEY ({TaskDAL.IdColumnName},{TaskDAL.BoardIdColumnName}));";
                 try
                 {
                     command.ExecuteNonQuery();
