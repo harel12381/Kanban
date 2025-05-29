@@ -142,7 +142,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public void LoadAllTasks()
         {
             Log.Info($"Loading all tasks for board {Name} id {Id}.");
-            List<TaskDAL> tasks = dto.SelectAllTasks();
+            List<TaskDAL> tasks = BoardDAL.SelectAllTasks(Id);
             foreach (TaskDAL task in tasks)
             {
                 TaskBL newTask = new TaskBL(task);
