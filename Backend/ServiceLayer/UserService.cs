@@ -104,8 +104,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             catch (Exception ex)
             {
+                Log.Error($"Critical error: Failed to Get user: {email} ID, with error message: {ex.Message}.");
                 return JsonSerializer.Serialize(new Response<long>(ex.Message));
             }
+            Log.Info($"Successfully Got user: {email} ID.");
             return JsonSerializer.Serialize (new Response<long>(id));
         }
     }
