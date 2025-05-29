@@ -323,6 +323,28 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             return columns[col].ListColumn();
         }
 
+
+
+        /// <summary>
+        /// Sets the maximum number of tasks allowed in a column.
+        /// </summary>
+        /// <param name="col">Column ordinal (0‑2).</param>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="col"/> is outside the valid range. </exception>
+        public int GetColLimit(long userID, int col)
+        {
+            CheckMember(userID);
+            int ret;
+            if (col > DONE_COLUMN || col < BACKLOG_COLUMN)
+            {
+                Log.Error($"Critical error: Getting column limit failed in board {Name} id {Id}, column {col} does not exist.");
+                throw new ArgumentException("Not a valid column.");
+            }
+            ret = columns[col].Limit;
+            Log.Info($"Successfully returned col: {col} from board: {Name} and user: {userID}.");
+            return ret;
+        }
+
+
         /// <summary>
         /// Sets the maximum number of tasks allowed in a column.
         /// </summary>
