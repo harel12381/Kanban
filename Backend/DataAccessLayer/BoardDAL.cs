@@ -124,6 +124,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             _controller.Remove(id);
             foreach (ColumnDAL column in columns)
                 column.Delete();
+            if (taskController.RemoveAll(Id))
+                Log.Info($"Successfully deleted all tasks associated with board {id}.");
+            else
+            {
+                Log.Error($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
+                throw new InvalidOperationException($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
+            }
             _isPersisted = false;
         }
 

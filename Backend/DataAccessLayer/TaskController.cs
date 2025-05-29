@@ -87,6 +87,42 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
+        /// Deletes all tasks from the specified board, including their task-column mappings.
+        /// </summary>
+        /// <param name="boardId">The ID of the board whose tasks should be deleted.</param>
+        /// <returns>True if at least one task was deleted; otherwise, false.</returns>
+        public bool RemoveAll(long boardId)
+        {
+            Log.Info($"Deleting all tasks from board {boardId} in the database.");
+            using (var connection = new SQLiteConnection(_connectionString))
+            using (var command = new SQLiteCommand(null, connection))
+            {
+                command.CommandText = $"DELETE FROM {_tableName} WHERE {TaskDAL.BoardIdColumnName} = @boardId;";
+                command.Parameters.AddWithValue("@boardId", boardId);
+                int affectedRows = -1;
+                try
+                {
+                    connection.Open();
+                    affectedRows = command.ExecuteNonQuery();
+                    if (affectedRows > 0)
+                        Log.Info($"All tasks from board {boardId} deleted successfully.");
+                    else
+                        Log.Warn($"No tasks found for board {boardId} to delete.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error deleting tasks from board {boardId}.", ex);
+                }
+                finally
+                {
+                    command.Dispose();
+                    connection.Close();
+                }
+                return affectedRows > 0;
+            }
+        }
+
+        /// <summary>
         /// Selects a specific task from the database by its ID and board ID.
         /// </summary>
         /// <param name="boardId"></param>
