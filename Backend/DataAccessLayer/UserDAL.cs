@@ -77,7 +77,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     Log.Info($"User with ID {Id} saved successfully.");
                     isPersited = true;
                 }
-                else Log.Warn($"Failed to save user with ID {Id}.");
+                else 
+                { 
+                    Log.Warn($"Failed to save user with ID {Id}.");
+                    throw new InvalidOperationException("Failed to save user to the database");
+                }
             }
             else
             {

@@ -35,8 +35,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             this.authFacade = authFacade;
             users = new Dictionary<string, UserBL>();
             Log.Info("UserFacade initialized.");
-            //LoadAllUser();
-            //Log.Info($"UserFacade loaded {users.Count} users from the database.");
         }
 
         /// <summary>
@@ -157,6 +155,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                 throw new InvalidOperationException("User is not logged in");
             }
         }
+
+        /// <summary>
+        /// Loads all users from the database into the in‑memory user registry.
+        /// </summary>
         public void LoadAllUser()
         {
             Log.Info("Loading all users from the database.");

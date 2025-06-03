@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
-using IntroSE.Kanban.Backend.BusinessLayer.User;
 using IntroSE.Kanban.Backend.DataAccessLayer;
 using log4net;
 
@@ -39,8 +38,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             this.authFac = authFac;
             nextID = 0;
             Log.Info("BoardFacade created successfully.");
-            //LoadAllBoards();
-            //Log.Info("All boards loaded from the database.");
         }
 
         private void UserExceptionCheck(long uid)
@@ -453,6 +450,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             GetBoard(assignerID, bid).AssignTask(assignerID, assigneeId, tid);
         }
 
+        /// <summary>
+        /// Loads all boards from the database into the in‑memory representation.
+        /// </summary>
         public void LoadAllBoards()
         {
             Log.Info("Loading all boards from the database.");
@@ -461,18 +461,28 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 BoardBL ret = new BoardBL(board);
                 ret.LoadAllTasks();
                 boards[board.Id] = ret;
-                
-                foreach (BoardMemberDAL member in dtoBoardMember.SelectAllInBoard(board.Id))
-                {
-                    if (!userBoards.ContainsKey(member.UserId))
-                    {
-                        userBoards[member.UserId] = new List<long>();
-                    }
-                    userBoards[member.UserId].Add(board.Id);
-                    boards[board.Id].Members.Add(member.UserId);
-                }
+                LoadBoardMembers(board.Id);
             }
             Log.Info("All boards loaded successfully.");
+        }
+
+        /// <summary>
+        /// private function
+        /// Loads all members of a specific board into the in‑memory representation.
+        /// </summary>
+        /// <param name="boardId"></param>
+        private void LoadBoardMembers(long boardId)
+        {
+            foreach (BoardMemberDAL member in dtoBoardMember.SelectAllInBoard(boardId))
+            {
+                if (!userBoards.ContainsKey(member.UserId))
+                {
+                    userBoards[member.UserId] = new List<long>();
+                }
+                userBoards[member.UserId].Add(boardId);
+                boards[boardId].Members.Add(member.UserId);
+            }
+
         }
     }
 }

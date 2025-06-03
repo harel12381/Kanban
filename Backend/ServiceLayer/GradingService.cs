@@ -769,21 +769,9 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         ///<returns>An empty response, unless an error occurs (see <see cref="GradingService"/>)</returns>		 
         public string DeleteData()
         {
-            BoardController boardController = new BoardController();
-            BoardMemberController boardMemberController = new BoardMemberController();
-            TaskController taskController = new TaskController();
-            UserController userController = new UserController();
-            ColumnController columnController = new ColumnController();
-            TaskColumnController taskColumnController = new TaskColumnController();
-
             try
             {
-                boardController.DeletAllData();
-                boardMemberController.DeletAllData();
-                taskController.DeletAllData();
-                userController.DeletAllData();
-                columnController.DeletAllData();
-                taskColumnController.DeletAllData();
+                sv.DeleteData();
             }
             catch (Exception e)
             {
