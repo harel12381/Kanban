@@ -71,20 +71,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <exception cref="InvalidOperationException"></exception>
         public void DeleteData()
         {
-            BoardController boardController = new BoardController();
-            BoardMemberController boardMemberController = new BoardMemberController();
-            TaskController taskController = new TaskController();
-            UserController userController = new UserController();
-            ColumnController columnController = new ColumnController();
-            TaskColumnController taskColumnController = new TaskColumnController();
             try
             {
-                boardController.DeletAllData();
-                boardMemberController.DeletAllData();
-                taskController.DeletAllData();
-                userController.DeletAllData();
-                columnController.DeletAllData();
-                taskColumnController.DeletAllData();
+                userFacade.DeleteData();
+                boardFacade.DeleteData();
             }
             
             catch (Exception ex)
