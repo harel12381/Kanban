@@ -71,8 +71,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
                 columns[i] = new ColumnBL(dto.Columns[i]);
             Log.Info($"Board with name {name} and id {boardID} loaded successfully.");
-
-            LoadAllTasks();
         }
 
         /// <summary>
@@ -154,6 +152,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
         }
 
+        /// <summary>
+        /// Loads all tasks from the database and distributes them into the appropriate columns.
+        /// </summary>
         public void LoadAllTasks()
         {
             Log.Info($"Loading all tasks for board {Name} id {Id}.");
