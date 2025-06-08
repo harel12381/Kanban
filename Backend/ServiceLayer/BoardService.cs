@@ -250,8 +250,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             long[] boardIDs;
             try
             {
-                Dictionary<long, BoardBL> dict = boards.ListBoards(uid);
-                boardIDs = dict.Keys.ToArray();
+                boardIDs = boards.GetUserBoardsIds(uid);
             }
             catch (Exception e)
             {
