@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Backend", "Backend\Backend.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BackendTests", "BackendTests\BackendTests.csproj", "{AE8D4869-CD4F-46F6-AB79-4AF867441349}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Frontend", "Frontend\Frontend.csproj", "{CD6E8FCD-7ECC-43A0-B3E7-5FA2F9E98447}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BackendUnitTests", "BackendUnitTests\BackendUnitTests.csproj", "{A6561943-238E-4B81-B3B8-281D9960E039}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +25,14 @@ Global
 		{AE8D4869-CD4F-46F6-AB79-4AF867441349}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AE8D4869-CD4F-46F6-AB79-4AF867441349}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AE8D4869-CD4F-46F6-AB79-4AF867441349}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD6E8FCD-7ECC-43A0-B3E7-5FA2F9E98447}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD6E8FCD-7ECC-43A0-B3E7-5FA2F9E98447}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD6E8FCD-7ECC-43A0-B3E7-5FA2F9E98447}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD6E8FCD-7ECC-43A0-B3E7-5FA2F9E98447}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6561943-238E-4B81-B3B8-281D9960E039}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6561943-238E-4B81-B3B8-281D9960E039}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6561943-238E-4B81-B3B8-281D9960E039}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6561943-238E-4B81-B3B8-281D9960E039}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
