@@ -77,6 +77,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
         /// <exception cref="InvalidOperationException">Thrown when the user is not currently logged‑in.</exception>
         public void Logout(long userId)
         {
+            if (!userStatus.ContainsKey(userId)) // userId is not in the system
+            {
+                Log.Error($"Critical error: Attempt to log out a user {userId} who does not exist in the system.");
+                throw new InvalidOperationException("User does not exist in the system.");
+            }
             Log.Info($"Attempting logout for user {userId}.");
             if (!userStatus[userId]) // user is NOT logged in 
             {
@@ -85,6 +90,28 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting
             }
             userStatus[userId] = false;
             Log.Info($"User {userId} logged out successfully.");
+        }
+
+        public void AddUser(long userId)
+        {
+            Log.Info($"Adding user {userId} to the authentication registry.");
+            if (userStatus.ContainsKey(userId))
+            {
+                Log.Error($"Critical error: Attempt to add an already existing user {userId}.");
+                throw new InvalidOperationException("User already exists in the system.");
+            }
+            userStatus[userId] = false; // default status is logged out
+            Log.Info($"User {userId} added successfully.");
+        }
+
+        /// <summary>
+        /// Deletes all user data from the authentication registry.
+        /// </summary>
+        public void DeleteData()
+        {
+            Log.Info("Deleting all user data.");
+            userStatus.Clear();
+            Log.Info("All user data deleted successfully.");
         }
     }
 }
