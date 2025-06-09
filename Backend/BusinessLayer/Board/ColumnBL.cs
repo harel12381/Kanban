@@ -82,7 +82,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new InvalidOperationException($"The limit must be {UNLIMITED} for unlimited tasks or more. The provided limit it: {limit}");
                 }
               
-                if (value < tasks.Count && value != UNLIMITED)
+                else if (value < tasks.Count && value != UNLIMITED)
                 {
                     Log.Error($"Critical error: Setting column limit failed in column {title}, limit {limit} is less than the current number of tasks.");
                     throw new InvalidOperationException($"Cannot set limit to {value} because the column already contains {tasks.Count} tasks.");

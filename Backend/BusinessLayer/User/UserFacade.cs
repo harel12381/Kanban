@@ -167,10 +167,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             {
                 UserBL userBL = new UserBL(userDAL);
                 users[userBL.Email] = userBL;
+                authFacade.AddUser(userBL.Id);
                 if (userBL.Id >= nextID)
                     nextID = userBL.Id + 1;
             }
             Log.Info($"Loaded {users.Count} users from the database.");
+        }
+
+        /// <summary>
+        /// Deletes all user data from the in‑memory registry and clears the authentication state.
+        /// </summary>
+        public void DeleteData()
+        {
+            Log.Info("Deleting all user data from the in-memory registry.");
+            users.Clear();
+            nextID = 0;
+            authFacade.DeleteData();
+            controller.DeleteAllData(); // Clear the database aswell
+            Log.Info("All user data deleted successfully.");
         }
     }
 }

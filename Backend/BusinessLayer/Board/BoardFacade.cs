@@ -69,7 +69,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Info($"User with id {uid} adding board for the first time, did not have boardID list - created a new one.");
                 userBoards[uid] = new List<long>();
             }
-            else 
+            else
                 foreach (long boardId in userBoards[uid])
                     if (boards[boardId].Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                     {
@@ -149,11 +149,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public long GetBoardId(string name)
         {
             foreach (long board in boards.Keys)
-            if (boards[board].Name == name)
-            {
-                Log.Info($"{board} of the board with name {name}.");
-                return board;
-            }
+                if (boards[board].Name == name)
+                {
+                    Log.Info($"{board} of the board with name {name}.");
+                    return board;
+                }
 
             Log.Error($"there is no board with name {name}.");
             throw new InvalidOperationException($"there is no board with name {name}.");
@@ -316,7 +316,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
             boards[bid].JoinBoard(uid);
             userBoards[uid].Add(bid);
-            dtoBoardMember.Insert(new BoardMemberDAL(bid,uid));
+            dtoBoardMember.Insert(new BoardMemberDAL(bid, uid));
             Log.Info($"User with id {uid} joined board with id {bid}.");
         }
 
@@ -359,11 +359,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <exception cref="InvalidOperationException"></exception>
         public long[] GetUserBoardsIds(long uid)
         {
-            UserExceptionCheck(uid);
             if (!userBoards.ContainsKey(uid))
             {
                 Log.Error($"Critical error: User with id {uid} does not have any boards.");
-                throw new InvalidOperationException("User does not have any boards");
+                return new long[0]; // Return an empty array if the user has no boards
             }
             long[] boardIds = userBoards[uid].ToArray();
             Log.Info($"User with id {uid} retrieved their board IDs.");
@@ -435,6 +434,28 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 userBoards[member.UserId].Add(boardId);
                 boards[boardId].Members.Add(member.UserId);
             }
+
+        }
+
+        /// <summary>
+        /// Deletes all boards and their associated data from the database and in‑memory representation.
+        /// </summary>
+        public void DeleteData()
+        {
+            TaskController taskController = new TaskController();
+            ColumnController columnController = new ColumnController();
+            TaskColumnController taskColumnController = new TaskColumnController();
+
+            Log.Info("Deleting all boards from the database.");
+            boards.Clear();
+            userBoards.Clear();
+            nextID = 0;
+            dtoBoard.DeleteAllData();
+            dtoBoardMember.DeleteAllData();
+            taskController.DeleteAllData();
+            columnController.DeleteAllData();
+            taskColumnController.DeleteAllData();
+            Log.Info("All boards deleted successfully.");
 
         }
     }
