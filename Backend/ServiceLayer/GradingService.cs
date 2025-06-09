@@ -173,7 +173,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
             }
 
-            return JsonSerializer.Serialize(new Response<object>(boardService.GetLimitCol(res.ReturnValue, res2.ReturnValue, columnOrdinal)));
+            return boardService.GetLimitCol(res.ReturnValue, res2.ReturnValue, columnOrdinal);
         }
 
 
@@ -609,7 +609,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
 
             string jsonRes2 = boardService.GetUserBoards(res.ReturnValue);
-            Response<List<long>> res2 = JsonSerializer.Deserialize<Response<List<long>>>(jsonRes2);
+            Response<long[]> res2 = JsonSerializer.Deserialize<Response<long[]>>(jsonRes2);
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -619,8 +619,8 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>("There was an error in getting user boards"));
             }
 
-            List<long> boardIds = res2.ReturnValue;
-            return JsonSerializer.Serialize(new Response<object>(boardIds.ToArray()));
+            long[] boardIds = res2.ReturnValue;
+            return JsonSerializer.Serialize(new Response<object>(boardIds));
         }
 
         /// <summary>		 
