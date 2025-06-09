@@ -359,7 +359,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </exception>
         public void SetColLimit(long userID, int col, int lim)
         {
-            CheckMember(userID);
+            if (OwnerID != userID)
+            {
+                Log.Error($"Critical error: User {userID} attempted to set column limit in board {Name} id {Id} without being the owner.");
+                throw new InvalidOperationException("User is not the owner of this board");
+            }
 
             if (col > DONE_COLUMN || col < BACKLOG_COLUMN)
             {
