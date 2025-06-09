@@ -125,25 +125,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <summary>
         /// Retrieves a specific board.
         /// </summary>
-        /// <param name="uid">User identifier (must be logged‑in).</param>
-        /// <param name="bid">Board identifier.</param>
-        /// <returns>The requested <see cref="BoardBL"/>.</returns>
-        /// <exception cref="InvalidOperationException">Board not found or user not logged‑in.</exception>
-        public BoardBL GetBoard(long uid, long bid)
-        {
-            UserExceptionCheck(uid); // only check if user is logged in
-            if (!boards.ContainsKey(bid))
-            {
-                Log.Error($"Critical error: there is no such board with Id {bid}.");
-                throw new InvalidOperationException($"there is no such board with Id{bid}");
-            }
-            Log.Info($"User with id {uid} got board with id {bid}.");
-            return boards[bid];
-        }
-
-        /// <summary>
-        /// Retrieves a specific board.
-        /// </summary>
         /// <param name="bid">Board identifier.</param>
         /// <returns>The requested <see cref="BoardBL"/>.</returns>
         /// <exception cref="InvalidOperationException">Board not found or user not logged‑in.</exception>
@@ -156,34 +137,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             }
             Log.Info($"got board with id {bid}.");
             return boards[bid];
-        }
-
-
-        /// <summary>
-        /// Looks up a board ID by its name for a particular user.
-        /// </summary>
-        /// <param name="userID">User identifier (must be logged‑in).</param>
-        /// <param name="name">Board name.</param>
-        /// <returns>The board's unique identifier.</returns>
-        /// <exception cref="InvalidOperationException">No board with that name exists.</exception>
-        public long GetBoardId(long userID, string name)
-        {
-            UserExceptionCheck(userID);
-            if (!userBoards.ContainsKey(userID))
-            {
-                Log.Error($"Critical error: User with id {userID} does not have any boards.");
-                throw new InvalidOperationException("User does not have any boards");
-            }
-            else 
-                foreach (long boardId in userBoards[userID])
-                    if (boards[boardId].Name == name)
-                    {
-                        Log.Info($"User with id {userID} got the ID {boardId} of the board with name {name}.");
-                        return boardId;
-                    }
-
-            Log.Error($"Critical error: User with id {userID} does not have board with name {name}.");
-            throw new InvalidOperationException("User does not have such board");
         }
 
 
@@ -217,7 +170,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The created <see cref="TaskBL"/>.</returns>
         public TaskBL AddTask(long uid, long bid, String title, String desc, DateTime dueDate)
         {
-            return GetBoard(uid, bid).AddTask(uid, title, desc, dueDate);
+            return GetBoard(bid).AddTask(uid, title, desc, dueDate);
         }
 
         /// <summary>
@@ -228,7 +181,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">Task identifier.</param>
         public void DelTask(long uid, long bid, long tid)
         {
-            GetBoard(uid, bid).DelTask(uid, tid);
+            GetBoard(bid).DelTask(uid, tid);
         }
 
         /// <summary>
@@ -243,7 +196,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The updated <see cref="TaskBL"/>.</returns>
         public TaskBL EditTask(long uid, long bid, long tid, DateTime dueDate, String title, String desc)
         {
-            return GetBoard(uid, bid).EditTask(uid, tid, dueDate, title, desc);
+            return GetBoard(bid).EditTask(uid, tid, dueDate, title, desc);
         }
 
         /// <summary>
@@ -254,7 +207,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">Task identifier.</param>
         public void ProgressTask(long uid, long bid, long tid)
         {
-            GetBoard(uid, bid).ProgressTask(uid, tid);
+            GetBoard(bid).ProgressTask(uid, tid);
         }
 
 
@@ -267,7 +220,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>The requested <see cref="TaskBL"/>.</returns>
         public TaskBL GetTask(long uid, long bid, long tid)
         {
-            return GetBoard(uid, bid).GetTask(uid, tid);
+            return GetBoard(bid).GetTask(uid, tid);
         }
 
         /// <summary>
@@ -278,7 +231,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="col">Column ordinal (0‑2).</param>
         public int GetColLimit(long uid, long bid, int col)
         {
-            return GetBoard(uid,bid).GetColLimit(uid, col);
+            return GetBoard(bid).GetColLimit(uid, col);
         }
 
 
@@ -291,7 +244,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="limit">New limit (‑1 for unlimited).</param>
         public void SetColLimit(long uid, long bid, int col, int limit)
         {
-            GetBoard(uid, bid).SetColLimit(uid, col, limit);
+            GetBoard(bid).SetColLimit(uid, col, limit);
         }
 
         /// <summary>
@@ -321,7 +274,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns>Dictionary mapping task IDs to tasks.</returns>
         public Dictionary<long, TaskBL> ListBoardCol(long uid, long bid, int col)
         {
-            return GetBoard(uid, bid).ListBoardCol(uid, col);
+            return GetBoard(bid).ListBoardCol(uid, col);
         }
 
         /// <summary>
@@ -447,7 +400,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="tid">the Task Id</param>
         public void AssignTask(long assignerID, long assigneeId, long bid, long tid)
         {
-            GetBoard(assignerID, bid).AssignTask(assignerID, assigneeId, tid);
+            GetBoard(bid).AssignTask(assignerID, assigneeId, tid);
         }
 
         /// <summary>
