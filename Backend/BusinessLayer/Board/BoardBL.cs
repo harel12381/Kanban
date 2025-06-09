@@ -444,6 +444,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </exception>
         public void TransferBoard(long ownerID, long newOwnerID)
         {
+            if (ownerID != this.ownerID)
+            {
+                Log.Error($"Critical error: User {ownerID} attempted to transfer ownership of board {Name} id {Id} without being the owner.");
+                throw new InvalidOperationException("Only the owner can transfer ownership of the board.");
+            }
+
             if (!members.Contains(newOwnerID) || !members.Contains(ownerID))
             {
                 Log.Error($"Critical error: User {newOwnerID} is not a member of board {Name} id {Id}.");
