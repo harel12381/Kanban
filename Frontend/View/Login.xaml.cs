@@ -29,11 +29,20 @@ namespace Frontend.View
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-
+            Object? user = loginVM.Login();
+            if (user != null)
+            {
+                // Open the next window and close this one
+            }
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
+            Object? user = loginVM.Register();
+            if (user != null)
+            {
+                // Open the next window and close this one
+            }
 
         }
     }
