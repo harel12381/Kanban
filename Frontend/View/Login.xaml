@@ -50,10 +50,10 @@
                 <TextBox x:Name="EmailTextBox" Grid.Row="0" Margin="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
                      Style="{StaticResource MaterialDesignFloatingHintTextBox}"
                      materialDesign:HintAssist.Hint="Email"/>
-            <PasswordBox x:Name="FloatingPasswordBox" Grid.Row="1" Margin="10"
-                materialDesign:HintAssist.Hint="Password"
-                materialDesign:TextFieldAssist.UnderlineBrush="Black"
-                Style="{StaticResource MaterialDesignFloatingHintPasswordBox}" />
+                <PasswordBox x:Name="FloatingPasswordBox" Grid.Row="1" Margin="10"
+                    materialDesign:HintAssist.Hint="Password"
+                    materialDesign:TextFieldAssist.UnderlineBrush="Black"
+                    Style="{StaticResource MaterialDesignFloatingHintPasswordBox}" />
             </Grid>
 
 

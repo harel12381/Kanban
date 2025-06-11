@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Frontend.ViewModel;
 
 namespace Frontend.View
 {
@@ -19,14 +20,12 @@ namespace Frontend.View
     /// </summary>
     public partial class Login : Window
     {
+        private LoginVM loginVM;    
         public Login()
         {
             InitializeComponent();
+            this.DataContext = loginVM = new LoginVM();
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
     }
 }
