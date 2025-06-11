@@ -27,5 +27,14 @@ namespace Frontend.View
             this.DataContext = loginVM = new LoginVM();
         }
 
+        private void LoginButton_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }
