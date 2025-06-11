@@ -11,6 +11,15 @@ namespace Frontend.ViewModel
         private string email;
         private string password;
         private string errorMessage;
+        
+        
+        public LoginVM()
+        {
+            email = string.Empty;
+            password = string.Empty;
+            errorMessage = string.Empty;
+        }
+
         /// <summary>
         /// Represents the email address of the user trying to log in.
         /// </summary>
@@ -46,6 +55,48 @@ namespace Frontend.ViewModel
             {
                 errorMessage = value;
                 RaisePropertyChanged("ErrorMessage");
+            }
+        }
+
+        /// <summary>
+        /// Attempts to log in the user with the provided email and password.
+        /// </summary>
+        /// <returns></returns>
+        public Object? Login()
+        {
+            if(string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password))
+            {
+                ErrorMessage = "Email or password cannot be empty.";
+                return null;
+            }
+            try
+            {
+                //Add logic for controller to log in and return a UserModel object
+                return null;
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                return null;
+            }
+        }
+
+        public Object? Register()
+        {
+            if (string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password))
+            {
+                ErrorMessage = "Email or password cannot be empty.";
+                return null;
+            }
+            try
+            {
+                //Add logic for controller to register and return a UserModel object
+                return null;
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                return null;
             }
         }
     }
