@@ -49,15 +49,20 @@
                 </Grid.RowDefinitions>
                 <TextBox x:Name="EmailTextBox" Grid.Row="0" Margin="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
                      Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                     materialDesign:HintAssist.Hint="Email"/>
+                         Text="{Binding Path=Email, Mode=OneWayToSource}">
+                    <materialDesign:HintAssist.Hint>
+                        <StackPanel Margin="-2,0,0,0" Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Account"/>
+                            <TextBlock Text="Email"/>
+                        </StackPanel>
+                    </materialDesign:HintAssist.Hint>
+                </TextBox>
                 <PasswordBox x:Name="FloatingPasswordBox" Grid.Row="1" Margin="10"
                     materialDesign:HintAssist.Hint="Password"
                     materialDesign:TextFieldAssist.UnderlineBrush="Black"
-                    Style="{StaticResource MaterialDesignFloatingHintPasswordBox}" />
+                    materialDesign:TextFieldAssist.HasClearButton="True"
+                    Style="{StaticResource MaterialDesignFloatingHintRevealPasswordBox}" />
             </Grid>
-
-
-
             <Button x:Name="LoginButton" Width="100" Grid.Row="3" Grid.Column="1" Content="Login" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" />
             <Button x:Name="RegisterButton" Width="100" Grid.Row="3" Grid.Column="1"  Content="Register" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10" />
         </Grid>
