@@ -10,10 +10,5 @@ namespace Frontend.View
             InitializeComponent();
             DataContext = new BoardListVM(userEmail);
         }
-
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
     }
 }
