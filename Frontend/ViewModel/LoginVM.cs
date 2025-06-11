@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Frontend.Model;
 
 namespace Frontend.ViewModel
 {
@@ -62,7 +63,7 @@ namespace Frontend.ViewModel
         /// Attempts to log in the user with the provided email and password.
         /// </summary>
         /// <returns></returns>
-        public Object? Login()
+        public UserModel? Login()
         {
             if(string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password))
             {
@@ -81,7 +82,7 @@ namespace Frontend.ViewModel
             }
         }
 
-        public Object? Register()
+        public UserModel? Register()
         {
             if (string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password))
             {
