@@ -57,6 +57,7 @@ namespace Frontend.ViewModel
             set
             {
                 errorMessage = value;
+                Password = String.Empty;
                 RaisePropertyChanged("ErrorMessage");
             }
         }
