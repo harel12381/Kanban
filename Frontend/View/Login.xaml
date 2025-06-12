@@ -66,5 +66,6 @@
             <Button x:Name="LoginButton" Width="100" Grid.Row="3" Grid.Column="1" Content="Login" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" />
             <Button x:Name="RegisterButton" Width="100" Grid.Row="3" Grid.Column="1"  Content="Register" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10" />
         </Grid>
+        <Label Grid.Row="2" Grid.Column="1" Content="{Binding Path=ErrorMessage, Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="Red"/>
     </Grid>
 </Window>

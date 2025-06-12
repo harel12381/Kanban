@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using Frontend.Model;
 using Frontend.ViewModel;
 
 namespace Frontend.View
@@ -27,5 +28,29 @@ namespace Frontend.View
             this.DataContext = loginVM = new LoginVM();
         }
 
+        private void LoginButton_Click(object sender, RoutedEventArgs e)
+        {
+            UserModel? user = loginVM.Login();
+            if (user != null)
+            {
+                // Open the next window and close this one
+                /* NewWindow.Show();
+                 * this.Close();
+                 */
+            }
+        }
+
+        private void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            UserModel? user = loginVM.Register();
+            if (user != null)
+            {
+                // Open the next window and close this one
+                /* NewWindow.Show();
+                 * this.Close(); */
+
+            }
+
+        }
     }
 }
