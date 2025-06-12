@@ -11,8 +11,8 @@ namespace Frontend.Controllers
     {
         public static ControllerFactory Instance { get; } = new ControllerFactory();
 
-        private readonly UserController userController;
-        //private readonly BoardController boardController;
+        public readonly UserController userController;
+        //public readonly BoardController boardController;
         private ControllerFactory() 
         { 
             ServiceFactory sv = new ServiceFactory();
