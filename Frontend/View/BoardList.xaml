@@ -4,6 +4,10 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="BoardList" Height="450" Width="800"
         Background="{DynamicResource MaterialDesignPaper}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,33 +17,78 @@
 
         <TextBlock Text="{Binding GreetingMessage}"
                    FontSize="20" FontWeight="Bold"
-                   Margin="0,0,0,12" Grid.Row="0"/>
+                   Margin="0,0,0,12"
+                   Grid.Row="0"/>
 
         <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Right"
-                    Margin="0,0,0,12" Grid.Row="1">
+                    Margin="0,0,0,12"
+                    Grid.Row="1">
             <Button Content="Create Board"
-                    Command="{Binding CreateBoardCommand}"
-                    Style="{StaticResource MaterialDesignRaisedButton}" Click="Button_Click"/>
+                    Command="{Binding OpenCreateDialogCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"/>
         </StackPanel>
 
-        <ListView Grid.Row="2" ItemsSource="{Binding Boards}">
+        <ListView Grid.Row="2"
+                  ItemsSource="{Binding Boards}"
+                  VirtualizingStackPanel.IsVirtualizing="True"
+                  VirtualizingStackPanel.VirtualizationMode="Recycling">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <materialDesign:Card Margin="0,0,0,12" Padding="12">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Left">
-                                <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16"/>
                                 <TextBlock Text="{Binding Owner}" Foreground="Gray"/>
                             </StackPanel>
                             <Button Content="Delete"
                                     Command="{Binding DataContext.DeleteBoardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     CommandParameter="{Binding}"
-                                    Style="{StaticResource MaterialDesignFlatButton}" Foreground="Red"/>
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    Foreground="Red"/>
                         </DockPanel>
                     </materialDesign:Card>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
+
+        <Border Background="#80000000"
+                Visibility="{Binding IsDialogOpen, Converter={StaticResource BoolToVis}}"
+                Grid.RowSpan="3">
+            <Grid HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Width="300"
+                  Padding="16"
+                  Background="White"
+                  CornerRadius="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Enter Board Name:" FontWeight="Bold" Grid.Row="0"/>
+                <TextBox Text="{Binding NewBoardName, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,8,0,0"
+                         Grid.Row="1"/>
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="Red"
+                           FontSize="12"
+                           Margin="0,4,0,0"
+                           Grid.Row="2"/>
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,12,0,0"
+                            Grid.Row="3">
+                    <Button Content="Cancel" Command="{Binding CancelCreateCommand}"/>
+                    <Button Content="OK"
+                            Command="{Binding ConfirmCreateCommand}"
+                            IsEnabled="{Binding IsCreateEnabled}"
+                            Margin="8,0,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>
