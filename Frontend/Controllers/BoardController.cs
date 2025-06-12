@@ -29,9 +29,8 @@ namespace Frontend.Controllers
         /// </summary>
         /// <param name="user">The current user.</param>
         /// <returns>A list of board models.</returns>
-        public List<BoardListModel> GetBoards(UserModel user)
+        public List<BoardModel> GetBoards(UserModel user)
         {
-            // Get the list of board IDs the user is part of.
             string jsonResponse = _boardService.GetUserBoards(user.id);
             Response<long[]> response = JsonSerializer.Deserialize<Response<long[]>>(jsonResponse);
             if (response.ErrorMessage == null)
@@ -39,22 +38,19 @@ namespace Frontend.Controllers
                 throw new Exception(response.ErrorMessage);
             }
 
-            var boards = new List<BoardListModel>();
+            var boards = new List<BoardModel>();
             if (response.ReturnValue != null)
             {
-                // For each board ID, get the full board details.
                 foreach (var boardId in response.ReturnValue)
                 {
                     string boardJsonResponse = _boardService.GetBoard(boardId);
                     Response<BoardSL> boardResponse = JsonSerializer.Deserialize<Response<BoardSL>>(boardJsonResponse);
                     if (boardResponse.ErrorMessage == null || boardResponse.ReturnValue == null)
                     {
-                        // Skip any boards that couldn't be loaded.
                         continue;
                     }
                     var boardSL = boardResponse.ReturnValue;
-                    // Create a frontend model, passing the current user's ID to determine ownership.
-                    boards.Add(new BoardListModel(boardSL, user.id));
+                    boards.Add(new BoardModel(boardSL, user.id));
                 }
             }
             return boards;
@@ -66,7 +62,7 @@ namespace Frontend.Controllers
         /// <param name="user">The current user.</param>
         /// <param name="name">The name of the new board.</param>
         /// <returns>The newly created board model.</returns>
-        public BoardListModel CreateBoard(UserModel user, string name)
+        public BoardModel CreateBoard(UserModel user, string name)
         {
             string jsonResponse = _boardService.AddBoard(user.id, name);
             Response<BoardSL> response = JsonSerializer.Deserialize<Response<BoardSL>>(jsonResponse);
@@ -76,8 +72,7 @@ namespace Frontend.Controllers
                 throw new Exception(response.ErrorMessage ?? "Failed to create board.");
             }
 
-            // Return a new model, setting its ownership based on the current user.
-            return new BoardListModel(response.ReturnValue, user.id);
+            return new BoardModel(response.ReturnValue, user.id);
         }
 
         /// <summary>

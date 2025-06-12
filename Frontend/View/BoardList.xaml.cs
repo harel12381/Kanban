@@ -8,17 +8,16 @@ namespace Frontend.View
     /// Interaction logic for BoardListView.xaml.
     /// The class was renamed to BoardListView to resolve a compilation error.
     /// </summary>
-    public partial class BoardListView : Window
+    public partial class BoardList : Window
     {
-        public BoardListView()
+        public BoardList()
         {
             InitializeComponent();
         }
 
-        internal BoardListView(UserModel user)
+        internal BoardList(UserModel user)
         {
             InitializeComponent();
-            // The DataContext is set to the ViewModel, which drives the view's logic.
             DataContext = new BoardListVM(user);
         }
     }

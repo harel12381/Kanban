@@ -16,8 +16,8 @@ namespace Frontend.ViewModel
         private readonly BoardController _controller = ControllerFactory.Instance.boardController;
         private readonly UserModel _currentUser;
 
-        private ObservableCollection<BoardListModel> _boards = new();
-        public ObservableCollection<BoardListModel> Boards
+        private ObservableCollection<BoardModel> _boards = new();
+        public ObservableCollection<BoardModel> Boards
         {
             get => _boards;
             set { _boards = value; RaisePropertyChanged(nameof(Boards)); }
@@ -66,7 +66,7 @@ namespace Frontend.ViewModel
             OpenCreateDialogCommand = new RelayCommand(_ => OpenDialog());
             CancelCreateCommand = new RelayCommand(_ => CloseDialog());
             ConfirmCreateCommand = new RelayCommand(_ => ConfirmCreate(), _ => IsCreateEnabled);
-            DeleteBoardCommand = new RelayCommand(param => DeleteBoard(param as BoardListModel));
+            DeleteBoardCommand = new RelayCommand(param => DeleteBoard(param as BoardModel));
 
             LoadBoards();
         }
@@ -85,7 +85,7 @@ namespace Frontend.ViewModel
             try
             {
                 var list = _controller.GetBoards(_currentUser);
-                Boards = new ObservableCollection<BoardListModel>(list);
+                Boards = new ObservableCollection<BoardModel>(list);
             }
             catch (Exception ex)
             {
@@ -132,11 +132,10 @@ namespace Frontend.ViewModel
         /// <summary>
         /// Handles the logic to delete a selected board.
         /// </summary>
-        private void DeleteBoard(BoardListModel board)
+        private void DeleteBoard(BoardModel board)
         {
             if (board == null) return;
 
-            // Final check to ensure only the owner can delete the board.
             if (!board.IsOwner)
             {
                 MessageBox.Show("You can only delete boards that you own.", "Permission Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
