@@ -1,72 +1,54 @@
 ﻿using System;
 using System.Collections.ObjectModel;
-using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 using Frontend.Controllers;
+using Frontend.Model;
 using Frontend.Models;
 
 namespace Frontend.ViewModel
 {
+    /// <summary>
+    /// ViewModel for the BoardList view. Handles the UI logic and data binding for the board list.
+    /// </summary>
     class BoardListVM : Notifiable
     {
-        private readonly BoardController controller = new BoardController();
-        private readonly string currentUser;
+        private readonly BoardController _controller = ControllerFactory.Instance.boardController;
+        private readonly UserModel _currentUser;
 
-        private ObservableCollection<BoardListModel> boards = new();
-        private string greetingMessage;
-        private bool isDialogOpen;
-        private string newBoardName = string.Empty;
-        private string errorMessage = string.Empty;
-
-        public ObservableCollection<BoardListModel> Boards
+        private ObservableCollection<BoardModel> _boards = new();
+        public ObservableCollection<BoardModel> Boards
         {
-            get => boards;
-            set
-            {
-                boards = value;
-                RaisePropertyChanged(nameof(Boards));
-            }
+            get => _boards;
+            set { _boards = value; RaisePropertyChanged(nameof(Boards)); }
         }
 
+        private string _greetingMessage;
         public string GreetingMessage
         {
-            get => greetingMessage;
-            set
-            {
-                greetingMessage = value;
-                RaisePropertyChanged(nameof(GreetingMessage));
-            }
+            get => _greetingMessage;
+            set { _greetingMessage = value; RaisePropertyChanged(nameof(GreetingMessage)); }
         }
 
+        private bool _isDialogOpen = false;
         public bool IsDialogOpen
         {
-            get => isDialogOpen;
-            set
-            {
-                isDialogOpen = value;
-                RaisePropertyChanged(nameof(IsDialogOpen));
-            }
+            get => _isDialogOpen;
+            set { _isDialogOpen = value; RaisePropertyChanged(nameof(IsDialogOpen)); }
         }
 
+        private string _newBoardName = string.Empty;
         public string NewBoardName
         {
-            get => newBoardName;
-            set
-            {
-                newBoardName = value;
-                RaisePropertyChanged(nameof(NewBoardName));
-                RaisePropertyChanged(nameof(IsCreateEnabled));
-            }
+            get => _newBoardName;
+            set { _newBoardName = value; RaisePropertyChanged(nameof(NewBoardName)); RaisePropertyChanged(nameof(IsCreateEnabled)); }
         }
 
+        private string _errorMessage = string.Empty;
         public string ErrorMessage
         {
-            get => errorMessage;
-            set
-            {
-                errorMessage = value;
-                RaisePropertyChanged(nameof(ErrorMessage));
-            }
+            get => _errorMessage;
+            set { _errorMessage = value; RaisePropertyChanged(nameof(ErrorMessage)); }
         }
 
         public bool IsCreateEnabled => !string.IsNullOrWhiteSpace(NewBoardName);
@@ -76,15 +58,15 @@ namespace Frontend.ViewModel
         public ICommand ConfirmCreateCommand { get; }
         public ICommand DeleteBoardCommand { get; }
 
-        public BoardListVM(string userEmail)
+        public BoardListVM(UserModel user)
         {
-            currentUser = userEmail;
-            GreetingMessage = $"Hello {GetUserName(userEmail)}";
+            _currentUser = user;
+            GreetingMessage = $"Hello {GetUserName(user.Email)}";
 
             OpenCreateDialogCommand = new RelayCommand(_ => OpenDialog());
             CancelCreateCommand = new RelayCommand(_ => CloseDialog());
             ConfirmCreateCommand = new RelayCommand(_ => ConfirmCreate(), _ => IsCreateEnabled);
-            DeleteBoardCommand = new RelayCommand(param => DeleteBoard(param as BoardListModel));
+            DeleteBoardCommand = new RelayCommand(param => DeleteBoard(param as BoardModel));
 
             LoadBoards();
         }
@@ -95,10 +77,20 @@ namespace Frontend.ViewModel
             return at >= 0 ? email[..at] : email;
         }
 
+        /// <summary>
+        /// Loads the user's boards from the backend.
+        /// </summary>
         private void LoadBoards()
         {
-            var list = controller.GetBoards(currentUser);
-            Boards = new ObservableCollection<BoardListModel>(list);
+            try
+            {
+                var list = _controller.GetBoards(_currentUser);
+                Boards = new ObservableCollection<BoardModel>(list);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to load boards: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void OpenDialog()
@@ -114,6 +106,9 @@ namespace Frontend.ViewModel
             IsDialogOpen = false;
         }
 
+        /// <summary>
+        /// Handles the logic to confirm and create a new board.
+        /// </summary>
         private void ConfirmCreate()
         {
             if (string.IsNullOrWhiteSpace(NewBoardName))
@@ -124,7 +119,7 @@ namespace Frontend.ViewModel
 
             try
             {
-                var board = controller.CreateBoard(currentUser, NewBoardName);
+                var board = _controller.CreateBoard(_currentUser, NewBoardName);
                 Boards.Add(board);
                 CloseDialog();
             }
@@ -134,34 +129,59 @@ namespace Frontend.ViewModel
             }
         }
 
-        private void DeleteBoard(BoardListModel board)
+        /// <summary>
+        /// Handles the logic to delete a selected board.
+        /// </summary>
+        private void DeleteBoard(BoardModel board)
         {
             if (board == null) return;
-            controller.DeleteBoard(currentUser, board.Id);
-            Boards.Remove(board);
+
+            if (!board.IsOwner)
+            {
+                MessageBox.Show("You can only delete boards that you own.", "Permission Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                var result = MessageBox.Show($"Are you sure you want to delete the board '{board.Name}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (result == MessageBoxResult.Yes)
+                {
+                    _controller.DeleteBoard(_currentUser, board.Id);
+                    Boards.Remove(board);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to delete board: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
-
-    /// <summary>
-    /// Simple ICommand implementation for MVVM.
-    /// </summary>
     public class RelayCommand : ICommand
     {
-        private readonly Action<object?> execute;
-        private readonly Func<object?, bool>? canExecute;
+        private readonly Action<object> _execute;
+        private readonly Func<object, bool> _canExecute;
 
-        public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null)
+        public RelayCommand(Action<object> execute, Func<object, bool> canExecute = null)
         {
-            this.execute = execute ?? throw new ArgumentNullException(nameof(execute));
-            this.canExecute = canExecute;
+            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+            _canExecute = canExecute;
         }
 
-        public bool CanExecute(object? parameter) => canExecute?.Invoke(parameter) ?? true;
-        public void Execute(object? parameter) => execute(parameter);
-        public event EventHandler? CanExecuteChanged
+        public bool CanExecute(object parameter)
         {
-            add => CommandManager.RequerySuggested += value;
-            remove => CommandManager.RequerySuggested -= value;
+            return _canExecute == null || _canExecute(parameter);
+        }
+
+        public void Execute(object parameter)
+        {
+            _execute(parameter);
+        }
+
+        public event EventHandler CanExecuteChanged
+        {
+            add { CommandManager.RequerySuggested += value; }
+            remove { CommandManager.RequerySuggested -= value; }
         }
     }
 }
