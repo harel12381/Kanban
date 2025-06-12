@@ -4,9 +4,35 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Frontend.View"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
         mc:Ignorable="d"
-        Title="BoardView" Height="450" Width="800">
+        Title="BoardName" Height="500" Width="900" WindowStartupLocation="CenterScreen">
     <Grid>
-        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="175"/>
+        </Grid.ColumnDefinitions>
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="100"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Margin="5,0,0,0" Orientation="Vertical">
+            <TextBlock Style="{StaticResource MaterialDesignHeadline2TextBlock}" Text="BoardName" FontWeight="DemiBold"/>
+                <TextBlock Margin="0,-5,0,0" Text="This board belogns to you." FontSize="16"/>
+            </StackPanel>
+            <materialDesign:ColorZone Mode="Light" CornerRadius="5" Grid.Row="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ItemsControl ItemsSource="{Binding}">
+                        
+                    </ItemsControl>
+                </Grid>
+            </materialDesign:ColorZone>
+        </Grid>
     </Grid>
 </Window>
