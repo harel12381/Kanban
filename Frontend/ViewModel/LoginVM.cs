@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Frontend.Controllers;
 using Frontend.Model;
 
 namespace Frontend.ViewModel
@@ -12,8 +13,9 @@ namespace Frontend.ViewModel
         private string email;
         private string password;
         private string errorMessage;
-        
-        
+        private UserController controller = ControllerFactory.Instance.userController;
+
+
         public LoginVM()
         {
             email = string.Empty;
@@ -72,8 +74,7 @@ namespace Frontend.ViewModel
             }
             try
             {
-                //Add logic for controller to log in and return a UserModel object
-                return null;
+                return controller.Login(Email, Password); 
             }
             catch (Exception ex)
             {
@@ -91,8 +92,7 @@ namespace Frontend.ViewModel
             }
             try
             {
-                //Add logic for controller to register and return a UserModel object
-                return null;
+                return controller.Register(Email, Password);
             }
             catch (Exception ex)
             {
