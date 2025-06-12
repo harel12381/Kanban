@@ -57,14 +57,15 @@
                         </StackPanel>
                     </materialDesign:HintAssist.Hint>
                 </TextBox>
-                <PasswordBox x:Name="FloatingPasswordBox" Grid.Row="1" Margin="10"
+                <PasswordBox x:Name="PasswordTextBox" Grid.Row="1" Margin="10"
                     materialDesign:HintAssist.Hint="Password"
                     materialDesign:TextFieldAssist.UnderlineBrush="Black"
                     materialDesign:TextFieldAssist.HasClearButton="True"
+                    materialDesign:PasswordBoxAssist.Password="{Binding Path=Password, Mode=TwoWay}"
                     Style="{StaticResource MaterialDesignFloatingHintRevealPasswordBox}" />
             </Grid>
-            <Button x:Name="LoginButton" Width="100" Grid.Row="3" Grid.Column="1" Content="Login" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" />
-            <Button x:Name="RegisterButton" Width="100" Grid.Row="3" Grid.Column="1"  Content="Register" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10" />
+            <Button x:Name="LoginButton" Width="100" Grid.Row="3" Grid.Column="1" Content="Login" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" Click="LoginButton_Click" />
+            <Button x:Name="RegisterButton" Width="100" Grid.Row="3" Grid.Column="1"  Content="Register" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10" Click="RegisterButton_Click"/>
         </Grid>
         <Label Grid.Row="2" Grid.Column="1" Content="{Binding Path=ErrorMessage, Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="Red"/>
     </Grid>

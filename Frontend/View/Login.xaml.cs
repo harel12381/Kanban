@@ -52,5 +52,6 @@ namespace Frontend.View
             }
 
         }
+
     }
 }
