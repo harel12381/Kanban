@@ -32,7 +32,14 @@ namespace Frontend.Controllers
             }
             return new UserModel(response.ReturnValue);
         }
-
+        /// <summary>
+        /// Registers a new user with the provided email and password.
+        /// Throws an exception if registration fails or the response is invalid.
+        /// </summary>
+        /// <param name="email">The user's email address.</param>
+        /// <param name="password">The user's password.</param>
+        /// <returns>A UserModel representing the newly registered user.</returns>
+        /// <exception cref="Exception">Thrown if registration fails or the response is invalid.</exception>
         public UserModel Register(string email, string password)
         {
             Response<UserSL> response = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(email, password));
@@ -46,5 +53,27 @@ namespace Frontend.Controllers
             }
             return new UserModel(response.ReturnValue);
         }
+        
+        ///<summary>
+        /// Retrieves the email address of a user by their unique user ID.
+        /// Throws an exception if the operation fails or the response is invalid.
+        /// </summary>
+        /// <param name="uid">The unique identifier of the user.</param>
+        /// <returns>The email address associated with the specified user ID.</returns>
+        /// <exception cref="Exception">Thrown if the operation fails or the response is invalid.</exception>
+        public string GetUserEmail(long uid)
+        {
+            Response<string> response = JsonSerializer.Deserialize<Response<string>>(us.GetUserEmail(uid));
+            if (response.ErrorMessage != null)
+            {
+                throw new Exception(response.ErrorMessage);
+            }
+            if (response.ReturnValue == null)
+            {
+                throw new Exception("An unkown error occured.");
+            }
+            return response.ReturnValue;
+        }
+
     }
 }
