@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Frontend.Controllers;
+using Frontend.Model;
 using Frontend.Models;
 
 namespace Frontend.ViewModel
@@ -10,63 +9,41 @@ namespace Frontend.ViewModel
     class BoardListVM : Notifiable
     {
         private readonly BoardController controller = new BoardController();
-        private readonly string currentUser;
+        private readonly UserModel currentUser;
 
         private ObservableCollection<BoardListModel> boards = new();
-        private string greetingMessage;
-        private bool isDialogOpen;
-        private string newBoardName = string.Empty;
-        private string errorMessage = string.Empty;
-
         public ObservableCollection<BoardListModel> Boards
         {
             get => boards;
-            set
-            {
-                boards = value;
-                RaisePropertyChanged(nameof(Boards));
-            }
+            set { boards = value; RaisePropertyChanged(nameof(Boards)); }
         }
 
+        private string greetingMessage;
         public string GreetingMessage
         {
             get => greetingMessage;
-            set
-            {
-                greetingMessage = value;
-                RaisePropertyChanged(nameof(GreetingMessage));
-            }
+            set { greetingMessage = value; RaisePropertyChanged(nameof(GreetingMessage)); }
         }
 
+        private bool isDialogOpen = false;
         public bool IsDialogOpen
         {
             get => isDialogOpen;
-            set
-            {
-                isDialogOpen = value;
-                RaisePropertyChanged(nameof(IsDialogOpen));
-            }
+            set { isDialogOpen = value; RaisePropertyChanged(nameof(IsDialogOpen)); }
         }
 
+        private string newBoardName = string.Empty;
         public string NewBoardName
         {
             get => newBoardName;
-            set
-            {
-                newBoardName = value;
-                RaisePropertyChanged(nameof(NewBoardName));
-                RaisePropertyChanged(nameof(IsCreateEnabled));
-            }
+            set { newBoardName = value; RaisePropertyChanged(nameof(NewBoardName)); RaisePropertyChanged(nameof(IsCreateEnabled)); }
         }
 
+        private string errorMessage = string.Empty;
         public string ErrorMessage
         {
             get => errorMessage;
-            set
-            {
-                errorMessage = value;
-                RaisePropertyChanged(nameof(ErrorMessage));
-            }
+            set { errorMessage = value; RaisePropertyChanged(nameof(ErrorMessage)); }
         }
 
         public bool IsCreateEnabled => !string.IsNullOrWhiteSpace(NewBoardName);
@@ -76,10 +53,10 @@ namespace Frontend.ViewModel
         public ICommand ConfirmCreateCommand { get; }
         public ICommand DeleteBoardCommand { get; }
 
-        public BoardListVM(string userEmail)
+        public BoardListVM(UserModel user)
         {
-            currentUser = userEmail;
-            GreetingMessage = $"Hello {GetUserName(userEmail)}";
+            currentUser = user;
+            GreetingMessage = $"Hello {GetUserName(user.Email)}";
 
             OpenCreateDialogCommand = new RelayCommand(_ => OpenDialog());
             CancelCreateCommand = new RelayCommand(_ => CloseDialog());
@@ -142,9 +119,7 @@ namespace Frontend.ViewModel
         }
     }
 
-    /// <summary>
-    /// Simple ICommand implementation for MVVM.
-    /// </summary>
+    // Simple ICommand helper
     public class RelayCommand : ICommand
     {
         private readonly Action<object?> execute;

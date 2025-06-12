@@ -1,14 +1,20 @@
 ﻿using System.Windows;
+using Frontend.Model;
 using Frontend.ViewModel;
 
 namespace Frontend.View
 {
     public partial class BoardList : Window
     {
-        public BoardList(string userEmail)
+        public BoardList()
         {
             InitializeComponent();
-            DataContext = new BoardListVM(userEmail);
+        }
+
+        internal BoardList(UserModel user)
+        {
+            InitializeComponent();
+            DataContext = new BoardListVM(user);
         }
     }
 }
