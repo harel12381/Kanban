@@ -1,12 +1,50 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿using Frontend.Model;
+using IntroSE.Kanban.Backend.ServiceLayer;
+using System.Text.Json;
 namespace Frontend.Controllers
 {
     internal class UserController
     {
+        private UserService us;
+        public UserController(UserService us)
+        {
+            this.us = us;
+        }
+
+        /// <summary>
+        /// Attempts to log in a user with the provided email and password.
+        /// Throws an exception if login fails or the response is invalid.
+        /// </summary>
+        /// <param name="email">The user's email address.</param>
+        /// <param name="password">The user's password.</param>
+        /// <returns>A UserModel representing the logged-in user.</returns>
+        /// <exception cref="Exception">Thrown if login fails or the response is invalid.</exception>
+        public UserModel Login(string email, string password)
+        {
+            Response<UserSL> response = JsonSerializer.Deserialize<Response<UserSL>>(us.Login(email, password));
+            if (response.ErrorMessage != null)
+            {
+                throw new Exception(response.ErrorMessage);
+            }
+            if (response.ReturnValue == null)
+            {
+                throw new Exception("An unkown error occured.");
+            }
+            return new UserModel(response.ReturnValue);
+        }
+
+        public UserModel Register(string email, string password)
+        {
+            Response<UserSL> response = JsonSerializer.Deserialize<Response<UserSL>>(us.Register(email, password));
+            if (response.ErrorMessage != null)
+            {
+                throw new Exception(response.ErrorMessage);
+            }
+            if (response.ReturnValue == null)
+            {
+                throw new Exception("An unkown error occured.");
+            }
+            return new UserModel(response.ReturnValue);
+        }
     }
 }
