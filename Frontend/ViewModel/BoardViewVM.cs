@@ -1,12 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace Frontend.ViewModel
 {
-    internal class BoardViewVM
+    internal class BoardViewVM : Notifiable
     {
+        public ObservableCollection<string> TestItems { get; } =
+            new ObservableCollection<string> { "Card1", "Card2", "Card3", "Card4" };
+
+        public BoardViewVM()
+        {
+
+        }
     }
 }
