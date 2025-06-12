@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Threading.Tasks;
 using System.Windows.Input;
-using System.Xml.Linq;
 using Frontend.Controllers;
 using Frontend.Model;
 using Frontend.Models;
@@ -12,70 +10,110 @@ namespace Frontend.ViewModel
 {
     public class BoardListVM : INotifyPropertyChanged
     {
-        private readonly BoardController _controller = new();
-        private readonly string _currentUser;
+        private readonly BoardController service = new();
+        private readonly string currentUser;
 
         public ObservableCollection<BoardListModel> Boards { get; } = new();
-        public ICommand CreateBoardCommand { get; }
+        public ICommand OpenCreateDialogCommand { get; }
+        public ICommand CancelCreateCommand { get; }
+        public ICommand ConfirmCreateCommand { get; }
         public ICommand DeleteBoardCommand { get; }
+
         public string GreetingMessage { get; }
+        public bool IsDialogOpen { get; private set; }
+        public string NewBoardName { get; set; } = string.Empty;
+        public string ErrorMessage { get; private set; } = string.Empty;
+        public bool IsCreateEnabled => !string.IsNullOrWhiteSpace(NewBoardName);
 
         public BoardListVM(string userEmail)
         {
-            _currentUser = userEmail;
+            currentUser = userEmail;
             GreetingMessage = $"Hello {GetDomain(userEmail)}";
 
-            CreateBoardCommand = new AsyncCommand(_ => CreateBoardAsync());
-            DeleteBoardCommand = new AsyncCommand(param => DeleteBoardAsync(param as BoardListModel));
+            OpenCreateDialogCommand = new RelayCommand(_ => OpenDialog());
+            CancelCreateCommand = new RelayCommand(_ => CloseDialog());
+            ConfirmCreateCommand = new RelayCommand(_ => ConfirmCreate());
+            DeleteBoardCommand = new RelayCommand(param => DeleteBoard(param as BoardListModel));
 
-            _ = LoadBoardsAsync();
+            LoadBoards();
         }
 
         private string GetDomain(string email)
         {
-            int at = email.IndexOf('@');
+            var at = email.IndexOf('@');
             return at >= 0 ? email[(at + 1)..] : "User";
         }
 
-        private async Task LoadBoardsAsync()
+        private void LoadBoards()
         {
-            var list = await _controller.GetBoardsAsync(_currentUser);
+            var list = service.GetBoards(currentUser);
             Boards.Clear();
             foreach (var b in list)
                 Boards.Add(b);
         }
 
-        private async Task CreateBoardAsync()
+        private void OpenDialog()
         {
-            // TODO: replace fixed name with dialog input
-            var newBoard = await _controller.CreateBoardAsync(_currentUser, "New Board");
-            Boards.Add(newBoard);
+            NewBoardName = string.Empty;
+            ErrorMessage = string.Empty;
+            SetDialog(true);
         }
 
-        private async Task DeleteBoardAsync(BoardListModel? board)
+        private void CloseDialog()
+        {
+            ErrorMessage = string.Empty;
+            SetDialog(false);
+        }
+
+        private void SetDialog(bool isOpen)
+        {
+            IsDialogOpen = isOpen;
+            OnPropertyChanged(nameof(IsDialogOpen));
+            OnPropertyChanged(nameof(IsCreateEnabled));
+            OnPropertyChanged(nameof(NewBoardName));
+        }
+
+        private void ConfirmCreate()
+        {
+            if (string.IsNullOrWhiteSpace(NewBoardName))
+            {
+                ErrorMessage = "Board name is required.";
+                OnPropertyChanged(nameof(ErrorMessage));
+                return;
+            }
+
+            try
+            {
+                var board = service.CreateBoard(currentUser, NewBoardName);
+                Boards.Add(board);
+                CloseDialog();
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = "Error creating board: " + ex.Message;
+                OnPropertyChanged(nameof(ErrorMessage));
+            }
+        }
+
+        private void DeleteBoard(BoardListModel board)
         {
             if (board == null) return;
-            await _controller.DeleteBoardAsync(_currentUser, board.Id);
+            service.DeleteBoard(currentUser, board.Id);
             Boards.Remove(board);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        void OnPropertyChanged(string name) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        private void OnPropertyChanged(string name)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
-        private class AsyncCommand : ICommand
+        class RelayCommand : ICommand
         {
-            private readonly Func<object?, Task> _execute;
+            private readonly Action<object?> _execute;
             private readonly Func<object?, bool>? _canExecute;
-
-            public AsyncCommand(Func<object?, Task> execute, Func<object?, bool>? canExecute = null)
-            {
-                _execute = execute;
-                _canExecute = canExecute;
-            }
-
+            public RelayCommand(Action<object?> execute, Func<object?, bool>? canExecute = null)
+                => (_execute, _canExecute) = (execute, canExecute);
             public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
-            public async void Execute(object? parameter) => await _execute(parameter);
+            public void Execute(object? parameter) => _execute(parameter);
             public event EventHandler? CanExecuteChanged
             {
                 add => CommandManager.RequerySuggested += value;
