@@ -12,12 +12,12 @@ namespace Frontend.Controllers
         public static ControllerFactory Instance { get; } = new ControllerFactory();
 
         public readonly UserController userController;
-        //public readonly BoardController boardController;
+        public readonly BoardController boardController;
         private ControllerFactory() 
         { 
             ServiceFactory sv = new ServiceFactory();
             this.userController = new UserController(sv.UserService);
-            //this.boardController = new BoardController(sv.BoardService);
+            this.boardController = new BoardController(sv.BoardService);
         }
     }
 }
