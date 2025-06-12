@@ -33,10 +33,9 @@ namespace Frontend.View
             UserModel? user = loginVM.Login();
             if (user != null)
             {
-                // Open the next window and close this one
-                /* NewWindow.Show();
-                 * this.Close();
-                 */
+                BoardList NextWindow = new BoardList(user);
+                NextWindow.Show();
+                this.Close();
             }
         }
 
@@ -45,9 +44,9 @@ namespace Frontend.View
             UserModel? user = loginVM.Register();
             if (user != null)
             {
-                // Open the next window and close this one
-                /* NewWindow.Show();
-                 * this.Close(); */
+                BoardList boardListView = new BoardList(user);
+                boardListView.Show();
+                this.Close();
 
             }
 
