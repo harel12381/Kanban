@@ -7,6 +7,10 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
         mc:Ignorable="d"
         Title="BoardName" Height="500" Width="900" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <SolidColorBrush x:Key="BGColor" Color="#FFDADADA"/>
+    </Window.Resources>
+    
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -18,21 +22,158 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <StackPanel Margin="5,0,0,0" Orientation="Vertical">
-            <TextBlock Style="{StaticResource MaterialDesignHeadline2TextBlock}" Text="BoardName" FontWeight="DemiBold"/>
-                <TextBlock Margin="0,-5,0,0" Text="This board belogns to you." FontSize="16"/>
+            <TextBlock Style="{StaticResource MaterialDesignHeadline2TextBlock}" Text="BoardgName" FontFamily="Arial" FontWeight="DemiBold" HorizontalAlignment="Left"/>
+                <TextBlock Margin="5,-5,0,0" Text="This board belogns to you." FontSize="18" HorizontalAlignment="Left"/>
             </StackPanel>
-            <materialDesign:ColorZone Mode="Light" CornerRadius="5" Grid.Row="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
-                <Grid>
+                <Grid Grid.Row="1" Margin="0,2,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="50"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                <materialDesign:ColorZone Grid.Row="0" Grid.ColumnSpan="3" CornerRadius="10" Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Backlog" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" FontWeight="Bold" FontSize="22"
+                            Grid.Column="0"/>
+                        <Label Content="To-Do" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" FontWeight="Bold" FontSize="22"
+                           Grid.Column="1"/>
+                        <Label Content="Done" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" FontWeight="Bold" FontSize="22"
+                           Grid.Column="2"/>
+                    </Grid>
+                </materialDesign:ColorZone>
+                <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <ItemsControl ItemsSource="{Binding}">
-                        
-                    </ItemsControl>
+                    <materialDesign:ColorZone Grid.Column="0" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
+                                              CornerRadius="15" Margin="2,-8,2,0">
+                        <ListView Grid.Row="1"
+                                  ItemsSource="{Binding TestItems}"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                  VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                  HorizontalContentAlignment="Stretch"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <materialDesign:Card Padding="8" UniformCornerRadius="8">
+                                        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+                                            <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
+                                            <TextBlock Text="Asignee:"/>
+                                            <TextBlock Text="Creation Time:"/>
+                                            <TextBlock Text="Due Date:"/>
+                                        </StackPanel>
+                                    </materialDesign:Card>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </materialDesign:ColorZone>
+
+                    <materialDesign:ColorZone Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
+                                              CornerRadius="15" Margin="2,-8,2,0">
+                        <ListView Grid.Row="1"
+                                  ItemsSource="{Binding TestItems}"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                  VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                  HorizontalContentAlignment="Stretch"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <materialDesign:Card Padding="8" UniformCornerRadius="8">
+                                        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+                                            <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
+                                            <TextBlock Text="Asignee:"/>
+                                            <TextBlock Text="Creation Time:"/>
+                                            <TextBlock Text="Due Date:"/>
+                                        </StackPanel>
+                                    </materialDesign:Card>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </materialDesign:ColorZone>
+
+                    <materialDesign:ColorZone Grid.Column="2" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
+                                              CornerRadius="15" Margin="2,-8,2,0">
+                        <ListView Grid.Row="1"
+                                  ItemsSource="{Binding TestItems}"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                  VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                  HorizontalContentAlignment="Stretch"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <materialDesign:Card Padding="8" UniformCornerRadius="8">
+                                        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+                                            <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
+                                            <TextBlock Text="Asignee:"/>
+                                            <TextBlock Text="Creation Time:"/>
+                                            <TextBlock Text="Due Date:"/>
+                                        </StackPanel>
+                                    </materialDesign:Card>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </materialDesign:ColorZone>
                 </Grid>
-            </materialDesign:ColorZone>
+            </Grid>
         </Grid>
+        <materialDesign:ColorZone Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                
+                                  CornerRadius="10" Margin="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="50"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Label Content="Board Members" Grid.Row="0" FontFamily="Arial" FontSize="18"
+                       VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold"/>
+                <ListView Grid.Row="1"
+                          ItemsSource="{Binding TestItems}"
+                          VirtualizingStackPanel.IsVirtualizing="True"
+                          VirtualizingStackPanel.VirtualizationMode="Recycling"
+                          HorizontalContentAlignment="Stretch"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel/>
+                        </ItemsPanelTemplate>
+                    </ListView.ItemsPanel>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <materialDesign:Chip Content="{Binding}" Margin="-2"
+                                                 HorizontalAlignment="Stretch" />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </materialDesign:ColorZone>
     </Grid>
 </Window>

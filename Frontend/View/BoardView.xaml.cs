@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Frontend.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,9 +20,11 @@ namespace Frontend.View
     /// </summary>
     public partial class BoardView : Window
     {
+        private BoardViewVM viewModel;
         public BoardView()
         {
             InitializeComponent();
+            this.DataContext = viewModel = new BoardViewVM();
         }
     }
 }
