@@ -21,7 +21,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private readonly BoardController _controller = new BoardController();
         private readonly TaskController taskController = new TaskController();
 
-        private bool _isPersisted = false;
+        public bool IsPersisted { get; set; } = false;
         public static readonly string[] columnNames = ColumnBL.columnName;
 
         private long id;
@@ -57,7 +57,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => ownerId;
             set
             {
-                if (_isPersisted)
+                if (IsPersisted)
                 {
                     Log.Info($"Updating OwnerID for Board {id}: '{ownerId}' -> '{value}'");
                     if(_controller.TransferBoard(id, value))
@@ -80,7 +80,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => name;
             set
             {
-                if (_isPersisted)
+                if (IsPersisted)
                 {
                     Log.Info($"Updating Name for Board {id}: '{name}' -> '{value}'");
                     if(_controller.UpdateBoard(id, NameColumnName, value))
@@ -108,7 +108,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         public void Save()
         {
-            if (_isPersisted)
+            if (IsPersisted)
             {
                 Log.Warn($"Attempted to save board {id} which is already persisted.");
                 throw new InvalidOperationException($"Board {id} is already persisted.");
@@ -119,7 +119,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             Log.Info($"Saving board {id} to database.");
                 foreach (ColumnDAL column in columns)
                     column.Save();
-                _isPersisted = true;
+                IsPersisted = true;
             }
             else
             {
@@ -133,7 +133,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         public void Delete()
         {
-            if (!_isPersisted)
+            if (!IsPersisted)
             {
                 Log.Warn($"Attempted to delete board {id} which is not persisted.");
                 throw new InvalidOperationException($"Board {id} is not persisted.");
@@ -151,7 +151,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     Log.Error($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
                     throw new InvalidOperationException($"Failed to delete tasks associated with board {id}. This may lead to orphaned tasks in the database.");
                 }
-                _isPersisted = false;
+                IsPersisted = false;
             }
             else
             {
