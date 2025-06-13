@@ -58,7 +58,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             return new ColumnDAL(
                         (long) reader.GetValue(0),
                         reader.GetString(1),
-                        (int) reader.GetValue(2)
+                        reader.GetInt32(2)
                     );
         }
 

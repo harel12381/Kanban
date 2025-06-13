@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
@@ -80,6 +81,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             BoardBL newBoard = new BoardBL(nextID, uid, name);
             boards[nextID++] = newBoard;
             userBoards[uid].Add(newBoard.Id);
+            dtoBoardMember.Insert(new BoardMemberDAL(newBoard.Id, uid));
             Log.Info($"User with id {uid} added a new board with id {newBoard.Id} and name {name}.");
 
             return newBoard;

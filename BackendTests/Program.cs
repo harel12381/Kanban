@@ -12,8 +12,8 @@ namespace BackendTests
 
         static void Main(string[] args)
         {
-            var logReposetory = LogManager.GetRepository(Assembly.GetEntryAssembly());
-            XmlConfigurator.Configure(logReposetory, new FileInfo(Path.GetFullPath(Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory()).Parent.Parent.Parent.FullName, "Backend\\log4net.config"))));
+            //var logReposetory = LogManager.GetRepository(Assembly.GetEntryAssembly());
+            //XmlConfigurator.Configure(logReposetory, new FileInfo(Path.GetFullPath(Path.Combine(Directory.GetParent(Directory.GetCurrentDirectory()).Parent.Parent.Parent.FullName, "Backend\\log4net.config"))));
 
             ServiceFactory sv = new ServiceFactory();
             UserService user = sv.UserService;
@@ -34,10 +34,6 @@ namespace BackendTests
             Console.WriteLine();
             Console.WriteLine("Testing TaskService:");
             TaskServiceTesting(task, board, user);
-
-            GradingService gradingService = new GradingService();
-            gradingService.DeleteData();
-
         }
         static void UserServiceTesting(UserService us) 
         {
