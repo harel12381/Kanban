@@ -3,7 +3,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Frontend.Models
+namespace Frontend.Model
 {
     /// <summary>
     /// Represents a single task for display in the UI.
@@ -61,11 +61,6 @@ namespace Frontend.Models
                 _assignee = value;
             }
         }
-
-        /// <summary>
-        /// Default constructor.
-        /// </summary>
-        public TaskModel() { }
 
         /// <summary>
         /// Constructs a TaskModel from a backend service object.
