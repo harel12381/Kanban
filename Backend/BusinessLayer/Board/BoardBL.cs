@@ -382,7 +382,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new ArgumentException("Not a valid coloumn.");
             }
-            
+            if (lim == 0)
+            {
+                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, limit cannot be 0.");
+                throw new ArgumentException("Limit cannot be 0.");
+            }
+
             columns[col].SetLimit(lim);
             Log.Info($"Column limit in board {Name} id {Id} in column {col} set to {lim}.");
         }
