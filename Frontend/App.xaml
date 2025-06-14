@@ -4,11 +4,11 @@
              xmlns:local="clr-namespace:Frontend"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
 
-             StartupUri="View/BoardView.xaml">
+             StartupUri="View/Login.xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <materialDesign:CustomColorTheme BaseTheme="Light" PrimaryColor="#f65d52" SecondaryColor="#FFFF973F"/>
+                <materialDesign:CustomColorTheme BaseTheme="Light" PrimaryColor="#f65d52" SecondaryColor="#FFBD0023"/>
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
