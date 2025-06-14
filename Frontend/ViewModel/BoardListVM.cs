@@ -14,6 +14,7 @@ namespace Frontend.ViewModel
     class BoardListVM : Notifiable
     {
         private readonly BoardController _controller = ControllerFactory.Instance.boardController;
+        private readonly UserController _userController = ControllerFactory.Instance.userController;
         private readonly UserModel _currentUser;
 
         private ObservableCollection<BoardModel> _boards = new();
@@ -91,6 +92,13 @@ namespace Frontend.ViewModel
             {
                 MessageBox.Show($"Failed to load boards: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>
+        /// logs out the current user.
+        public void Logout()
+        {
+            _userController.Logout(_currentUser.Email);
         }
 
         private void OpenDialog()
