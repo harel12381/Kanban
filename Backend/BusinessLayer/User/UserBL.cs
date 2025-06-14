@@ -57,10 +57,10 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         /// <param name="dto">The <see cref="UserDAL"/> data transfer object to wrap.</param>
         public UserBL(UserDAL dto)
         {
-            this.dto = dto;
             this.id = dto.Id;
             Email = dto.Email;
             Password = dto.Password;
+            this.dto = dto;
             Log.Info($"User with email {email} and id {id} loaded from database.");
         }
 
@@ -78,34 +78,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             get => email;
             set
             {
-                if (string.IsNullOrWhiteSpace(value) || value.Length < MIN_EMAIL_LENGTH || value.Length > MAX_EMAIL_LENGTH)
-                {
-                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid (length).");
-                    throw new ArgumentException("Invalid email length.", nameof(value));
-                }
-                
-                if (value.Contains(' '))
-                {
-                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid (whitespace).");
-                    throw new ArgumentException("Email must not contain whitespace.", nameof(value));
-                }
-                
-                int at = value.IndexOf('@');
-                if (at <= 0 || at != value.LastIndexOf('@') || at == value.Length - 1)
-                {
-                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid ('@' position).");
-                    throw new ArgumentException("Email must contain a single '@' in the correct position.", nameof(value));
-                }
-
-                string domain = value.Substring(at + 1);
-                int dot = domain.IndexOf('.');
-                if (dot <= 0 || dot == domain.Length - 1)
-                {
-                    Log.Error($"Critical error: Creation of user failed, email {value} is invalid (domain part).");
-                    throw new ArgumentException("Domain must contain a '.' in the correct position.", nameof(value));
-                }
-
-                email = value.ToLowerInvariant();
+                email = IsValidEmail(value);
             }
         }
 
@@ -122,7 +95,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                     Log.Error($"Critical error: Attempt to set invalid password {value}.");
                     throw new ArgumentException("not a valid password");
                 }
-                Log.Info($"User {email} changed password successfully.");
+                Log.Info($"User {email} set password successfully.");
                 password = value;
                 if (dto != null)
                     dto.Password = value; 
@@ -155,6 +128,51 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             }
             return false;
             
+        }
+
+        private string IsValidEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email) || email.Length < MIN_EMAIL_LENGTH || email.Length > MAX_EMAIL_LENGTH)
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (length).");
+                throw new ArgumentException("Invalid email length.", nameof(email));
+            }
+
+            if (email.Contains(' '))
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (whitespace).");
+                throw new ArgumentException("Email must not contain whitespace.", nameof(email));
+            }
+
+            int at = email.IndexOf('@');
+            if (at <= 0 || at != email.LastIndexOf('@') || at == email.Length - 1)
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid ('@' position).");
+                throw new ArgumentException("Email must contain a single '@' in the correct position.", nameof(email));
+            }
+
+            string domain = email.Substring(at + 1);
+            if (!domain.Contains('.'))
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (no domain part).");
+                throw new ArgumentException("Domain must contain a '.' character.", nameof(email));
+            }
+
+            int dot = domain.IndexOf('.');
+
+            if (dot <= 0 || dot == domain.Length - 1)
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (domain part).");
+                throw new ArgumentException("Domain must contain a '.' in the correct position.", nameof(email));
+            }
+            string localPart = email.Substring(0, at);
+            if (localPart[0] == '.' || localPart[localPart.Length - 1] == '.')
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (local part).");
+                throw new ArgumentException("Local part must not start or end with a '.' character.", nameof(email));
+            }
+
+            return email.ToLowerInvariant();
         }
 
         /// <summary>
