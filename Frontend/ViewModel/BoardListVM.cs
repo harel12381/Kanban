@@ -14,6 +14,7 @@ namespace Frontend.ViewModel
     class BoardListVM : Notifiable
     {
         private readonly BoardController _controller = ControllerFactory.Instance.boardController;
+        private readonly UserController _userController = ControllerFactory.Instance.userController;
         private readonly UserModel _currentUser;
 
         private ObservableCollection<BoardModel> _boards = new();
@@ -93,6 +94,13 @@ namespace Frontend.ViewModel
             }
         }
 
+        /// <summary>
+        /// logs out the current user.
+        public void Logout()
+        {
+            _userController.Logout(_currentUser.Email);
+        }
+
         private void OpenDialog()
         {
             NewBoardName = string.Empty;
@@ -125,7 +133,7 @@ namespace Frontend.ViewModel
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Error creating board: " + ex.Message;
+                ErrorMessage =  ex.Message;
             }
         }
 

@@ -20,5 +20,23 @@ namespace Frontend.View
             InitializeComponent();
             DataContext = new BoardListVM(user);
         }
+        private void LogoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (this.DataContext is BoardListVM vm)
+            {
+                try
+                {
+                    vm.Logout(); 
+
+                    Login loginWindow = new Login();
+                    loginWindow.Show();
+                    this.Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Logout failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
     }
 }

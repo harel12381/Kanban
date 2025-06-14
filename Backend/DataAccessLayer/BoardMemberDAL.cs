@@ -26,7 +26,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private long boardId;
         private long userId;
 
-        private bool isPersistent = false;
+        public bool IsPersisted { get; set; } = false;
 
         /// <summary>
         /// The Board Id of the board
@@ -55,7 +55,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public void Save()
         {
             Log.Info($"Saving BoardMemberDAL with BoardId: {BoardId}, UserId: {UserId}");
-            if (isPersistent)
+            if (IsPersisted)
             {
                 Log.Warn("Attempted to save an already persistent BoardMemberDAL.");
                 throw new InvalidOperationException("This BoardMemberDAL instance is already persistent and cannot be saved again.");
@@ -63,7 +63,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if(controller.Insert(this))
             {
                 Log.Info("BoardMemberDAL saved successfully.");
-                isPersistent = true;
+                IsPersisted = true;
             }
             else
             {
@@ -72,13 +72,14 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+
         /// <summary>
         /// Removes this object from the data store.
         /// </summary>
         public void Delete()
         {
             Log.Info($"Deleting BoardMemberDAL with BoardId: {BoardId}, UserId: {UserId}");
-            if (!isPersistent)
+            if (!IsPersisted)
             {
                 Log.Warn("Attempted to delete a non-persistent BoardMemberDAL.");
                 throw new InvalidOperationException("This BoardMemberDAL instance is not persistent and cannot be deleted.");
@@ -86,7 +87,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if(controller.Delete(this))
             {
                 Log.Info("BoardMemberDAL deleted successfully.");
-                isPersistent = false;
+                IsPersisted = false;
             }
             else
             {

@@ -30,11 +30,17 @@
                        HorizontalAlignment="Left"
                        Margin="12,0,0,0" />
 
-            <Button Content="Create Board"
-                    Command="{Binding OpenCreateDialogCommand}"
-                    Style="{StaticResource MaterialDesignRaisedButton}"
-                    materialDesign:ButtonAssist.CornerRadius="10" 
-                    HorizontalAlignment="Right"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Create Board"
+                        Command="{Binding OpenCreateDialogCommand}"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        materialDesign:ButtonAssist.CornerRadius="10" />
+                <Button x:Name="LogoutButton" 
+                        Content="Logout" 
+                        Click="LogoutButton_Click" 
+                        Margin="8,0,0,0"
+                        Style="{StaticResource MaterialDesignFlatButton}"/>
+            </StackPanel>
         </Grid>
 
         <ListView Grid.Row="2"
@@ -45,6 +51,7 @@
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListView.ItemTemplate>
                 <DataTemplate>
+
                     <materialDesign:Card Margin="0,6,0,6" Padding="16" UniformCornerRadius="8">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -73,7 +80,8 @@
 
         <Border Background="#88000000"
                 Visibility="{Binding IsDialogOpen, Converter={StaticResource BoolToVis}}"
-                Grid.RowSpan="3">
+                Grid.RowSpan="3" Margin="-16">
+
             <materialDesign:Card Padding="24" Width="350" HorizontalAlignment="Center" VerticalAlignment="Center" UniformCornerRadius="8">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -84,11 +92,11 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Text="Create a New Board" 
-                               Style="{StaticResource MaterialDesignHeadline6TextBlock}"
+  
+                             Style="{StaticResource MaterialDesignHeadline6TextBlock}"
                                Grid.Row="0" Margin="0,0,0,16"/>
 
-                    <TextBox Text="{Binding NewBoardName, UpdateSourceTrigger=PropertyChanged}"
-                             materialDesign:HintAssist.Hint="Enter Board Name"
+                    <TextBox Text="{Binding NewBoardName, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Enter Board Name"
                              Style="{StaticResource MaterialDesignFloatingHintTextBox}"
                              Margin="0,8,0,0"
                              Grid.Row="1" />
@@ -107,6 +115,7 @@
                         <Button Content="Cancel"
                                 Command="{Binding CancelCreateCommand}"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
+
                         <Button Content="Create"
                                 Command="{Binding ConfirmCreateCommand}"
                                 IsEnabled="{Binding IsCreateEnabled}"
@@ -115,6 +124,7 @@
                     </StackPanel>
                 </Grid>
             </materialDesign:Card>
+
         </Border>
     </Grid>
 </Window>

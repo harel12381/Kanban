@@ -16,6 +16,8 @@ namespace Frontend.Controllers
         private ControllerFactory() 
         { 
             ServiceFactory sv = new ServiceFactory();
+            /// sv.DeleteData();
+            sv.LoadData();
             this.userController = new UserController(sv.UserService);
             this.boardController = new BoardController(sv.BoardService);
         }

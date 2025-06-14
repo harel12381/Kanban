@@ -1,4 +1,5 @@
-﻿using IntroSE.Kanban.Backend.ServiceLayer;
+﻿using Frontend.Controllers;
+using IntroSE.Kanban.Backend.ServiceLayer;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -42,10 +43,16 @@ namespace Frontend.Models
             Id = (int)board.Id; 
             OwnerId = board.OwnerId;
             Name = board.Name;
-
-            Owner = $"Owner ID: {board.OwnerId}";
-
             IsOwner = OwnerId == currentUserId;
+
+            Owner = IsOwner ? "Owner: you" : $"Owner: {GetUserName(ControllerFactory.Instance.userController.GetUserEmail(OwnerId))}";
+
+        }
+
+        private string GetUserName(string email)
+        {
+            var at = email.IndexOf('@');
+            return at >= 0 ? email[..at] : email;
         }
 
         protected void RaisePropertyChanged([CallerMemberName] string propertyName = null)

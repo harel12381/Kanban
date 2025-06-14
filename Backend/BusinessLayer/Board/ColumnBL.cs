@@ -24,7 +24,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private ColumnDAL dto;
         private Dictionary<long, TaskBL> tasks;
         private int limit;
-        private static int UNLIMITED = -1;
+        private const int UNLIMITED = -1;
 
 
         /// <summary>
@@ -116,7 +116,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </exception>
         public void InsertTask(TaskBL toInsert)
         {
-            if(tasks.Count >= limit && limit != UNLIMITED)
+            if(!IsAbleToAdd())
             {
                 Log.Error($"Column already at max capacity, with: {tasks.Count} tasks in the column: {title}.");
                 throw new InvalidOperationException($"Column already at max capacity, with: {tasks.Count} tasks in the column: {title}.");
@@ -192,6 +192,20 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             Log.Info($"The number of the tasks in the column returned successfully.");
             return tasks.Count;
+        }
+
+        /// <summary>
+        /// Determines if a new task can be added to the column based on the current limit.
+        /// </summary>
+        /// <returns>True if a task can be added; otherwise, false.</returns>
+        public bool IsAbleToAdd()
+        {
+            if (limit != UNLIMITED && tasks.Count >= limit)
+            {
+                Log.Error($"Column already at max capacity, with: {tasks.Count} tasks in the column: {title}.");
+                return false;
+            }
+            return true;
         }
     }
 }
