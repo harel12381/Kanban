@@ -29,7 +29,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private TaskColumnDAL taskCol;
 
         private TaskController controller = new TaskController();
-        private bool IsPersisted = false;
+        public bool IsPersisted { get; set; } = false;
 
         public TaskDAL(long id, long boardId, string title, string description, long assigneeId, DateTime creationTime, DateTime dueDate)
         {
@@ -66,13 +66,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => title;
             set
             {
+                title = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Title for Task {Id}: '{title}' -> '{value}'");
                     controller.UpdateTitle(boardId, id, value);                
                 }
 
-                title = value;
             }
         }
 
@@ -85,13 +85,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => description;
             set
             {
+                description = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
                     controller.UpdateDescription(boardId, id, value);
                 }
 
-                description = value;
             }
         }
 
@@ -104,13 +104,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => assigneeId;
             set
             {
+                assigneeId = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
                     controller.UpdateAssigneeId(boardId, id, value);
                 }
 
-                assigneeId = value;
             }
         }
 
@@ -169,6 +169,44 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                 throw new InvalidOperationException($"Failed to save Task {Id} to the DB.");
             }
         }
+
+        /// <summary>
+        /// Moves the task to a new column by updating its column index.
+        /// Throws if the task is not persisted or the column index is invalid.
+        /// </summary>
+        /// <param name="columnIndex">The index of the new column to move the task to.</param>
+        /// <exception cref="InvalidOperationException">Thrown if the task is not persisted.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown if the column index is out of range.</exception>
+        public void Progress(int columnIndex)
+        {
+            if (!IsPersisted)
+            {
+                Log.Warn($"Attempted to progress Task {Id}, but it is not persisted.");
+                throw new InvalidOperationException($"Task {Id} is not persisted.");
+            }
+            if (columnIndex < 0 || columnIndex >= BoardDAL.columnNames.Length)
+            {
+                Log.Error($"Invalid column index: {columnIndex}. Must be between 0 and {BoardDAL.columnNames.Length - 1}.");
+                throw new ArgumentOutOfRangeException(nameof(columnIndex), "Column index must be within the valid range.");
+            }
+            Log.Info($"Progressing Task {Id} to column '{BoardDAL.columnNames[columnIndex]}'.");
+            taskCol.ColumnName = BoardDAL.columnNames[columnIndex];
+        }
+
+        /// <summary>
+        /// Marks the board as persisted, indicating it has been saved to the database.
+        /// </summary>
+        /// <exception cref="InvalidOperationException"></exception>
+        public void PersistanceTrue()
+        {
+            if (IsPersisted)
+            {
+                Log.Warn($"Attempted to mark Task {Id} as persisted, but it is already persisted.");
+                throw new InvalidOperationException($"Task {Id} is already persisted.");
+            }
+            IsPersisted= true;
+        }
+
 
         /// <summary>
         /// Deletes the current task from the data source.

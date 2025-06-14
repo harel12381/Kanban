@@ -55,11 +55,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
         private ColumnDAL ConvertReaderToColumnDAL(SQLiteDataReader reader)
         {
-            return new ColumnDAL(
+            ColumnDAL ret = new ColumnDAL(
                         (long) reader.GetValue(0),
                         reader.GetString(1),
-                        (int) reader.GetValue(2)
+                        reader.GetInt32(2)
                     );
+            ret.IsPersisted = true;
+            return ret;
         }
 
         /// <summary>
@@ -101,9 +103,9 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
             finally
             {
-                connection.Close();
-                command.Dispose();
                 reader?.Close();
+                command.Dispose();
+                connection.Close();
             }
             return null;
         }

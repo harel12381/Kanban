@@ -276,6 +276,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         }
 
         /// <summary>
+        /// Progresses the task to the next column.
+        /// Only the current assignee can progress the task.
+        /// </summary>
+        /// <param name="userId">The ID of the user attempting to progress the task.</param>
+        /// <param name="column">The index of the column to progress the task to.</param>
+        /// <exception cref="InvalidOperationException">Thrown if the user is not the assignee.</exception>
+        public void ProgressTask(long userId, int column)
+        {
+            if (AssigneeId != userId)
+            {
+                Log.Error("Critical error: progress task failed, task is assigned not to the current user");
+                throw new InvalidOperationException("You can only progress a task that is assigned to you or not assigned");
+            }
+            dto.Progress(column);
+            Log.Info($"Task with id {id} progressed to column {column} by user {userId}.");
+        }
+
+        /// <summary>
         /// Deletes the task from the data base.
         /// </summary>
         public void Delete(long userId)
