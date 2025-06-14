@@ -3,7 +3,7 @@ using IntroSE.Kanban.Backend.ServiceLayer;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Frontend.Models
+namespace Frontend.Model
 {
     /// <summary>
     /// Represents a single board in the UI list. It includes properties for data binding.
@@ -27,11 +27,6 @@ namespace Frontend.Models
         public bool IsOwner { get => _isOwner; set { _isOwner = value; RaisePropertyChanged(); } }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
-        /// <summary>
-        /// Default constructor.
-        /// </summary>
-        public BoardModel() { }
 
         /// <summary>
         /// Constructs a BoardListModel from a backend service object.
