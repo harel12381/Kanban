@@ -99,7 +99,24 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// Gets or sets the next task ID counter.
         /// </summary>
         public long NextTaskID
-        { get => nextTaskID; private set => nextTaskID = value; }
+        { 
+            get => nextTaskID;
+            set 
+            {
+                nextTaskID = value;
+                if (IsPersisted)
+                {
+                    Log.Info($"Updating NextTaskID for Board {id}: '{nextTaskID}' -> '{value}'");
+                    if(_controller.UpdateBoard(id, NextTaskIdColumnName, value))
+                        Log.Info($"Successfully updated next task ID for board {id} to {value} in the database.");
+                    else
+                    {
+                        Log.Error($"Failed to update next task ID for board {id} in the database.");
+                        throw new InvalidOperationException($"Failed to update next task ID for board {id} in the database.");
+                    }
+                }
+            }
+        }
 
         public ColumnDAL[] Columns { get => columns; set => columns = value; }
 
