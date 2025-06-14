@@ -33,7 +33,7 @@ namespace Frontend.Controllers
         {
             string jsonResponse = _boardService.GetUserBoards(user.id);
             Response<long[]> response = JsonSerializer.Deserialize<Response<long[]>>(jsonResponse);
-            if (response.ErrorMessage == null)
+            if (response.ErrorMessage != null)
             {
                 throw new Exception(response.ErrorMessage);
             }
@@ -45,10 +45,11 @@ namespace Frontend.Controllers
                 {
                     string boardJsonResponse = _boardService.GetBoard(boardId);
                     Response<BoardSL> boardResponse = JsonSerializer.Deserialize<Response<BoardSL>>(boardJsonResponse);
-                    if (boardResponse.ErrorMessage == null || boardResponse.ReturnValue == null)
+                    if (boardResponse.ErrorMessage != null || boardResponse.ReturnValue == null)
                     {
                         continue;
                     }
+
                     var boardSL = boardResponse.ReturnValue;
                     boards.Add(new BoardModel(boardSL, user.id));
                 }
@@ -67,7 +68,7 @@ namespace Frontend.Controllers
             string jsonResponse = _boardService.AddBoard(user.id, name);
             Response<BoardSL> response = JsonSerializer.Deserialize<Response<BoardSL>>(jsonResponse);
 
-            if (response.ErrorMessage == null || response.ReturnValue == null)
+            if (response.ErrorMessage != null || response.ReturnValue == null)
             {
                 throw new Exception(response.ErrorMessage ?? "Failed to create board.");
             }
@@ -84,7 +85,7 @@ namespace Frontend.Controllers
         {
             string jsonResponse = _boardService.DelBoard(user.id, boardId);
             Response<object> response = JsonSerializer.Deserialize<Response<object>>(jsonResponse);
-            if (response.ErrorMessage == null)
+            if (response.ErrorMessage != null)
             {
                 throw new Exception(response.ErrorMessage);
             }

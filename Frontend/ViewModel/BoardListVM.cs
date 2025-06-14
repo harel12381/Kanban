@@ -125,7 +125,7 @@ namespace Frontend.ViewModel
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Error creating board: " + ex.Message;
+                ErrorMessage =  ex.Message;
             }
         }
 

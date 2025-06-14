@@ -73,7 +73,7 @@
 
         <Border Background="#88000000"
                 Visibility="{Binding IsDialogOpen, Converter={StaticResource BoolToVis}}"
-                Grid.RowSpan="3">
+                Grid.RowSpan="3" Margin="-16">
             <materialDesign:Card Padding="24" Width="350" HorizontalAlignment="Center" VerticalAlignment="Center" UniformCornerRadius="8">
                 <Grid>
                     <Grid.RowDefinitions>
