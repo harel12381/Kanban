@@ -12,14 +12,10 @@ namespace Frontend.Model
     /// </summary>
     public class TaskModel
     {
-        private int _id;
-        public int Id
+        public long Id
         {
-            get => _id;
-            set
-            {
-                _id = value;
-            }
+            get;
+            set;
         }
 
         private string _title;
@@ -52,14 +48,9 @@ namespace Frontend.Model
             }
         }
 
-        private int _assignee;
-        public int Assignee
+        public long Assignee
         {
-            get => _assignee;
-            set
-            {
-                _assignee = value;
-            }
+            get; set;
         }
 
         /// <summary>
@@ -68,11 +59,11 @@ namespace Frontend.Model
         /// <param name="task">The backend task object.</param>
         public TaskModel(TaskSL task)
         {
-            Id = (int)task.Id;
+            Id = task.Id;
             Title = task.Title;
             CreationTime = task.CreationTime;
             DueDate = task.DueDate;
-            Assignee = (int)task.AssigneeId; 
+            Assignee = task.AssigneeId; 
         }
     }
 }
