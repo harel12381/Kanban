@@ -22,7 +22,7 @@ namespace Frontend.Controllers
         public ObservableCollection<TaskModel> GetTasks( long userId, long boardId, int columnId)
         {
             string jsonResponse = boardService.ListBoardCol(userId, boardId, columnId);
-            Response<TaskSL[]> response = JsonSerializer.Deserialize<Response<TaskSL[]>>(jsonResponse);
+            Response<Dictionary<long, TaskSL>> response = JsonSerializer.Deserialize<Response<Dictionary<long, TaskSL>>>(jsonResponse);
             if (response.ErrorMessage != null)
             {
                 throw new Exception(response.ErrorMessage);
@@ -30,7 +30,7 @@ namespace Frontend.Controllers
             var tasks = new List<TaskModel>();
             if (response.ReturnValue != null)
             {
-                foreach (var task in response.ReturnValue)
+                foreach (var task in response.ReturnValue.Values)
                 {
                     tasks.Add(new TaskModel(task));
                 }
