@@ -15,6 +15,7 @@ namespace Frontend.ViewModel
         private readonly BoardController _controller = ControllerFactory.Instance.boardController;
         private readonly UserController _userController = ControllerFactory.Instance.userController;
         private readonly UserModel _currentUser;
+        public UserModel CurrentUser { get { return _currentUser; } }
 
         private ObservableCollection<BoardModel> _boards = new();
         public ObservableCollection<BoardModel> Boards
