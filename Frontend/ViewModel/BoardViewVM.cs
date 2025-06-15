@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Frontend.Model;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -9,12 +10,46 @@ namespace Frontend.ViewModel
 {
     internal class BoardViewVM : Notifiable
     {
-        public ObservableCollection<string> TestItems { get; } =
-            new ObservableCollection<string> { "Card1", "Card2", "Card3", "Card4", "Card5", "Card6", "Card7", "Card8", "Card9", "Card10" };
-
-        public BoardViewVM()
+        private ObservableCollection<TaskModel> backlogTasks;
+        public ObservableCollection<TaskModel> BacklogTasks
         {
+            get => backlogTasks;
+            set { backlogTasks = value; RaisePropertyChanged(nameof(BacklogTasks)); }
+        }
+        private ObservableCollection<TaskModel> inProgressTasks;
+        public ObservableCollection<TaskModel> InProgressTasks
+        {
+            get => inProgressTasks;
+            set { inProgressTasks = value; RaisePropertyChanged(nameof(InProgressTasks)); }
+        }
+        private ObservableCollection<TaskModel> doneTasks;
+        public ObservableCollection<TaskModel> DoneTasks
+        {
+            get => doneTasks;
+            set { doneTasks = value; RaisePropertyChanged(nameof(DoneTasks)); }
+        }
 
+        private string boardName;
+        public string BoardName
+        {
+            get => boardName;
+            set { boardName = value; RaisePropertyChanged(nameof(BoardName)); }
+        }
+        private string boardOwner;
+        public string BoardOwner
+        {
+            get => boardOwner;
+            set { boardOwner = value; RaisePropertyChanged(nameof(BoardOwner)); }
+        }
+
+
+        public BoardViewVM(UserModel user, BoardModel board)
+        {
+            this.BacklogTasks = board.Backlog;
+            this.inProgressTasks = board.InProgress;
+            this.doneTasks = board.Done;
+            this.BoardName = board.Name;
+            this.BoardOwner = board.Owner;
         }
     }
 }
