@@ -115,7 +115,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         private bool IsValidPassword(string password) 
         {
             if (password.Length < MIN_PASSWORD_LENGTH || password.Length > MAX_PASSWORD_LENGTH)
-                return false;
+            {
+                Log.Error($"Critical error: Creation of user failed, password {password} is invalid (length).");
+                throw new ArgumentException($"Password must be between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} characters long.");
+            }
+                
 
             bool upper = false, lower = false, digit = false;
             foreach (char c in password) 
@@ -126,8 +130,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                 if (upper && lower && digit)
                     return true;
             }
-            return false;
-            
+            throw new ArgumentException("Password must contain at least one uppercase letter, one lowercase letter, and one digit.");
         }
 
         private string IsValidEmail(string email)
