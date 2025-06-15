@@ -1,4 +1,4 @@
-﻿using Frontend.Model;
+using Frontend.Model;
 using IntroSE.Kanban.Backend.ServiceLayer;
 using System;
 using System.Collections.Generic;
