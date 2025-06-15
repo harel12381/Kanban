@@ -179,11 +179,16 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         public TaskBL AddTask(long userID, string title, string description, DateTime dueDate)
         {
             CheckMember(userID);
-
+            if (!columns[BACKLOG_COLUMN].IsAbleToAdd())
+            {
+                Log.Error($"Critical error: Adding task failed, backlog column in board {Name} id {Id} is at its limit.");
+                throw new InvalidOperationException("Backlog column is at its limit, cannot add more tasks.");
+            }
             TaskBL newTask = new TaskBL(nextTaskID, boardID, title, description, dueDate);
             columns[BACKLOG_COLUMN].InsertTask(newTask);
             Log.Info($"Task with title {title} id {nextTaskID} added to board {Name} id {Id} successfully.");
             nextTaskID++;
+            this.dto.NextTaskID = nextTaskID; // Update the next task ID in the DTO
             return newTask;
         }
 
@@ -297,7 +302,14 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             {
                 if (columns[i].GetTask(taskId) != null)
                 {
-                    columns[i + 1].InsertTask(columns[i].RemoveTask(userID, taskId));
+                    if (!columns[i+1].IsAbleToAdd())
+                    {
+                        Log.Error($"Critical error: Progression of task failed, column {ColumnBL.columnName[i+1]} in board {Name} id {Id} is at its limit.");
+                        throw new InvalidOperationException("Column is at its limit, cannot progress task.");
+                    }
+                    TaskBL task = columns[i].RemoveTask(userID, taskId);
+                    columns[i + 1].InsertTask(task);
+                    task.ProgressTask(userID, i+1);
                     Log.Info($"Task with id {taskId} in board {Name} id {Id} progressed successfully.");
                     return;
                 }
@@ -370,7 +382,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, column {col} does not exist.");
                 throw new ArgumentException("Not a valid coloumn.");
             }
-            
+            if (lim == 0)
+            {
+                Log.Error($"Critical error: Setting column limit failed in board {Name} id {Id}, limit cannot be 0.");
+                throw new ArgumentException("Limit cannot be 0.");
+            }
+
             columns[col].SetLimit(lim);
             Log.Info($"Column limit in board {Name} id {Id} in column {col} set to {lim}.");
         }
