@@ -64,9 +64,10 @@
                     materialDesign:PasswordBoxAssist.Password="{Binding Path=Password, Mode=TwoWay}"
                     Style="{StaticResource MaterialDesignFloatingHintRevealPasswordBox}" />
             </Grid>
-            <Button x:Name="LoginButton" Width="100" Grid.Row="3" Grid.Column="1" Content="Login" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" Click="LoginButton_Click" />
-            <Button x:Name="RegisterButton" Width="100" Grid.Row="3" Grid.Column="1"  Content="Register" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10" Click="RegisterButton_Click"/>
+            <Button x:Name="LoginButton" Width="100" Grid.Row="3" Grid.Column="1" Content="Login" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="22,10,10,10" Click="LoginButton_Click" />
+            <Button x:Name="RegisterButton" Width="100" Grid.Row="3" Grid.Column="1"  Content="Register" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,10,22,10" Click="RegisterButton_Click"/>
         </Grid>
-        <Label Grid.Row="2" Grid.Column="1" Content="{Binding Path=ErrorMessage, Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="Red"/>
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Path=ErrorMessage, Mode=OneWay}" VerticalAlignment="Center"
+               TextWrapping="Wrap" TextTrimming="None" HorizontalAlignment="Center" Foreground="Red"/>
     </Grid>
 </Window>
