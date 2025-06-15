@@ -54,11 +54,6 @@ namespace Frontend.Model
         }
 
         /// <summary>
-        /// Default constructor.
-        /// </summary>
-        public TaskModel() { }
-
-        /// <summary>
         /// Constructs a TaskModel from a backend service object.
         /// </summary>
         /// <param name="task">The backend task object.</param>
