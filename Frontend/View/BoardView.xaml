@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:Frontend.View"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes" 
         mc:Ignorable="d"
-        Title="BoardName" Height="500" Width="900" WindowStartupLocation="CenterScreen">
+        Background="{DynamicResource MaterialDesignPaper}"
+        Title="{Binding BoardName}" Height="500" Width="900" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <SolidColorBrush x:Key="BGColor" Color="#FFDADADA"/>
     </Window.Resources>
@@ -22,8 +23,8 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <StackPanel Margin="5,0,0,0" Orientation="Vertical">
-            <TextBlock Style="{StaticResource MaterialDesignHeadline2TextBlock}" Text="BoardgName" FontFamily="Arial" FontWeight="DemiBold" HorizontalAlignment="Left"/>
-                <TextBlock Margin="5,-5,0,0" Text="This board belogns to you." FontSize="18" HorizontalAlignment="Left"/>
+                <TextBlock Style="{StaticResource MaterialDesignHeadline2TextBlock}" Text="{Binding BoardName}" FontFamily="Arial" FontWeight="DemiBold" HorizontalAlignment="Left"/>
+                <TextBlock Margin="5,-5,0,0" Text="{Binding BoardOwner}" FontSize="18" HorizontalAlignment="Left"/>
             </StackPanel>
                 <Grid Grid.Row="1" Margin="0,2,0,0">
                     <Grid.RowDefinitions>
@@ -41,7 +42,7 @@
                         <Label Content="Backlog" HorizontalAlignment="Center"
                            VerticalAlignment="Center" FontWeight="Bold" FontSize="22"
                             Grid.Column="0"/>
-                        <Label Content="To-Do" HorizontalAlignment="Center"
+                        <Label Content="In-Progress" HorizontalAlignment="Center"
                            VerticalAlignment="Center" FontWeight="Bold" FontSize="22"
                            Grid.Column="1"/>
                         <Label Content="Done" HorizontalAlignment="Center"
@@ -55,9 +56,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <materialDesign:ColorZone Grid.Column="0" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
-                                              CornerRadius="15" Margin="2,-8,2,0">
-                        <ListView Grid.Row="1"
+                        <ListView Grid.Row="1" Grid.Column="0"
                                   ItemsSource="{Binding BacklogTasks}"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -82,11 +81,8 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                    </materialDesign:ColorZone>
 
-                    <materialDesign:ColorZone Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
-                                              CornerRadius="15" Margin="2,-8,2,0">
-                        <ListView Grid.Row="1"
+                        <ListView Grid.Column="1" Grid.Row="1"
                                   ItemsSource="{Binding InProgressTasks}"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -111,11 +107,8 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                    </materialDesign:ColorZone>
 
-                    <materialDesign:ColorZone Grid.Column="2" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
-                                              CornerRadius="15" Margin="2,-8,2,0">
-                        <ListView Grid.Row="1"
+                        <ListView Grid.Row="1" Grid.Column="2"
                                   ItemsSource="{Binding DoneTasks}"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -140,7 +133,6 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                    </materialDesign:ColorZone>
                 </Grid>
             </Grid>
         </Grid>
