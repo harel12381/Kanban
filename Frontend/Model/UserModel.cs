@@ -4,7 +4,8 @@ using Frontend.Controllers;
 namespace Frontend.Model
 {
     internal class UserModel
-    { 
+    {
+
         public readonly long id;
         public string Email { get; private set; }
 
