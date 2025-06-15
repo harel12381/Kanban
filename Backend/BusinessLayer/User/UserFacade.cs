@@ -144,11 +144,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                 Log.Error($"Critical error: User ID retrieval failed: User with email {email} does not exist.");
                 throw new InvalidOperationException("User does not exist");
             }
-            if (authFacade.IsLoggedIn(users[email].Id))
-            {
-                Log.Info($"User ID retrived for email {email} with ID {users[email].Id}.");
-                return users[email].Id;
-            }
             else
             {
                 Log.Error($"Critical error: User ID retrieval failed: User with email {email} is not logged in.");

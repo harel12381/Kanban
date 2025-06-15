@@ -80,6 +80,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             BoardBL newBoard = new BoardBL(nextID, uid, name);
             boards[nextID++] = newBoard;
             userBoards[uid].Add(newBoard.Id);
+            dtoBoardMember.Insert(new BoardMemberDAL(newBoard.Id, uid));
             Log.Info($"User with id {uid} added a new board with id {newBoard.Id} and name {name}.");
 
             return newBoard;
@@ -98,6 +99,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             {
                 Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
                 throw new InvalidOperationException("User does not have such board");
+            }
+            long[] userOfBoard = boards[bid].Members.ToArray();
+            foreach (long id in userOfBoard)
+            {
+                userBoards[id].Remove(bid);
             }
             boards[bid].Delete(uid); // this will throw if the user is not the owner
             boards.Remove(bid);
@@ -414,6 +420,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 ret.LoadAllTasks();
                 boards[board.Id] = ret;
                 LoadBoardMembers(board.Id);
+                if (this.nextID <= ret.Id)
+                    this.nextID = ret.Id + 1;
             }
             Log.Info("All boards loaded successfully.");
         }

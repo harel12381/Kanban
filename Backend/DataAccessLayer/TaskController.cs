@@ -23,6 +23,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             Log.Info("TaskController constructor called.");
             string path = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "kanban.db"));
             _connectionString = $"Data Source={path}; Version=3;";
+            _taskColumnController = new TaskColumnController();
             _tableName = TaskTableName;
             CreateTableIfNotExists();
         }
@@ -76,7 +77,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             DateTime.Parse(reader.GetString(5)), // CreationTime
             DateTime.Parse(reader.GetString(6))  // DueDate
             );
-
+            task.IsPersisted = true;
             task.TaskCol = _taskColumnController.Select(task.BoardId, task.Id);
             return task;
         }

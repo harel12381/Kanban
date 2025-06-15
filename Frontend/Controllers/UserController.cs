@@ -53,7 +53,20 @@ namespace Frontend.Controllers
             }
             return new UserModel(response.ReturnValue);
         }
-        
+
+        /// <summary>
+        /// logout a user with the provided email.
+        /// <paramref name="email"/>    
+        /// <exception cref="Exception">Thrown if logout fails or the response is invalid.</exception>"
+        public void Logout(string email)
+        {
+            Response<object> response = JsonSerializer.Deserialize<Response<object>>(us.Logout(email));
+            if (response.ErrorMessage != null)
+            {
+                throw new Exception(response.ErrorMessage);
+            }
+        }
+
         ///<summary>
         /// Retrieves the email address of a user by their unique user ID.
         /// Throws an exception if the operation fails or the response is invalid.

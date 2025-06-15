@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Input;
 using Frontend.Controllers;
 using Frontend.Model;
-using Frontend.Models;
 
 namespace Frontend.ViewModel
 {
@@ -14,6 +13,7 @@ namespace Frontend.ViewModel
     class BoardListVM : Notifiable
     {
         private readonly BoardController _controller = ControllerFactory.Instance.boardController;
+        private readonly UserController _userController = ControllerFactory.Instance.userController;
         private readonly UserModel _currentUser;
 
         private ObservableCollection<BoardModel> _boards = new();
@@ -84,13 +84,20 @@ namespace Frontend.ViewModel
         {
             try
             {
-                var list = _controller.GetBoards(_currentUser);
+                var list = _controller.GetBoards(_currentUser.id);
                 Boards = new ObservableCollection<BoardModel>(list);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to load boards: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>
+        /// logs out the current user.
+        public void Logout()
+        {
+            _userController.Logout(_currentUser.Email);
         }
 
         private void OpenDialog()
@@ -125,7 +132,7 @@ namespace Frontend.ViewModel
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Error creating board: " + ex.Message;
+                ErrorMessage =  ex.Message;
             }
         }
 
