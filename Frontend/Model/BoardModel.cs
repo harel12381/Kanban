@@ -1,5 +1,6 @@
 ﻿using Frontend.Controllers;
 using IntroSE.Kanban.Backend.ServiceLayer;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -11,8 +12,8 @@ namespace Frontend.Model
     /// </summary>
     public class BoardModel : INotifyPropertyChanged
     {
-        private int _id;
-        public int Id { get => _id; set { _id = value; RaisePropertyChanged(); } }
+        private long _id;
+        public long Id { get => _id; set { _id = value; RaisePropertyChanged(); } }
 
         private long _ownerId;
         public long OwnerId { get => _ownerId; set { _ownerId = value; RaisePropertyChanged(); } }
@@ -28,6 +29,10 @@ namespace Frontend.Model
 
         public event PropertyChangedEventHandler PropertyChanged;
 
+        public ObservableCollection<TaskModel> Backlog { get; set; }
+        public ObservableCollection<TaskModel> InProgress { get; set; }
+        public ObservableCollection<TaskModel> Done { get; set; }
+
         /// <summary>
         /// Constructs a BoardListModel from a backend service object.
         /// </summary>
@@ -35,11 +40,14 @@ namespace Frontend.Model
         /// <param name="currentUserId">The ID of the currently logged-in user.</param>
         public BoardModel(BoardSL board, long currentUserId)
         {
-            Id = (int)board.Id; 
+            Id = board.Id; 
             OwnerId = board.OwnerId;
             Name = board.Name;
             IsOwner = OwnerId == currentUserId;
-
+            Backlog = new ObservableCollection<TaskModel>(ControllerFactory.Instance.taskController.GetTasks(currentUserId,Id,0));
+            InProgress = new ObservableCollection<TaskModel>(ControllerFactory.Instance.taskController.GetTasks(currentUserId,Id,1));
+            Done = new ObservableCollection<TaskModel>(ControllerFactory.Instance.taskController.GetTasks(currentUserId,Id,2));
+            
             Owner = IsOwner ? "Owner: you" : $"Owner: {GetUserName(ControllerFactory.Instance.userController.GetUserEmail(OwnerId))}";
 
         }
