@@ -42,6 +42,12 @@ namespace Frontend.ViewModel
             set { boardOwner = value; RaisePropertyChanged(nameof(BoardOwner)); }
         }
 
+        private ObservableCollection<string> members;
+        public ObservableCollection<string> Members
+        {
+            get => members;
+            set { members = value; RaisePropertyChanged(nameof(Members)); }
+        }
 
         public BoardViewVM(UserModel user, BoardModel board)
         {
@@ -50,6 +56,7 @@ namespace Frontend.ViewModel
             this.doneTasks = board.Done;
             this.BoardName = board.Name;
             this.BoardOwner = board.Owner;
+            this.Members = board.Members;
         }
     }
 }
