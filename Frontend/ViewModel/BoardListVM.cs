@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Input;
 using Frontend.Controllers;
 using Frontend.Model;
-using Frontend.Models;
 
 namespace Frontend.ViewModel
 {
@@ -85,7 +84,7 @@ namespace Frontend.ViewModel
         {
             try
             {
-                var list = _controller.GetBoards(_currentUser);
+                var list = _controller.GetBoards(_currentUser.id);
                 Boards = new ObservableCollection<BoardModel>(list);
             }
             catch (Exception ex)

@@ -1,8 +1,8 @@
-﻿using Frontend.Model;
-using Frontend.Models;
+using Frontend.Model;
 using IntroSE.Kanban.Backend.ServiceLayer;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text.Json;
 
 namespace Frontend.Controllers
@@ -29,9 +29,9 @@ namespace Frontend.Controllers
         /// </summary>
         /// <param name="user">The current user.</param>
         /// <returns>A list of board models.</returns>
-        public List<BoardModel> GetBoards(UserModel user)
+        public ObservableCollection<BoardModel> GetBoards(long userId)
         {
-            string jsonResponse = _boardService.GetUserBoards(user.id);
+            string jsonResponse = _boardService.GetUserBoards(userId);
             Response<long[]> response = JsonSerializer.Deserialize<Response<long[]>>(jsonResponse);
             if (response.ErrorMessage != null)
             {
@@ -51,10 +51,10 @@ namespace Frontend.Controllers
                     }
 
                     var boardSL = boardResponse.ReturnValue;
-                    boards.Add(new BoardModel(boardSL, user.id));
+                    boards.Add(new BoardModel(boardSL, userId));
                 }
             }
-            return boards;
+            return new ObservableCollection<BoardModel>(boards);
         }
 
         /// <summary>

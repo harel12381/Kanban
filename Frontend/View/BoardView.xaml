@@ -144,17 +144,18 @@
                 </Grid>
             </Grid>
         </Grid>
-        <materialDesign:ColorZone Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                
-                                  CornerRadius="10" Margin="5">
-            <Grid>
+            <Grid Grid.Column="1" Margin="2,0,0,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="50"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Label Content="Board Members" Grid.Row="0" FontFamily="Arial" FontSize="18"
+            <materialDesign:ColorZone Grid.Row="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                      Background="{DynamicResource MaterialDesign.Brush.Secondary}" CornerRadius="10" Margin="5">
+
+                <Label Content="Board Members" FontFamily="Arial" FontSize="18"
                        VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold"/>
-                <ListView Grid.Row="1"
+            </materialDesign:ColorZone>
+            <ListView Grid.Row="1"
                           ItemsSource="{Binding TestItems}"
                           VirtualizingStackPanel.IsVirtualizing="True"
                           VirtualizingStackPanel.VirtualizationMode="Recycling"
@@ -168,12 +169,11 @@
                     </ListView.ItemsPanel>
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <materialDesign:Chip Content="{Binding}" Margin="-2"
-                                                 HorizontalAlignment="Stretch" />
+                            <materialDesign:Chip Content="{Binding}" Margin="-2" Padding="4"
+                                                 HorizontalAlignment="Stretch" Background="{DynamicResource MaterialDesign.Brush.Secondary.Light}" />
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
             </Grid>
-        </materialDesign:ColorZone>
     </Grid>
 </Window>
