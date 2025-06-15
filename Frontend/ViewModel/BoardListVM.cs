@@ -85,8 +85,7 @@ namespace Frontend.ViewModel
         {
             try
             {
-                var list = _controller.GetBoards(_currentUser.id);
-                Boards = new ObservableCollection<BoardModel>(list);
+                Boards = _currentUser.UserBoards;
             }
             catch (Exception ex)
             {
