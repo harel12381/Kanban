@@ -64,6 +64,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             this.Title = task.Title;
             this.Description = task.Description;
             this.DueDate = task.DueDate;
+            this.AssigneeId = task.AssigneeId;
         }
     }
 
