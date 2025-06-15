@@ -13,13 +13,15 @@ namespace Frontend.Controllers
 
         public readonly UserController userController;
         public readonly BoardController boardController;
+        public readonly TaskController taskController;
+
         private ControllerFactory() 
         { 
             ServiceFactory sv = new ServiceFactory();
-            /// sv.DeleteData();
             sv.LoadData();
             this.userController = new UserController(sv.UserService);
             this.boardController = new BoardController(sv.BoardService);
+            this.taskController = new TaskController(sv.BoardService);
         }
     }
 }
