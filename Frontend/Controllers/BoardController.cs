@@ -81,7 +81,7 @@ namespace Frontend.Controllers
         /// </summary>
         /// <param name="user">The user requesting the deletion.</param>
         /// <param name="boardId">The ID of the board to delete.</param>
-        public void DeleteBoard(UserModel user, int boardId)
+        public void DeleteBoard(UserModel user, long boardId)
         {
             string jsonResponse = _boardService.DelBoard(user.id, boardId);
             Response<object> response = JsonSerializer.Deserialize<Response<object>>(jsonResponse);
