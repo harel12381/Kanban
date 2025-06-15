@@ -45,6 +45,7 @@
 
         <ListView Grid.Row="2"
                   ItemsSource="{Binding Boards}"
+                  MouseDoubleClick="Board_MouseDoubleClick"
                   VirtualizingStackPanel.IsVirtualizing="True"
                   VirtualizingStackPanel.VirtualizationMode="Recycling"
                   HorizontalContentAlignment="Stretch"
@@ -64,7 +65,8 @@
                                 <TextBlock Text="{Binding Owner}" Foreground="Gray" Margin="0,4,0,0"/>
                             </StackPanel>
 
-                            <Button Grid.Column="1"
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <Button 
                                     Content="Delete"
                                     Command="{Binding DataContext.DeleteBoardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     CommandParameter="{Binding}"
@@ -72,6 +74,14 @@
                                     Foreground="Red"
                                     IsEnabled="{Binding IsOwner}" 
                                     VerticalAlignment="Center"/>
+
+                                <Button 
+                                    Content="Watch baord"
+                                    Click="Butten_OpenBoard"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    Foreground="Red"
+                                    VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Grid>
                     </materialDesign:Card>
                 </DataTemplate>
