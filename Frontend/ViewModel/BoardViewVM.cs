@@ -35,12 +35,14 @@ namespace Frontend.ViewModel
             get => boardName;
             set { boardName = value; RaisePropertyChanged(nameof(BoardName)); }
         }
-        private string boardOwner;
-        public string BoardOwner
+        private string boardOwnerName;
+        public string BoardOwnerName
         {
-            get => boardOwner;
-            set { boardOwner = value; RaisePropertyChanged(nameof(BoardOwner)); }
+            get => boardOwnerName;
+            set { boardOwnerName = value; RaisePropertyChanged(nameof(BoardOwner)); }
         }
+
+        public string BoardOwner { get => "This board belongs to " + boardOwnerName; }
 
         private ObservableCollection<string> members;
         public ObservableCollection<string> Members
@@ -55,7 +57,7 @@ namespace Frontend.ViewModel
             this.inProgressTasks = board.InProgress;
             this.doneTasks = board.Done;
             this.BoardName = board.Name;
-            this.BoardOwner = board.Owner;
+            this.BoardOwnerName = board.Owner.Substring(board.Owner.IndexOf(':')+2);
             this.Members = board.Members;
         }
     }
