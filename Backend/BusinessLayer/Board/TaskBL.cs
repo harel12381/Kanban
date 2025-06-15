@@ -56,8 +56,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             Description = description;
             AssigneeId = UNASSIGNED;
             DueDate = dueDate;
+            creationTime = DateTime.Now;
             Log.Info($"Task with title {title} id {id} created successfully.");
-            this.dto = new TaskDAL(id, bid, title, description, -1, dueDate, creationTime);
+            this.dto = new TaskDAL(id, bid, title, description, -1, creationTime, dueDate);
             dto.Save();
             Log.Info($"Task with title {title} id {id} created successfully in DAL object.");
         }
