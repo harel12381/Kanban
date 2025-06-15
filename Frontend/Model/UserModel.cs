@@ -3,7 +3,7 @@ using IntroSE.Kanban.Backend.ServiceLayer;
 using Frontend.Controllers;
 namespace Frontend.Model
 {
-    internal class UserModel
+    public class UserModel
     { 
         public readonly long id;
         public string Email { get; private set; }

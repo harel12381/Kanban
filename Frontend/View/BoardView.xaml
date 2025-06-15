@@ -58,7 +58,7 @@
                     <materialDesign:ColorZone Grid.Column="0" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
                                               CornerRadius="15" Margin="2,-8,2,0">
                         <ListView Grid.Row="1"
-                                  ItemsSource="{Binding TestItems}"
+                                  ItemsSource="{Binding BacklogTasks}"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   VirtualizingStackPanel.VirtualizationMode="Recycling"
                                   HorizontalContentAlignment="Stretch"
@@ -73,10 +73,10 @@
                                 <DataTemplate>
                                     <materialDesign:Card Padding="8" UniformCornerRadius="8">
                                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
-                                            <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
-                                            <TextBlock Text="Asignee:"/>
-                                            <TextBlock Text="Creation Time:"/>
-                                            <TextBlock Text="Due Date:"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
+                                            <TextBlock Text="{Binding AssingeePreview}"/>
+                                            <TextBlock Text="{Binding DueDatePreview}"/>
+                                            <TextBlock Text="{Binding CreationTimePreview}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </DataTemplate>
@@ -87,7 +87,7 @@
                     <materialDesign:ColorZone Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
                                               CornerRadius="15" Margin="2,-8,2,0">
                         <ListView Grid.Row="1"
-                                  ItemsSource="{Binding TestItems}"
+                                  ItemsSource="{Binding InProgressTasks}"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   VirtualizingStackPanel.VirtualizationMode="Recycling"
                                   HorizontalContentAlignment="Stretch"
@@ -102,10 +102,10 @@
                                 <DataTemplate>
                                     <materialDesign:Card Padding="8" UniformCornerRadius="8">
                                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
-                                            <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
-                                            <TextBlock Text="Asignee:"/>
-                                            <TextBlock Text="Creation Time:"/>
-                                            <TextBlock Text="Due Date:"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
+                                            <TextBlock Text="{Binding AssingeePreview}"/>
+                                            <TextBlock Text="{Binding DueDatePreview}"/>
+                                            <TextBlock Text="{Binding CreationTimePreview}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </DataTemplate>
@@ -116,7 +116,7 @@
                     <materialDesign:ColorZone Grid.Column="2" HorizontalAlignment="Stretch" Background="{StaticResource BGColor}"
                                               CornerRadius="15" Margin="2,-8,2,0">
                         <ListView Grid.Row="1"
-                                  ItemsSource="{Binding TestItems}"
+                                  ItemsSource="{Binding DoneTasks}"
                                   VirtualizingStackPanel.IsVirtualizing="True"
                                   VirtualizingStackPanel.VirtualizationMode="Recycling"
                                   HorizontalContentAlignment="Stretch"
@@ -131,10 +131,10 @@
                                 <DataTemplate>
                                     <materialDesign:Card Padding="8" UniformCornerRadius="8">
                                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
-                                            <TextBlock Text="{Binding}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
-                                            <TextBlock Text="Asignee:"/>
-                                            <TextBlock Text="Creation Time:"/>
-                                            <TextBlock Text="Due Date:"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" HorizontalAlignment="Left" FontSize="16"/>
+                                            <TextBlock Text="{Binding AssingeePreview}"/>
+                                            <TextBlock Text="{Binding DueDatePreview}"/>
+                                            <TextBlock Text="{Binding CreationTimePreview}"/>
                                         </StackPanel>
                                     </materialDesign:Card>
                                 </DataTemplate>
@@ -156,7 +156,7 @@
                        VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold"/>
             </materialDesign:ColorZone>
             <ListView Grid.Row="1"
-                          ItemsSource="{Binding TestItems}"
+                          ItemsSource="{Binding Members}"
                           VirtualizingStackPanel.IsVirtualizing="True"
                           VirtualizingStackPanel.VirtualizationMode="Recycling"
                           HorizontalContentAlignment="Stretch"
