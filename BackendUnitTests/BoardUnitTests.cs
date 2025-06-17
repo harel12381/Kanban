@@ -65,22 +65,25 @@ public class BoardUnitTests
 
 
     /* ------------------------------------------------------------------
-   AddBoard with a fresh name -> should succeed and return a BoardBL
+     * AddBoard with a fresh name -> should succeed and return a BoardBL
    ------------------------------------------------------------------ */
     [Test]
     public void AddBoard_ValidInput_BoardCreated()
     {
         string uniqueName = "uniqueBoardName";
         BoardBL newBoard = boardFacade.AddBoard(user.Id, uniqueName);
+        string actualName = newBoard.Name;
+        long actualID = newBoard.OwnerID;
+
 
         Assert.IsNotNull(newBoard, "AddBoard() - Returned board is null.");
-        Assert.That(uniqueName, Is.EqualTo(newBoard.Name), "AddBoard() - Name mismatch.");
-        Assert.That(user.Id, Is.EqualTo(newBoard.OwnerID), "AddBoard() - Owner ID mismatch.");
+        Assert.That(actualName, Is.EqualTo(uniqueName), "AddBoard() - Name mismatch.");
+        Assert.That(actualID, Is.EqualTo(user.Id), "AddBoard() - Owner ID mismatch.");
     }
 
 
     /* ------------------------------------------------------------------
-   AddBoard with a duplicate name for the same user -> should throw
+     * AddBoard with a duplicate name for the same user -> should throw
    ------------------------------------------------------------------ */
     [Test]
     public void AddBoard_DuplicateName_ThrowsInvalidOperation()
@@ -175,6 +178,90 @@ public class BoardUnitTests
             Assert.Fail($"DelBoard() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
+
+
+    /* ------------------------------------------------------------------
+     * List user Boards
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ListBoards_UserLoggedIn_ReturnsAllBoards()
+    {
+        string uniqueName = "uniqueBoardName";
+        BoardBL secondBoard = boardFacade.AddBoard(user.Id, uniqueName);
+
+        int expectedCount = 2;
+
+        Dictionary<long, BoardBL> result = boardFacade.ListBoards(user.Id);
+        int actualCount = result.Count;
+
+        Assert.That(actualCount, Is.EqualTo(expectedCount), $"Expected {expectedCount} boards, but got {actualCount}");
+
+        Assert.IsTrue(result.ContainsKey(board.Id),
+            "First board not found in ListBoards result.");
+
+        Assert.IsTrue(result.ContainsKey(secondBoard.Id),
+            "Second board not found in ListBoards result.");
+    }
+
+    /* ------------------------------------------------------------------
+     * Tries to List user boards while user is logout -> must throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ListBoards_UserNotLoggedIn_ThrowsInvalidOperation()
+    {
+        userFacade.Logout(email);
+
+        try
+        {
+            boardFacade.ListBoards(user.Id);
+            Assert.Fail("ListBoards() - Expected InvalidOperationException because the user is not logged-in," +
+                " but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"ListBoards() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     * Tries to List user boards while user has no boards -> must throw KeyNotFoundException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ListBoards_UserGotNoBoards_ThrowsInvalidOperation()
+    {
+        boardFacade.DelBoard(user.Id,board.Id);
+
+        try
+        {
+            boardFacade.ListBoards(user.Id);
+            Assert.Fail("ListBoards() - Expected KeyNotFoundException because the user got no boards," +
+                " but no exception was thrown.");
+        }
+        catch (KeyNotFoundException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"ListBoards() - Expected KeyNotFoundException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
