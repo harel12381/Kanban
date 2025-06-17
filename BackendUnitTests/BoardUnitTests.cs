@@ -462,7 +462,7 @@ public class BoardUnitTests
     public void DelTask_Owner_Succeeds()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "toDel", "d", DateTime.Now.AddDays(1));
-
+        boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
         boardFacade.DelTask(user.Id, board.Id, task.Id);
 
         try
@@ -561,6 +561,8 @@ public class BoardUnitTests
     public void EditTask_TaskInDone_ThrowsArgumentException()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "done", "d", DateTime.Now.AddDays(1));
+        boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
+
         board.ProgressTask(user.Id, task.Id); // Backlog -> In-Progress
         board.ProgressTask(user.Id, task.Id); // In-Progress -> Done
 
@@ -605,6 +607,7 @@ public class BoardUnitTests
     public void ProgressTask_ValidMove_Succeeds()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title", "desc", DateTime.Now.AddDays(1));
+        boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
 
         boardFacade.ProgressTask(user.Id, board.Id, task.Id);
 
@@ -621,6 +624,8 @@ public class BoardUnitTests
     public void ProgressTask_TaskInDone_ThrowsArgumentException()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title:_done-task", "desc", DateTime.Now.AddDays(1));
+        boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
+
         boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // Backlog -> In-Progress
         boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // In-Progress -> Done
 
