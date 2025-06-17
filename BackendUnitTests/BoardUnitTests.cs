@@ -253,6 +253,47 @@ public class BoardUnitTests
     }
 
 
+    /* ------------------------------------------------------------------
+     * GetBoard with a valid ID -> returns the exact BoardBL instance
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetBoard_ExistingId_ReturnsBoard()
+    {
+        long expectedID = board.Id;
+        string expectedName = board.Name;
+
+        BoardBL result = boardFacade.GetBoard(expectedID);
+        long actualID = result.Id;
+        string actualName = result.Name;
+
+        Assert.IsNotNull(result, "GetBoard returned null.");
+        Assert.That(actualID, Is.EqualTo(expectedID), "Returned board ID mismatch.");
+        Assert.That(actualName, Is.EqualTo(expectedName), "Returned board Name mismatch.");
+    }
+
+    /* ------------------------------------------------------------------
+     * GetBoard with a non-existing ID -> should throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetBoard_NonExistingId_ThrowsInvalidOperation()
+    {
+        long missingId = board.Id + 9999;
+
+        try
+        {
+            boardFacade.GetBoard(missingId);
+            Assert.Fail("GetBoard() - Expected InvalidOperationException because the board does not exist," +
+                " but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"GetBoard() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
 
 
 
