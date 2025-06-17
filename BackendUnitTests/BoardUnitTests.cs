@@ -14,7 +14,7 @@ public class BoardUnitTests
     private const string boardName = "TestBoard";
     private const string password = "ValidPass123";
     private const string email = "Valid@email.com";
-    private const int COLUMNS = BoardBL.DONE_COLUMN; // 2
+    private const int NUMBER_OF_COLUMNS = BoardBL.NUMBER_OF_COLUMNS; // 3
     
     #endregion
 
@@ -63,21 +63,78 @@ public class BoardUnitTests
 
     #endregion
 
+    /* ------------------------------------------------------------------
+     * Gets the default col limit and verifies its -1 in all columns
+   ------------------------------------------------------------------ */
     [Test]
     public void GetColLimit_TestDefaultColLim()
     {
         int expectedColLimit = - 1;
         int actualColLimit;
 
-        for (int i = 0; i <= COLUMNS; i++)
+        for (int i = 0; i < NUMBER_OF_COLUMNS; i++)
         {
             actualColLimit = board.GetColLimit(user.Id, i);
 
             if (actualColLimit != expectedColLimit)
-                Assert.Fail();
+                Assert.Fail("GetColLimit() should return -1 in default but at least one column is not set by default to -1.");
         }
         Assert.Pass();
     }
-    
-    
+
+
+    /* ------------------------------------------------------------------
+     * Owner sets a valid limit (backlog -> 10) and it sticks
+   ------------------------------------------------------------------ */
+    [Test]
+    public void SetColLimit_Owner_Succeeds()
+    {
+        int newLimit = 10;
+
+        board.SetColLimit(user.Id, BoardBL.BACKLOG_COLUMN, newLimit);
+
+        int actual = board.GetColLimit(user.Id, BoardBL.BACKLOG_COLUMN);
+        Assert.That(actual, Is.EqualTo(newLimit));
+    }
+
+    /* ------------------------------------------------------------------
+     * Non-owner attempts SetColLimit -> should throw
+   ------------------------------------------------------------------ */
+    [Test]
+    public void SetColLimit_NonOwner_ThrowsInvalidOperation()
+    {
+        UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
+
+        try
+        {
+            int newLimit = 2;
+            board.SetColLimit(stranger.Id, BoardBL.BACKLOG_COLUMN, newLimit);
+            Assert.Fail("Expected SetColLimit() will throw InvalidOperationException because only the board owner can change limit, but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+    }
+
+    /* ------------------------------------------------------------------
+     * Owner tries to shrink limit below existing task count -> throws
+   ------------------------------------------------------------------ */
+    [Test]
+    public void SetColLimit_BelowCurrentTaskCount_ThrowsInvalidOperation()
+    {
+        board.AddTask(user.Id, "title1", "description1", DateTime.Now.AddDays(2));
+        board.AddTask(user.Id, "title2", "description2", DateTime.Now.AddMonths(1));
+
+        try
+        {
+            int newLimit = 1;
+            board.SetColLimit(user.Id, BoardBL.BACKLOG_COLUMN, newLimit);
+            Assert.Fail("Expected SetColLimit() will throw InvalidOperationException because new limit is less than the current number of tasks, but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+    }
 }
