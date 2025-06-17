@@ -311,7 +311,7 @@ public class BoardUnitTests
     }
 
     /* ------------------------------------------------------------------
-     * GetBoardId with a non-existing name → throws InvalidOperationException
+     * GetBoardId with a non-existing name -> throws InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
     public void GetBoardId_NonExistingName_ThrowsInvalidOperation()
@@ -335,9 +335,267 @@ public class BoardUnitTests
     }
 
 
+    /* ------------------------------------------------------------------
+     Add task with valid inputs - Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddTask_ValidInput_TaskCreated()
+    {
+        string title = "AddTaskOK";
+        string desc = "desc";
+        DateTime due = DateTime.Now.AddDays(2);
+
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, title, desc, due);
+        string actualTitle = task.Title;
+        string actualDesc = task.Description;
+        DateTime actualDue = task.DueDate;
 
 
+        Assert.IsNotNull(task, "Task is null");
+        Assert.That(actualTitle, Is.EqualTo(title), "Title mismatch");
+        Assert.That(actualDesc, Is.EqualTo(desc), "Description mismatch");
+        Assert.That(actualDue, Is.EqualTo(due), "BoardID mismatch");
+    }
 
+
+    /* ------------------------------------------------------------------
+     Add task with loggout user - should throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddTask_UserNotMember_ThrowsInvalidOperation()
+    {
+        UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
+
+        try
+        {
+            boardFacade.AddTask(stranger.Id, board.Id, "title", "desc", DateTime.Now.AddDays(1));
+            Assert.Fail("AddTask() - Expected InvalidOperationException for non-member, but none was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     Add task with invalid title (empty) - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddTask_EmptyTitle_ThrowsArgumentException()
+    {
+        string invalidTitle = "";
+        try
+        {
+            boardFacade.AddTask(user.Id, board.Id, invalidTitle, "validDescription", DateTime.Now.AddDays(1));
+
+            Assert.Fail("AddTask() - Expected ArgumentException for empty title, but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     Add task with invalid description - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddTask_TooLongDescription_ThrowsArgumentException()
+    {
+        string longDesc = new string('x', 301);   // 301 chars
+
+        try
+        {
+            boardFacade.AddTask(user.Id, board.Id, "validTitle", longDesc, DateTime.Now.AddDays(1));
+
+            Assert.Fail("AddTask() - Expected ArgumentException for long description, but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     Add task with invalid dueDate - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddTask_PastDueDate_ThrowsArgumentException()
+    {
+        DateTime invalidDue = DateTime.Now.AddDays(-1);
+        try
+        {
+            boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDescription", invalidDue);
+
+            Assert.Fail("AddTask() - Expected ArgumentException for past due date, but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     delete task - success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void DelTask_Owner_Succeeds()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "toDel", "d", DateTime.Now.AddDays(1));
+
+        boardFacade.DelTask(user.Id, board.Id, task.Id);
+
+        try
+        {
+            boardFacade.DelTask(user.Id, board.Id, task.Id);
+
+            Assert.Fail("DelTask() - Expected InvalidOperationException because the task was already deleted, but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"DelTask() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     delete task for a task that not in the board - should throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void DelTask_TaskMissing_ThrowsInvalidOperation()
+    {
+        long missingTaskid = 9999;
+
+        try
+        {
+            boardFacade.DelTask(user.Id, board.Id, missingTaskid);
+            Assert.Fail("DelTask() - Expected InvalidOperationException for missing task, but none was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     delete task for a user that not a board member - should throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void DelTask_UserMissing_ThrowsInvalidOperation()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "toDel", "d", DateTime.Now.AddDays(1));
+        UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
+
+        try
+        {
+            boardFacade.DelTask(stranger.Id, board.Id, task.Id);
+            Assert.Fail("DelTask() - Expected InvalidOperationException for missing user, but none was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     edit task - Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void EditTask_ValidChange_TaskUpdated()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDesc", DateTime.Now.AddDays(1));
+
+        string newTitle = "newTitle";
+        string newDesc = "newDesc";
+        DateTime newDue = DateTime.Now.AddDays(5);
+
+        TaskBL edited = boardFacade.EditTask(user.Id, board.Id, task.Id, newDue, newTitle, newDesc);
+        string actualTitle = edited.Title;
+        string actualDesc = edited.Description;
+        DateTime actualDue = edited.DueDate;
+
+        Assert.That(actualTitle, Is.EqualTo(newTitle), "title mismatch");
+        Assert.That(actualDesc, Is.EqualTo(newDesc), "description mismatch");
+        Assert.That(actualDue, Is.EqualTo(newDue), "dueDate mismatch");
+    }
+
+
+    /* ------------------------------------------------------------------
+     edit task on the DONE column - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void EditTask_TaskInDone_ThrowsArgumentException()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "done", "d", DateTime.Now.AddDays(1));
+        board.ProgressTask(user.Id, task.Id); // Backlog -> In-Progress
+        board.ProgressTask(user.Id, task.Id); // In-Progress -> Done
+
+        try
+        {
+            boardFacade.EditTask(user.Id, board.Id, task.Id,DateTime.Now.AddDays(2), "validTitle", "validDesc");
+            Assert.Fail("EditTask() - Expected ArgumentException for editing Done task, but none thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     checks default assigneeId is -1
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddTask_DefaultAssignee_IsMinusOne()
+    {
+        DateTime due = DateTime.Now.AddDays(1);
+        string title = "Assignee test";
+        string desc = "desc";
+
+        TaskBL task = board.AddTask(user.Id, title, desc, due);
+        long expectedAssigneeId = -1;
+        long actualAssigneeId = task.AssigneeId;
+
+        Assert.That(actualAssigneeId, Is.EqualTo(expectedAssigneeId), "Newly created tasks must have AssigneeID = -1 by default.");
+    }
 
 
 
