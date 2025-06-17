@@ -488,7 +488,7 @@ public class BoardUnitTests
     [Test]
     public void DelTask_TaskMissing_ThrowsInvalidOperation()
     {
-        long missingTaskid = 9999;
+        long missingTaskid = 9999; // guaranteed absent because no task was added
 
         try
         {
@@ -598,9 +598,87 @@ public class BoardUnitTests
     }
 
 
+    /* ------------------------------------------------------------------
+     Progress task - success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ProgressTask_ValidMove_Succeeds()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title", "desc", DateTime.Now.AddDays(1));
+
+        boardFacade.ProgressTask(user.Id, board.Id, task.Id);
+
+        Dictionary<long, TaskBL> inProgress = board.ListBoardCol(user.Id, BoardBL.INPROGRES_COLUMN);
+
+        Assert.IsTrue(inProgress.ContainsKey(task.Id), $"Task {task.Id} not found in In-Progress after ProgressTask.");
+    }
 
 
+    /* ------------------------------------------------------------------
+     Progress task on the DONE column - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ProgressTask_TaskInDone_ThrowsArgumentException()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title:_done-task", "desc", DateTime.Now.AddDays(1));
+        boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // Backlog -> In-Progress
+        boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // In-Progress -> Done
 
+        try
+        {
+            boardFacade.ProgressTask(user.Id, board.Id, task.Id);
+            Assert.Fail("ProgressTask() - Expected ArgumentException because one cannot progress task in Done column.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     Get task - successfull case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetTask_ExistingId_ReturnsTask()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title:_successfull", "desc", DateTime.Now.AddDays(1));
+        long expectedId = task.Id;
+
+        TaskBL result = boardFacade.GetTask(user.Id, board.Id, task.Id);
+        long actualId = result.Id;
+
+        Assert.IsNotNull(result, "GetTask returned null.");
+        Assert.That(actualId, Is.EqualTo(expectedId), "Task ID mismatch");
+    }
+
+
+    /* ------------------------------------------------------------------
+     Get task - unuccessfull case - should throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetTask_TaskMissing_ThrowsInvalidOperation()
+    {
+        long missingTid = 9999;   // guaranteed absent because no task was added
+
+        try
+        {
+            boardFacade.GetTask(user.Id, board.Id, missingTid);
+            Assert.Fail("GetTask() - Expected InvalidOperationException for missing task, but none was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
 
 
     /* ------------------------------------------------------------------
