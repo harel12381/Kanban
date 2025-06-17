@@ -56,7 +56,6 @@ public class BoardUnitTests
     [TearDown]
     public void Teardown()
     {
-        //serviceFactory.DeleteData();
         authFacade.DeleteData();
         userFacade.DeleteData();
         boardFacade.DeleteData();
