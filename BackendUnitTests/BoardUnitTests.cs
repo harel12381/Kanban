@@ -14,18 +14,17 @@ public class BoardUnitTests
     private const string boardName = "TestBoard";
     private const string password = "ValidPass123";
     private const string email = "Valid@email.com";
-    private const int COLUMNS = 2;
+    private const int COLUMNS = BoardBL.DONE_COLUMN; // 2
     
     #endregion
 
-    private ServiceFactory serviceFactory;
-    private UserService us;
-    private BoardService bs;
-    private TaskService ts;
 
-    private UserSL user;
-    private BoardSL board;
+    private AuthFacade authFacade;
+    private UserFacade userFacade;
+    private BoardFacade boardFacade;
 
+    private UserBL user;
+    private BoardBL board;
     
 
 
@@ -33,13 +32,12 @@ public class BoardUnitTests
     [OneTimeSetUp]
     public void GlobalSetUp()
     {
-        serviceFactory = new ServiceFactory();
-        us = serviceFactory.UserService;
-        bs = serviceFactory.BoardService;
-        ts = serviceFactory.TaskService;
+        authFacade = new AuthFacade();
+        userFacade = new UserFacade(authFacade);
+        boardFacade = new BoardFacade(authFacade);
     }
-    #endregion
 
+    #endregion
 
 
     #region SetUp & TearDown
@@ -47,26 +45,21 @@ public class BoardUnitTests
     public void Setup()
     {
         // For extra safety
-        serviceFactory.DeleteData();
+        authFacade.DeleteData();
+        userFacade.DeleteData();
+        boardFacade.DeleteData();
 
-        string registerJson = us.Register(email, password);
-        Response<UserSL> registerRes = JsonSerializer.Deserialize<Response<UserSL>>(registerJson);
-        if (registerRes.ErrorMessage != null)
-            throw new Exception($"SetUp Failed in Registration with error message: {registerRes.ErrorMessage}.");
-        user = registerRes.ReturnValue;
-
-
-        string AddBoardJson = bs.AddBoard(user.Id, boardName);
-        Response<BoardSL> AddBoardRes = JsonSerializer.Deserialize<Response<BoardSL>>(AddBoardJson);
-        if (AddBoardRes.ErrorMessage != null)
-            throw new Exception($"SetUp Failed in AddBoard with error message: {AddBoardRes.ErrorMessage}.");
-        board = AddBoardRes.ReturnValue;   
+        user = userFacade.Register(email, password);
+        board = boardFacade.AddBoard(user.Id, boardName);  
     }
 
     [TearDown]
     public void Teardown()
     {
-        serviceFactory.DeleteData();
+        //serviceFactory.DeleteData();
+        authFacade.DeleteData();
+        userFacade.DeleteData();
+        boardFacade.DeleteData();
     }
 
     #endregion
@@ -76,24 +69,15 @@ public class BoardUnitTests
     {
         int expectedColLimit = - 1;
         int actualColLimit;
-        string json;
-        Response<int> response;
-        try
-        {
-            for (int i = 0; i <= COLUMNS; i++)
-            {
-                json = bs.GetLimitCol(user.Id, board.Id, i);
-                response = JsonSerializer.Deserialize<Response<int>>(json);
-                actualColLimit = response.ReturnValue;
 
-                Assert.That(actualColLimit, Is.EqualTo(expectedColLimit));
-            }
-            
-        }
-        catch (Exception ex)
+        for (int i = 0; i <= COLUMNS; i++)
         {
-            Assert.Fail($"GetColLimit_TestDefaultColLim Failed with error message: {ex.Message}");
+            actualColLimit = board.GetColLimit(user.Id, i);
+
+            if (actualColLimit != expectedColLimit)
+                Assert.Fail();
         }
+        Assert.Pass();
     }
     
     
