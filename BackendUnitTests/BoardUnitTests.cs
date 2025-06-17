@@ -63,6 +63,123 @@ public class BoardUnitTests
 
     #endregion
 
+
+    /* ------------------------------------------------------------------
+   AddBoard with a fresh name -> should succeed and return a BoardBL
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddBoard_ValidInput_BoardCreated()
+    {
+        string uniqueName = "uniqueBoardName";
+        BoardBL newBoard = boardFacade.AddBoard(user.Id, uniqueName);
+
+        Assert.IsNotNull(newBoard, "AddBoard() - Returned board is null.");
+        Assert.That(uniqueName, Is.EqualTo(newBoard.Name), "AddBoard() - Name mismatch.");
+        Assert.That(user.Id, Is.EqualTo(newBoard.OwnerID), "AddBoard() - Owner ID mismatch.");
+    }
+
+
+    /* ------------------------------------------------------------------
+   AddBoard with a duplicate name for the same user -> should throw
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AddBoard_DuplicateName_ThrowsInvalidOperation()
+    {
+        try
+        {
+            boardFacade.AddBoard(user.Id, board.Name);
+
+            Assert.Fail("AddBoard() - Expected ArgumentException because user cannot have 2 board with the same name," +
+                " but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"AddBoard() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     * Owner deletes his board -> board is gone
+   ------------------------------------------------------------------ */
+    [Test]
+    public void DelBoard_Owner_Succeeds()
+    {
+        boardFacade.DelBoard(user.Id, board.Id);
+
+        try
+        {
+            boardFacade.DelBoard(user.Id, board.Id);
+            Assert.Fail("DelBoard() - Expected InvalidOperationException because the board was already deleted, but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"DelBoard() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     * Non-owner attempts deletion -> must throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void DelBoard_NonOwner_ThrowsInvalidOperation()
+    {
+        UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
+
+        try
+        {
+            boardFacade.DelBoard(stranger.Id, board.Id);
+            Assert.Fail("DelBoard() - Expected InvalidOperationException because only the boardOwner can delete a board," +
+                " but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"DelBoard() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     * User is not logged in and attempts deletion -> must throw InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void DelBoard_NotLoggedIn_ThrowsInvalidOperation()
+    {
+        userFacade.Logout(email);
+
+        try
+        {
+            boardFacade.DelBoard(user.Id, board.Id);
+            Assert.Fail("DelBoard() - Expected InvalidOperationException because the user is not logged in," +
+                " but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"DelBoard() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+
+
+
     /* ------------------------------------------------------------------
      * Gets the default col limit and verifies its -1 in all columns
    ------------------------------------------------------------------ */
@@ -109,7 +226,8 @@ public class BoardUnitTests
         {
             int newLimit = 2;
             board.SetColLimit(stranger.Id, BoardBL.BACKLOG_COLUMN, newLimit);
-            Assert.Fail("Expected SetColLimit() will throw InvalidOperationException because only the board owner can change limit, but no exception was thrown.");
+            Assert.Fail("SetColLimit() - Expected InvalidOperationException because only the board owner can change limit," +
+                " but no exception was thrown.");
         }
         catch (InvalidOperationException)
         {
@@ -130,7 +248,8 @@ public class BoardUnitTests
         {
             int newLimit = 1;
             board.SetColLimit(user.Id, BoardBL.BACKLOG_COLUMN, newLimit);
-            Assert.Fail("Expected SetColLimit() will throw InvalidOperationException because new limit is less than the current number of tasks, but no exception was thrown.");
+            Assert.Fail("SetColLimit() - Expected InvalidOperationException because new limit is less than the current number of tasks," +
+                " but no exception was thrown.");
         }
         catch (InvalidOperationException)
         {
