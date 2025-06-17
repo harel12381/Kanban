@@ -296,6 +296,43 @@ public class BoardUnitTests
     }
 
 
+    /* ------------------------------------------------------------------
+     * GetBoardId with an existing board name -> returns correct ID
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetBoardId_ExistingName_ReturnsId()
+    {
+        string existingName = board.Name;
+
+        long expectedId = board.Id;
+        long actualId = boardFacade.GetBoardId(existingName);
+
+        Assert.That(actualId, Is.EqualTo(expectedId) , $"GetBoardId returned {actualId}, expected {expectedId}");
+    }
+
+    /* ------------------------------------------------------------------
+     * GetBoardId with a non-existing name → throws InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetBoardId_NonExistingName_ThrowsInvalidOperation()
+    {
+        string missingName = "missingName";
+
+        try
+        {
+            boardFacade.GetBoardId(missingName);
+            Assert.Fail("GetBoardId() - Expected InvalidOperationException because the board name does not exist," +
+                " but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"GetBoardId() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
 
 
 
