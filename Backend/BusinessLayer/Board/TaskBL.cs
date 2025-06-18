@@ -71,11 +71,11 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         {
             this.id = dbTask.Id;
             this.boardId = dbTask.BoardId;
-            this.title = dbTask.Title;
-            this.description = dbTask.Description;
-            this.assigneeId = dbTask.AssigneeId;
+            Title = dbTask.Title;
+            Description = dbTask.Description;
+            AssigneeId = dbTask.AssigneeId;
             this.creationTime = dbTask.CreationTime;
-            this.dueDate = dbTask.DueDate;
+            DueDate = dbTask.DueDate;
             this.dto = dbTask;
             Log.Info($"Task with title {title} id {id} created successfully from DAL object.");
         }
@@ -102,9 +102,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Title not valid");
                 }
 
-                title = value;
                 if (dto != null)
                     dto.Title = value;
+                title = value;
                 Log.Info($"Task with id {id} title changed to {title}.");
             }
         }
@@ -129,9 +129,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("Description not valid");
                 }
 
-                description = value;
                 if (dto != null)
                     dto.Description = value;
+                description = value;
                 Log.Info($"Task with id {id} description changed to {description}.");
             }
         }
@@ -152,9 +152,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new InvalidOperationException("cant change assigneeId to current value");
                 }
 
-                assigneeId = value;
                 if (dto != null)
                     dto.AssigneeId = value;
+                assigneeId = value;
                 Log.Info($"Task with id {id} assigneeId changed to {assigneeId}.");
             } 
         }
@@ -179,9 +179,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new ArgumentException("You cannot select a date in the past");
                 }
 
-                dueDate = value;
                 if (dto != null)
                     dto.DueDate = value;
+                dueDate = value;
                 Log.Info($"Task with id {id} due date changed to {dueDate}.");
             }
         }
@@ -205,37 +205,13 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 throw new ArgumentException("You must provide at least one field to edit.");
             }
 
-            if (!title.Equals(this.title))
-                EditTitle(title);
-            if (!description.Equals(this.description))
-                EditDescription(description);
-            if (!dueDate.Equals(this.dueDate))
-                EditDueDate(dueDate);
+            if (!title.Equals(Title))
+                Title = title;
+            if (!description.Equals(Description))
+                Description = description;
+            if (!dueDate.Equals(DueDate))
+                DueDate = dueDate;
             Log.Info($"Task with id {id} edited successfully.");
-        }
-
-        private void EditTitle(string title)
-        {
-           Title = title;
-           if (dto != null)
-               dto.Title = title;
-           Log.Info($"Task with id {id} title changed to {title}.");
-        }
-
-        private void EditDescription(string description)
-        {
-            Description = description;
-            if (dto != null)
-                dto.Description = description;
-            Log.Info($"Task with id {id} description changed to {description}.");
-        }
-
-        private void EditDueDate(DateTime dueDate)
-        {
-            DueDate = dueDate;
-            if (dto != null)
-                dto.DueDate = dueDate;
-            Log.Info($"Task with id {id} due date changed to {dueDate}.");
         }
 
         /// <summary>
@@ -257,8 +233,6 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
             {
                 AssigneeId = assigneeID;
             }
-            if (dto != null)
-                dto.AssigneeId = assigneeID;
             Log.Info($"Task with id {id} assigned to user with id {assigneeID} by user with id {assignerID}.");
         }
 
@@ -269,10 +243,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <returns></returns>
         public bool IsAssignee(long userID)
         {
-            string msg = AssigneeId == userID ? $"The provided user is indeed the task's assignee, with id: {userID}" 
-                : $"The provided user is NOT the task's assignee, with id: {userID}";
-                
-            Log.Info(msg);
+            Log.Info($"IsAssignee was used and with result: {AssigneeId == userID}");
             return AssigneeId == userID;
         }
 

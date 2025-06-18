@@ -35,12 +35,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => columnName;
             set
             {
-                columnName = value;
                 if (IsPersisted)
                 {
                     Log.Info($"TaskColumn is persisted, updated column name for taskId {TaskId} in DB.");
                     controller.UpdateColumnName(BoardId, TaskId, value);
                 }
+                columnName = value;
             }
         }
 

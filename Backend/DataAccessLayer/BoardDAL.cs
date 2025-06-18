@@ -103,7 +103,6 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => nextTaskID;
             set 
             {
-                nextTaskID = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating NextTaskID for Board {id}: '{nextTaskID}' -> '{value}'");
@@ -115,6 +114,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         throw new InvalidOperationException($"Failed to update next task ID for board {id} in the database.");
                     }
                 }
+                nextTaskID = value;
             }
         }
 

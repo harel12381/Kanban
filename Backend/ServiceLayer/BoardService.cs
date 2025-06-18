@@ -180,18 +180,18 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             return JsonSerializer.Serialize(new Response<Dictionary<long, TaskSL>>(list));
         }
-        
+
         /// <summary>
         /// Returns a board's ID by its name.
         /// </summary>
         /// <param name="boardName">Board name.</param>
         /// <returns>JSON response containing the board ID.</returns>
-        public string GetBoardId(string boardName)
+        public string GetBoardId(long uid, string boardName)
         {
             long boardId;
             try
             {
-                boardId = boards.GetBoardId(boardName);
+                boardId = boards.GetBoardId(uid, boardName);
             }
             catch (Exception ex)
             {
