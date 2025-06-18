@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -490,15 +491,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
 
             Dictionary<long, TaskSL> tasks = res3.ReturnValue;
-            TaskSL[] tasksArray = new TaskSL[tasks.Count];
-
-            int i = 0;
-            foreach (TaskSL task in tasks.Values)
-            {
-                tasksArray[i] = task;
-                i++;
-            }
-
+            TaskSL[] tasksArray = tasks.Values.ToArray();
             return JsonSerializer.Serialize(new Response<object>(tasksArray));
         }
 

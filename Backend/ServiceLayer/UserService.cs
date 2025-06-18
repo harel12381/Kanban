@@ -108,5 +108,24 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             return JsonSerializer.Serialize (new Response<long>(id));
         }
+
+        /// <summary>
+        /// Retrieves the emial of a user by id.
+        /// </summary>
+        /// <param name="id">User id.</param>
+        /// <returns>JSON response containing the user email or error.</returns>
+        public string GetUserEmail(long id)
+        {
+            string email;
+            try
+            {
+                email = userFacade.GetUserEmail(id);
+            }
+            catch (Exception ex)
+            {
+                return JsonSerializer.Serialize(new Response<string>(ex.Message));
+            }
+            return JsonSerializer.Serialize(new Response<string>(null ,email));
+        }
     }
 }
