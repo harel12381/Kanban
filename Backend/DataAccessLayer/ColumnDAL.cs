@@ -56,15 +56,24 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => limit;
             set
             {
+                int oldLimit = limit;
                 limit = value;
-                if (IsPersisted)
+                try
                 {
-                    Log.Info($"Updating Limit for Column [Board={BoardId}, Title={Title}]: {limit} -> {value}");
-                    if (!_controller.Update(this)) 
+                    if (IsPersisted)
                     {
-                        Log.Error($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
-                        throw new InvalidOperationException($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                        Log.Info($"Updating Limit for Column [Board={BoardId}, Title={Title}]: {limit} -> {value}");
+                        if (!_controller.Update(this))
+                        {
+                            Log.Error($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                            throw new InvalidOperationException($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                        }
                     }
+                }
+                catch (Exception)
+                {
+                    limit = oldLimit; // Revert to old limit on 
+                    throw;
                 }
             }
         }

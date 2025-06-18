@@ -49,12 +49,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <summary>
         /// Initializes a new instance of the <see cref="ColumnBL"/> class using an existing ColumnDAL object.
         /// </summary>
-        /// <param name="dto"></param>
+        /// <param name="dto"> the db object to be load from of type <see cref="ColumnDAL"/> </param>
         public ColumnBL(ColumnDAL dto)
         {
-            this.dto = dto;
             this.title = dto.Title;
             this.limit = dto.Limit;
+            this.dto = dto;
             tasks = new Dictionary<long, TaskBL>();
             Log.Info($"Column with title: {title} was created successfully.");
         }
@@ -88,9 +88,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     throw new InvalidOperationException($"Cannot set limit to {value} because the column already contains {tasks.Count} tasks.");
                 }
                     
-                limit = value;
                 if (dto != null)
                     dto.Limit = value;
+                limit = value;
             }
         }
 
@@ -103,8 +103,8 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </exception>
         public void SetLimit(int limit)
         {
-            Log.Info($"Limit for column: {title} was succesfully set to: {limit}.");
             Limit = limit;
+            Log.Info($"Limit for column: {title} was succesfully set to: {limit}.");
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </returns>
         public Dictionary<long, TaskBL> ListColumn()
         {
-            Log.Info($"The dictionary containing the tasks in the column returned successfuly.");
+            Log.Info($"The dictionary containing the tasks in the column returned.");
             return tasks;
         }
 
@@ -190,7 +190,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// </summary>
         public int GetLenght()
         {
-            Log.Info($"The number of the tasks in the column returned successfully.");
+            Log.Info($"The number of the tasks in the column returned.");
             return tasks.Count;
         }
 

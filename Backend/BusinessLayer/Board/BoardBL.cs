@@ -93,12 +93,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     Log.Error($"Critical error: Creation of board failed, name {value} is invalid.");
                     throw new ArgumentException("Name is invalid");
                 }
-                name = value;
                 if (dto != null) 
                 {
                     Log.Info($"Updating name for board {Id}: '{dto.Name}' -> '{value}'");
                     dto.Name = value;
                 }
+                name = value;
             }
         }
 
@@ -117,12 +117,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                     Log.Error($"Critical error: Creation of board failed, owner id {value} is invalid.");
                     throw new ArgumentException("Owner ID cannot be negative.");
                 }
-                ownerID = value;
                 if (dto != null)
                 {
                     Log.Info($"Updating owner for board {Id}: '{dto.OwnerID}' -> '{value}'");
                     dto.OwnerID = value;
                 }
+                ownerID = value;
             }
         }
 

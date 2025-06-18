@@ -138,7 +138,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue,boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -168,7 +168,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue,boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -200,7 +200,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -229,7 +229,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -273,7 +273,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -328,7 +328,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -382,7 +382,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -436,7 +436,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -477,7 +477,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -539,7 +539,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res.ErrorMessage));
             }
 
-            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(name));
+            Response<long> res2 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue,name));
             if (res2.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
@@ -673,7 +673,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
             }
 
-            Response<long> res3 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res3 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res3.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage));
@@ -723,7 +723,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
                 return JsonSerializer.Serialize(new Response<object>(res2.ErrorMessage));
             }
 
-            Response<long> res3 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(boardName));
+            Response<long> res3 = JsonSerializer.Deserialize<Response<long>>(boardService.GetBoardId(res.ReturnValue, boardName));
             if (res3.ErrorMessage != null)
             {
                 return JsonSerializer.Serialize(new Response<object>(res3.ErrorMessage));

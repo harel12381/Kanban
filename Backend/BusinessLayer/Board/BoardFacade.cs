@@ -152,12 +152,12 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         /// <param name="name">Board name.</param>
         /// <returns>The board's unique identifier.</returns>
         /// <exception cref="InvalidOperationException">No board with that name exists.</exception>
-        public long GetBoardId(string name)
+        public long GetBoardId(long uid, string name)
         {
-            foreach (long board in boards.Keys)
+            foreach (long board in userBoards[uid])
                 if (boards[board].Name == name)
                 {
-                    Log.Info($"{board} of the board with name {name}.");
+                    Log.Info($"Id {board} of the board with name {name} was retrived.");
                     return board;
                 }
 

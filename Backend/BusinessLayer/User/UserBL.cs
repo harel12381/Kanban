@@ -96,9 +96,9 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
                     throw new ArgumentException("not a valid password");
                 }
                 Log.Info($"User {email} set password successfully.");
-                password = value;
                 if (dto != null)
                     dto.Password = value; 
+                password = value;
             }
         }
 
@@ -145,6 +145,19 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             {
                 Log.Error($"Critical error: Creation of user failed, email {email} is invalid (whitespace).");
                 throw new ArgumentException("Email must not contain whitespace.", nameof(email));
+            }
+            
+            if (email.Contains('\\'))
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (contains backslash).");
+                throw new ArgumentException("Email must not contain a backslash (\\) character.", nameof(email));
+            }
+
+            // Disallow two consecutive dots anywhere in the address (e.g., "a..b@example.com").
+            if (email.Contains(".."))
+            {
+                Log.Error($"Critical error: Creation of user failed, email {email} is invalid (consecutive dots).");
+                throw new ArgumentException("Email must not contain consecutive dots (..).", nameof(email));
             }
 
             int at = email.IndexOf('@');

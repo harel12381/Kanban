@@ -41,12 +41,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => password;
             set
             {
-                this.password = value;
                 if (IsPersisted)
                 {
                     Log.Info($"User is persisted, updated password for userID {Id} in DB.");
                     controller.UpdatePassword(Id, value);
                 }
+                this.password = value;
             }
         }
 

@@ -66,12 +66,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => title;
             set
             {
-                title = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Title for Task {Id}: '{title}' -> '{value}'");
                     controller.UpdateTitle(boardId, id, value);                
                 }
+                title = value;
 
             }
         }
@@ -85,13 +85,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => description;
             set
             {
-                description = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating Description for Task {Id}: '{description}' -> '{value}'");
                     controller.UpdateDescription(boardId, id, value);
                 }
-
+                description = value;
             }
         }
 
@@ -104,13 +103,12 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => assigneeId;
             set
             {
-                assigneeId = value;
                 if (IsPersisted)
                 {
                     Log.Info($"Updating AssigneeId for Task {Id}: '{assigneeId}' -> '{value}'");
                     controller.UpdateAssigneeId(boardId, id, value);
                 }
-
+                assigneeId = value;
             }
         }
 
