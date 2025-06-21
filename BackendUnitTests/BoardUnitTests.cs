@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using System.Threading.Tasks;
 using IntroSE.Kanban.Backend.BusinessLayer.Board;
 using IntroSE.Kanban.Backend.BusinessLayer.Cross_Cutting;
 using IntroSE.Kanban.Backend.BusinessLayer.User;
@@ -234,11 +235,10 @@ public class BoardUnitTests
     [Test]
     public void ListBoards_UserGotNoBoards_ThrowsInvalidOperation()
     {
-        boardFacade.DelBoard(user.Id,board.Id);
-
+        UserBL user2 = userFacade.Register("user2@mail.com", "Pass123");
         try
         {
-            boardFacade.ListBoards(user.Id);
+            boardFacade.ListBoards(user2.Id);
             Assert.Fail("ListBoards() - Expected KeyNotFoundException because the user got no boards," +
                 " but no exception was thrown.");
         }
@@ -535,7 +535,7 @@ public class BoardUnitTests
      edit task - Success case
    ------------------------------------------------------------------ */
     [Test]
-    public void EditTask_ValidChange_TaskUpdated()
+    public void EditTask_ValidChange()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDesc", DateTime.Now.AddDays(1));
 
@@ -583,6 +583,82 @@ public class BoardUnitTests
 
 
     /* ------------------------------------------------------------------
+    Edit task with invalid title (empty) - should throw ArgumentException
+  ------------------------------------------------------------------ */
+    [Test]
+    public void EditTask_EmptyTitle_ThrowsArgumentException()
+    {
+        string invalidTitle = "";
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDescription", DateTime.Now.AddDays(1));
+        try
+        {
+            boardFacade.EditTask(user.Id, board.Id, task.Id, DateTime.Now.AddDays(1), invalidTitle, "validDescription");
+
+            Assert.Fail("EditTask() - Expected ArgumentException for empty title, but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     Edit task with invalid description - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void EditTask_TooLongDescription_ThrowsArgumentException()
+    {
+        string longDesc = new string('x', 301);   // 301 chars
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDesc", DateTime.Now.AddDays(1));
+        try
+        {
+            boardFacade.EditTask(user.Id, board.Id, task.Id, DateTime.Now.AddDays(1), "validTitle", longDesc);
+
+            Assert.Fail("AddTask() - Expected ArgumentException for long description, but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     Edit task with invalid dueDate - should throw ArgumentException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void EditTask_PastDueDate_ThrowsArgumentException()
+    {
+        DateTime invalidDue = DateTime.Now.AddDays(-1);
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDescription", DateTime.Now.AddDays(1));
+        try
+        {
+            boardFacade.EditTask(user.Id, board.Id, task.Id, invalidDue, "validTitle", "validDescription");
+
+            Assert.Fail("AddTask() - Expected ArgumentException for past due date, but no exception was thrown.");
+        }
+        catch (ArgumentException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+
+
+    /* ------------------------------------------------------------------
      checks default assigneeId is -1
    ------------------------------------------------------------------ */
     [Test]
@@ -626,7 +702,7 @@ public class BoardUnitTests
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title:_done-task", "desc", DateTime.Now.AddDays(1));
         boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
 
-        boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // Backlog -> In-Progress
+        boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // Backlog -> In-Progress 
         boardFacade.ProgressTask(user.Id, board.Id, task.Id);   // In-Progress -> Done
 
         try
@@ -760,6 +836,77 @@ public class BoardUnitTests
         catch (InvalidOperationException)
         {
             Assert.Pass();
+        }
+    }
+
+
+    /* ------------------------------------------------------------------
+     * GetAllInProgress – Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetAllInProgress_Success()
+    {
+        BoardBL board2 = boardFacade.AddBoard(user.Id, "board2");
+
+        TaskBL t1 = boardFacade.AddTask(user.Id, board.Id, "t1", "desc", DateTime.Now.AddDays(2));
+        TaskBL t2 = boardFacade.AddTask(user.Id, board2.Id, "t2", "desc", DateTime.Now.AddDays(2));
+        TaskBL t3 = boardFacade.AddTask(user.Id, board.Id, "t3", "desc", DateTime.Now.AddDays(2));
+        TaskBL t4 = boardFacade.AddTask(user.Id, board2.Id, "t4", "desc", DateTime.Now.AddDays(2));
+
+        boardFacade.AssignTask(user.Id, user.Id, board.Id, t1.Id);
+        boardFacade.AssignTask(user.Id, user.Id, board2.Id, t2.Id);
+        boardFacade.AssignTask(user.Id, user.Id, board.Id, t3.Id);
+
+        // Progress t1 and t2 to In-Progress
+        boardFacade.ProgressTask(user.Id, board.Id, t1.Id);
+        boardFacade.ProgressTask(user.Id, board2.Id, t2.Id);
+
+        // Progress t3 twice so it lands in Done
+        boardFacade.ProgressTask(user.Id, board.Id, t3.Id);
+        boardFacade.ProgressTask(user.Id, board.Id, t3.Id);
+
+        // t4 stays in Backlog
+
+        LinkedList<TaskBL> result = boardFacade.GetAllInProgress(user.Id);
+
+        bool hasT1 = false, hasT2 = false, hasT3 = false, hasT4 = false;
+
+        foreach (TaskBL task in result)
+        {
+            if (task.Id == t1.Id) hasT1 = true;
+            if (task.Id == t2.Id) hasT2 = true;
+            if (task.Id == t3.Id) hasT3 = true;
+            if (task.Id == t4.Id) hasT4 = true;
+        }
+
+        Assert.AreEqual(2, result.Count, "Expected exactly 2 tasks in progress");
+
+        Assert.IsTrue(hasT1, "Task t1 (In-Progress) missing");
+        Assert.IsTrue(hasT2, "Task t2 (In-Progress) missing");
+        Assert.IsFalse(hasT3, "Task t3 (Done) should not be returned");
+        Assert.IsFalse(hasT4, "Task t4 (Backlog) should not be returned");
+    }
+
+    /* ------------------------------------------------------------------
+     * GetAllInProgress – User logged out -> must throw
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetAllInProgress_UserNotLoggedIn_ThrowsInvalidOperation()
+    {
+        userFacade.Logout(email);
+
+        try
+        {
+            boardFacade.GetAllInProgress(user.Id);
+            Assert.Fail("GetAllInProgress() - Expected InvalidOperationException – user is not logged-in, but no exception was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 }
