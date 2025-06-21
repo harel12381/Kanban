@@ -909,4 +909,77 @@ public class BoardUnitTests
             Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
+
+
+    /* ------------------------------------------------------------------
+     * ListBoardCol – Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ListBoardCol_Success()
+    {
+        TaskBL t1 = boardFacade.AddTask(user.Id, board.Id, "title1", "desc", DateTime.Now.AddDays(2));
+        TaskBL t2 = boardFacade.AddTask(user.Id, board.Id, "title2", "desc", DateTime.Now.AddDays(2));
+        TaskBL tProg = boardFacade.AddTask(user.Id, board.Id, "title-InProgress", "desc", DateTime.Now.AddDays(2));
+
+        boardFacade.AssignTask(user.Id, user.Id, board.Id ,tProg.Id);
+        boardFacade.ProgressTask(user.Id, board.Id, tProg.Id);
+
+        Dictionary<long, TaskBL> backlog = boardFacade.ListBoardCol(user.Id, board.Id, BoardBL.BACKLOG_COLUMN);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(backlog.Count, Is.EqualTo(2), "Expected exactly 2 backlog tasks");
+            Assert.That(backlog.ContainsKey(t1.Id), Is.True, "tBack1 missing from backlog");
+            Assert.That(backlog.ContainsKey(t2.Id), Is.True, "tBack2 missing from backlog");
+            Assert.That(backlog.ContainsKey(tProg.Id), Is.False, "tProg should not be in backlog");
+        });
+    }
+
+
+    /* ------------------------------------------------------------------
+     * ListBoardCol – Not a board member -> must throw
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ListBoardCol_UserNotMember_ThrowsInvalidOperation()
+    {
+        UserBL stranger = userFacade.Register("Stranger@mail.com", "Pass123");
+        boardFacade.AddTask(user.Id, board.Id, "title", "desc", DateTime.Now.AddDays(2));
+
+        try
+        {
+            boardFacade.ListBoardCol(stranger.Id, board.Id, BoardBL.BACKLOG_COLUMN);
+            Assert.Fail("ListBoardCol() - Expected InvalidOperationException for non-member, but none was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    /* ------------------------------------------------------------------
+     * ListBoardCol – Not a valid column number -> must throw
+   ------------------------------------------------------------------ */
+    [Test]
+    public void ListBoardCol_InvalidColumnNumber_ThrowsInvalidOperation()
+    {
+        int invalidCol = 3;
+        boardFacade.AddTask(user.Id, board.Id, "title", "desc", DateTime.Now.AddDays(2));
+        try
+        {
+            boardFacade.ListBoardCol(user.Id, board.Id, invalidCol);
+            Assert.Fail("ListBoardCol() - Expected InvalidOperationException for invalid column number, but none was thrown.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert.Pass();
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+        }
+    }
 }
