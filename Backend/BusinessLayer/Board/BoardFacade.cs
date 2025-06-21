@@ -100,12 +100,17 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
                 Log.Error($"Critical error: User with id {uid} does not have board with id {bid}.");
                 throw new InvalidOperationException("User does not have such board");
             }
+            if (boards[bid].OwnerID != uid)
+            {
+                Log.Error($"Critical error: User with id {uid} tried to delete a board they do not own.");
+                throw new InvalidOperationException("User is not the owner of this board");
+            }
             long[] userOfBoard = boards[bid].Members.ToArray();
             foreach (long id in userOfBoard)
             {
                 userBoards[id].Remove(bid);
             }
-            boards[bid].Delete(uid); // this will throw if the user is not the owner
+            boards[bid].Delete(uid); 
             boards.Remove(bid);
             dtoBoardMember.DeleteAll(bid);
             Log.Info($"User with id {uid} deleted board with id {bid}.");
