@@ -990,7 +990,7 @@ public class BoardUnitTests
     [Test]
     public void JoinBoard_Succeeds()
     {
-        UserBL secondUser = userFacade.Register("secondUser@mail.com", "Pass#1");
+        UserBL secondUser = userFacade.Register("secondUser@mail.com", "Pass12345");
 
         boardFacade.JoinBoard(secondUser.Id, board.Id);
 
@@ -1047,6 +1047,64 @@ public class BoardUnitTests
             // 4) User already has a board with the SAME NAME
             bool case4 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, dupNameBoard.Id));
             Assert.IsTrue(case4, "Case4: duplicate board-name for user should throw");
+        });
+    }
+
+
+    /* ------------------------------------------------------------------
+     * LeaveBoard – Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void LeaveBoard_Success()
+    {
+        UserBL member = userFacade.Register("member@mail.com", "Pass123");
+        boardFacade.JoinBoard(member.Id, board.Id);
+
+        boardFacade.LeaveBoard(member.Id, board.Id);
+
+        BoardBL refreshedBoard = boardFacade.GetBoard(board.Id);
+        Dictionary<long,BoardBL> memberBoards = boardFacade.ListBoards(member.Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refreshedBoard.Members.Contains(member.Id), Is.False, "User ID still present in board's member list after LeaveBoard.");
+
+            Assert.That(memberBoards.ContainsKey(board.Id), Is.False, "Board ID still in user's board list after LeaveBoard.");
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * LeaveBoard – every failure option throws InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void LeaveBoard_InvalidScenarios_ThrowInvalidOperation()
+    {
+        UserBL outsider = userFacade.Register("member@mail.com", "Pass123");
+        UserBL otherOwner = userFacade.Register("otherOther@mail.com", "Pass1234");
+        BoardBL otherBoard = boardFacade.AddBoard(otherOwner.Id, "otherBoard");
+
+        // helper: run action and say whether it threw the correct exception
+        bool ThrowsInvalidOp(Action act)
+        {
+            try { act(); return false; }
+            catch (InvalidOperationException) { return true; }
+            catch { return false; }
+        }
+
+        Assert.Multiple(() =>
+        {
+            // 1) board does NOT exist 
+            long noBoardID = long.MaxValue;
+            bool c1 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(outsider.Id, noBoardID));
+            Assert.IsTrue(c1, "Case1 (board not exist) did not throw");
+
+            // 2) owner tries to leave own board
+            bool c2 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(user.Id, board.Id));
+            Assert.IsTrue(c2, "Case2 (owner leave) did not throw");
+
+            // 3) user is NOT a member of the board
+            bool c3 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(outsider.Id, board.Id));
+            Assert.IsTrue(c3, "Case3 (non-member leave) did not throw");
         });
     }
 }
