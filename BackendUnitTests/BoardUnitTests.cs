@@ -195,13 +195,11 @@ public class BoardUnitTests
         Dictionary<long, BoardBL> result = boardFacade.ListBoards(user.Id);
         int actualCount = result.Count;
 
-        Assert.That(actualCount, Is.EqualTo(expectedCount), $"Expected {expectedCount} boards, but got {actualCount}");
+        Assert.That(actualCount, Is.EqualTo(expectedCount), $"ListBoards() - Expected {expectedCount} boards, but got {actualCount}");
 
-        Assert.IsTrue(result.ContainsKey(board.Id),
-            "First board not found in ListBoards result.");
+        Assert.IsTrue(result.ContainsKey(board.Id), "ListBoards() - First board not found in ListBoards result.");
 
-        Assert.IsTrue(result.ContainsKey(secondBoard.Id),
-            "Second board not found in ListBoards result.");
+        Assert.IsTrue(result.ContainsKey(secondBoard.Id), "ListBoards() - Second board not found in ListBoards result.");
     }
 
     /* ------------------------------------------------------------------
@@ -266,9 +264,9 @@ public class BoardUnitTests
         long actualID = result.Id;
         string actualName = result.Name;
 
-        Assert.IsNotNull(result, "GetBoard returned null.");
-        Assert.That(actualID, Is.EqualTo(expectedID), "Returned board ID mismatch.");
-        Assert.That(actualName, Is.EqualTo(expectedName), "Returned board Name mismatch.");
+        Assert.IsNotNull(result, "GetBoard() - GetBoard returned null.");
+        Assert.That(actualID, Is.EqualTo(expectedID), "GetBoard() - Returned board ID mismatch.");
+        Assert.That(actualName, Is.EqualTo(expectedName), "GetBoard() - Returned board Name mismatch.");
     }
 
     /* ------------------------------------------------------------------
@@ -307,7 +305,7 @@ public class BoardUnitTests
         long expectedId = board.Id;
         long actualId = boardFacade.GetBoardId(existingName);
 
-        Assert.That(actualId, Is.EqualTo(expectedId) , $"GetBoardId returned {actualId}, expected {expectedId}");
+        Assert.That(actualId, Is.EqualTo(expectedId) , $"GetBoardId() - GetBoardId returned {actualId}, expected {expectedId}");
     }
 
     /* ------------------------------------------------------------------
@@ -351,10 +349,10 @@ public class BoardUnitTests
         DateTime actualDue = task.DueDate;
 
 
-        Assert.IsNotNull(task, "Task is null");
-        Assert.That(actualTitle, Is.EqualTo(title), "Title mismatch");
-        Assert.That(actualDesc, Is.EqualTo(desc), "Description mismatch");
-        Assert.That(actualDue, Is.EqualTo(due), "BoardID mismatch");
+        Assert.IsNotNull(task, "AddTask() - Task is null");
+        Assert.That(actualTitle, Is.EqualTo(title), "AddTask() - Title mismatch");
+        Assert.That(actualDesc, Is.EqualTo(desc), "AddTask() - Description mismatch");
+        Assert.That(actualDue, Is.EqualTo(due), "AddTask() - BoardID mismatch");
     }
 
 
@@ -377,7 +375,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"AddTask() - Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -401,7 +399,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"AddTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -426,7 +424,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"AddTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -450,7 +448,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"AddTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -501,7 +499,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"DelTask() - Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -526,7 +524,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"DelTask() - Expected InvalidOperationException, got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -548,9 +546,9 @@ public class BoardUnitTests
         string actualDesc = edited.Description;
         DateTime actualDue = edited.DueDate;
 
-        Assert.That(actualTitle, Is.EqualTo(newTitle), "title mismatch");
-        Assert.That(actualDesc, Is.EqualTo(newDesc), "description mismatch");
-        Assert.That(actualDue, Is.EqualTo(newDue), "dueDate mismatch");
+        Assert.That(actualTitle, Is.EqualTo(newTitle), "EditTask() - title mismatch");
+        Assert.That(actualDesc, Is.EqualTo(newDesc), "EditTask() - description mismatch");
+        Assert.That(actualDue, Is.EqualTo(newDue), "EditTask() - dueDate mismatch");
     }
 
 
@@ -577,7 +575,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"EditTask() - Expected ArgumentException, got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -602,7 +600,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"EditTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -619,7 +617,7 @@ public class BoardUnitTests
         {
             boardFacade.EditTask(user.Id, board.Id, task.Id, DateTime.Now.AddDays(1), "validTitle", longDesc);
 
-            Assert.Fail("AddTask() - Expected ArgumentException for long description, but no exception was thrown.");
+            Assert.Fail("EditTask() - Expected ArgumentException for long description, but no exception was thrown.");
         }
         catch (ArgumentException)
         {
@@ -627,7 +625,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"EditTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -644,7 +642,7 @@ public class BoardUnitTests
         {
             boardFacade.EditTask(user.Id, board.Id, task.Id, invalidDue, "validTitle", "validDescription");
 
-            Assert.Fail("AddTask() - Expected ArgumentException for past due date, but no exception was thrown.");
+            Assert.Fail("EditTask() - Expected ArgumentException for past due date, but no exception was thrown.");
         }
         catch (ArgumentException)
         {
@@ -652,7 +650,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"EditTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -672,7 +670,7 @@ public class BoardUnitTests
         long expectedAssigneeId = -1;
         long actualAssigneeId = task.AssigneeId;
 
-        Assert.That(actualAssigneeId, Is.EqualTo(expectedAssigneeId), "Newly created tasks must have AssigneeID = -1 by default.");
+        Assert.That(actualAssigneeId, Is.EqualTo(expectedAssigneeId), "AddTask() - Newly created tasks must have AssigneeID = -1 by default.");
     }
 
 
@@ -689,7 +687,7 @@ public class BoardUnitTests
 
         Dictionary<long, TaskBL> inProgress = board.ListBoardCol(user.Id, BoardBL.INPROGRES_COLUMN);
 
-        Assert.IsTrue(inProgress.ContainsKey(task.Id), $"Task {task.Id} not found in In-Progress after ProgressTask.");
+        Assert.IsTrue(inProgress.ContainsKey(task.Id), $"ProgressTask() - Task {task.Id} not found in In-Progress after ProgressTask.");
     }
 
 
@@ -716,7 +714,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"ProgressTask() - Expected ArgumentException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -733,8 +731,8 @@ public class BoardUnitTests
         TaskBL result = boardFacade.GetTask(user.Id, board.Id, task.Id);
         long actualId = result.Id;
 
-        Assert.IsNotNull(result, "GetTask returned null.");
-        Assert.That(actualId, Is.EqualTo(expectedId), "Task ID mismatch");
+        Assert.IsNotNull(result, "GetTask() - GetTask returned null.");
+        Assert.That(actualId, Is.EqualTo(expectedId), "GetTask() - Task ID mismatch");
     }
 
 
@@ -757,7 +755,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"GetTask() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -879,12 +877,12 @@ public class BoardUnitTests
             if (task.Id == t4.Id) hasT4 = true;
         }
 
-        Assert.AreEqual(2, result.Count, "Expected exactly 2 tasks in progress");
+        Assert.AreEqual(2, result.Count, "GetAllInProgress() - Expected exactly 2 tasks in progress");
 
-        Assert.IsTrue(hasT1, "Task t1 (In-Progress) missing");
-        Assert.IsTrue(hasT2, "Task t2 (In-Progress) missing");
-        Assert.IsFalse(hasT3, "Task t3 (Done) should not be returned");
-        Assert.IsFalse(hasT4, "Task t4 (Backlog) should not be returned");
+        Assert.IsTrue(hasT1, "GetAllInProgress() - Task t1 (In-Progress) missing");
+        Assert.IsTrue(hasT2, "GetAllInProgress() - Task t2 (In-Progress) missing");
+        Assert.IsFalse(hasT3, "GetAllInProgress() - Task t3 (Done) should not be returned");
+        Assert.IsFalse(hasT4, "GetAllInProgress() - Task t4 (Backlog) should not be returned");
     }
 
     /* ------------------------------------------------------------------
@@ -906,7 +904,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"GetAllInProgress() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -928,10 +926,10 @@ public class BoardUnitTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(backlog.Count, Is.EqualTo(2), "Expected exactly 2 backlog tasks");
-            Assert.That(backlog.ContainsKey(t1.Id), Is.True, "tBack1 missing from backlog");
-            Assert.That(backlog.ContainsKey(t2.Id), Is.True, "tBack2 missing from backlog");
-            Assert.That(backlog.ContainsKey(tProg.Id), Is.False, "tProg should not be in backlog");
+            Assert.That(backlog.Count, Is.EqualTo(2), "ListBoardCol() - Expected exactly 2 backlog tasks");
+            Assert.That(backlog.ContainsKey(t1.Id), Is.True, "ListBoardCol() - tBack1 missing from backlog");
+            Assert.That(backlog.ContainsKey(t2.Id), Is.True, "ListBoardCol() - tBack2 missing from backlog");
+            Assert.That(backlog.ContainsKey(tProg.Id), Is.False, "ListBoardCol() - tProg should not be in backlog");
         });
     }
 
@@ -956,7 +954,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"ListBoardCol() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -979,7 +977,7 @@ public class BoardUnitTests
         }
         catch (Exception ex)
         {
-            Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
+            Assert.Fail($"ListBoardCol() - Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -999,11 +997,11 @@ public class BoardUnitTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(updatedBoard.Members.Contains(secondUser.Id), "Second user's ID not found in board's member list.");
+            Assert.That(updatedBoard.Members.Contains(secondUser.Id), "JoinBoard() - Second user's ID not found in board's member list.");
 
-            Assert.That(joinerBoards.ContainsKey(board.Id), "Board ID not present in second User's board list.");
+            Assert.That(joinerBoards.ContainsKey(board.Id), "JoinBoard() - Board ID not present in second User's board list.");
 
-            Assert.That(updatedBoard.OwnerID, Is.EqualTo(user.Id), "Owner should remain unchanged after join.");
+            Assert.That(updatedBoard.OwnerID, Is.EqualTo(user.Id), "JoinBoard() - Owner should remain unchanged after join.");
         });
     }
 
@@ -1033,20 +1031,20 @@ public class BoardUnitTests
             // 1) Board does NOT exist
             long noBoardID = long.MinValue;
             bool case1 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, bid: noBoardID));
-            Assert.IsTrue(case1, "Case1: non-existent board should throw");
+            Assert.IsTrue(case1, "JoinBoard() - Case1: non-existent board should throw");
 
             // 2) User is the OWNER of the board
             bool case2 = ThrowsInvalidOp(() => boardFacade.JoinBoard(user.Id, board.Id));
-            Assert.IsTrue(case2, "Case2: owner joining own board should throw");
+            Assert.IsTrue(case2, "JoinBoard() - Case2: owner joining own board should throw");
 
             // 3) User is ALREADY a member
             boardFacade.JoinBoard(stranger.Id, board.Id);      // first join – succeeds
             bool case3 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, board.Id)); // second join – should fail
-            Assert.IsTrue(case3, "Case3: repeated join should throw");
+            Assert.IsTrue(case3, "JoinBoard() - Case3: repeated join should throw");
 
             // 4) User already has a board with the SAME NAME
             bool case4 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, dupNameBoard.Id));
-            Assert.IsTrue(case4, "Case4: duplicate board-name for user should throw");
+            Assert.IsTrue(case4, "JoinBoard() - Case4: duplicate board-name for user should throw");
         });
     }
 
@@ -1067,9 +1065,9 @@ public class BoardUnitTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(refreshedBoard.Members.Contains(member.Id), Is.False, "User ID still present in board's member list after LeaveBoard.");
+            Assert.That(refreshedBoard.Members.Contains(member.Id), Is.False, "LeaveBoard() - User ID still present in board's member list after LeaveBoard.");
 
-            Assert.That(memberBoards.ContainsKey(board.Id), Is.False, "Board ID still in user's board list after LeaveBoard.");
+            Assert.That(memberBoards.ContainsKey(board.Id), Is.False, "LeaveBoard() - Board ID still in user's board list after LeaveBoard.");
         });
     }
 
@@ -1096,15 +1094,15 @@ public class BoardUnitTests
             // 1) board does NOT exist 
             long noBoardID = long.MinValue;
             bool c1 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(outsider.Id, noBoardID));
-            Assert.IsTrue(c1, "Case1 (board not exist) did not throw");
+            Assert.IsTrue(c1, "LeaveBoard() - Case1 (board not exist) did not throw");
 
             // 2) owner tries to leave own board
             bool c2 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(user.Id, board.Id));
-            Assert.IsTrue(c2, "Case2 (owner leave) did not throw");
+            Assert.IsTrue(c2, "LeaveBoard() - Case2 (owner leave) did not throw");
 
             // 3) user is NOT a member of the board
             bool c3 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(outsider.Id, board.Id));
-            Assert.IsTrue(c3, "Case3 (non-member leave) did not throw");
+            Assert.IsTrue(c3, "LeaveBoard() - Case3 (non-member leave) did not throw");
         });
     }
 
