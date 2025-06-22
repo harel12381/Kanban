@@ -1168,7 +1168,7 @@ public class BoardUnitTests
     public void TransferBoard_InvalidScenarios_ThrowInvalidOperation()
     {
         UserBL outsiderNoBoards = userFacade.Register("outsiderNoBoards@mail.com", "Pass1234");
-        UserBL outsiderWithBoard = userFacade.Register("outsiderWithBoard@mail.com", "Pass1");
+        UserBL outsiderWithBoard = userFacade.Register("outsiderWithBoard@mail.com", "Pass123456");
 
         // give outsiderWithBoard **a different** board so 'userBoards' will contain his ID
         boardFacade.AddBoard(outsiderWithBoard.Id, "outsiderBoardName");
