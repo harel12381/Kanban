@@ -982,4 +982,71 @@ public class BoardUnitTests
             Assert.Fail($"Expected InvalidOperationException, but got {ex.GetType().Name}: {ex.Message}");
         }
     }
+
+
+    /* ------------------------------------------------------------------
+     * JoinBoard – Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void JoinBoard_Succeeds()
+    {
+        UserBL secondUser = userFacade.Register("secondUser@mail.com", "Pass#1");
+
+        boardFacade.JoinBoard(secondUser.Id, board.Id);
+
+        var updatedBoard = boardFacade.GetBoard(board.Id);
+        var joinerBoards = boardFacade.ListBoards(secondUser.Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(updatedBoard.Members.Contains(secondUser.Id), "Second user's ID not found in board's member list.");
+
+            Assert.That(joinerBoards.ContainsKey(board.Id), "Board ID not present in second User's board list.");
+
+            Assert.That(updatedBoard.OwnerID, Is.EqualTo(user.Id), "Owner should remain unchanged after join.");
+        });
+    }
+
+
+
+    /* ------------------------------------------------------------------
+     * JoinBoard – every failure option throws InvalidOperationException
+   ------------------------------------------------------------------ */
+    [Test]
+    public void JoinBoard_InvalidScenarios_ThrowInvalidOperation()
+    {
+        UserBL stranger = userFacade.Register("Stranger@mail.com", "Pass123");
+        UserBL otherOwner = userFacade.Register("otherOwner@mail.com", "Pass123");
+
+        BoardBL dupNameBoard = boardFacade.AddBoard(otherOwner.Id, board.Name);
+
+        // helper local function to wrap a call and return true if correct exception was thrown
+        bool ThrowsInvalidOp(Action act)
+        {
+            try { act(); return false; }
+            catch (InvalidOperationException) { return true; }
+            catch { return false; }
+        }
+
+        Assert.Multiple(() =>
+        {
+            // 1) Board does NOT exist
+            long noBoardID = long.MaxValue;
+            bool case1 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, bid: noBoardID));
+            Assert.IsTrue(case1, "Case1: non-existent board should throw");
+
+            // 2) User is the OWNER of the board
+            bool case2 = ThrowsInvalidOp(() => boardFacade.JoinBoard(user.Id, board.Id));
+            Assert.IsTrue(case2, "Case2: owner joining own board should throw");
+
+            // 3) User is ALREADY a member
+            boardFacade.JoinBoard(stranger.Id, board.Id);      // first join – succeeds
+            bool case3 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, board.Id)); // second join – should fail
+            Assert.IsTrue(case3, "Case3: repeated join should throw");
+
+            // 4) User already has a board with the SAME NAME
+            bool case4 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, dupNameBoard.Id));
+            Assert.IsTrue(case4, "Case4: duplicate board-name for user should throw");
+        });
+    }
 }
