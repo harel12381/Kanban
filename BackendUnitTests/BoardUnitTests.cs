@@ -1031,7 +1031,7 @@ public class BoardUnitTests
         Assert.Multiple(() =>
         {
             // 1) Board does NOT exist
-            long noBoardID = long.MaxValue;
+            long noBoardID = long.MinValue;
             bool case1 = ThrowsInvalidOp(() => boardFacade.JoinBoard(stranger.Id, bid: noBoardID));
             Assert.IsTrue(case1, "Case1: non-existent board should throw");
 
@@ -1094,7 +1094,7 @@ public class BoardUnitTests
         Assert.Multiple(() =>
         {
             // 1) board does NOT exist 
-            long noBoardID = long.MaxValue;
+            long noBoardID = long.MinValue;
             bool c1 = ThrowsInvalidOp(() => boardFacade.LeaveBoard(outsider.Id, noBoardID));
             Assert.IsTrue(c1, "Case1 (board not exist) did not throw");
 
@@ -1196,6 +1196,59 @@ public class BoardUnitTests
             // 3) receiver has NO boards at all ('userBoards' lacks its key)
             bool c3 = ThrowsInvalidOp(() => boardFacade.TransferBoard(user.Id, outsiderNoBoards.Id, board.Id));
             Assert.IsTrue(c3, "TransferBoard() - Case3 (receiver has no boards) did not throw");
+        });
+    }
+
+
+    /* ------------------------------------------------------------------
+     * AssignTask – SUCCESS case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void AssignTask_Success()
+    {
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "Assignable", "desc", DateTime.Now.AddDays(2));
+
+        UserBL assignee = userFacade.Register("assignee@mail.com", "Pass123456");
+        boardFacade.JoinBoard(assignee.Id, board.Id);
+
+        boardFacade.AssignTask(user.Id, assignee.Id, board.Id, task.Id);
+
+        TaskBL refreshed = boardFacade.GetTask(user.Id, board.Id, task.Id);
+        Assert.That(refreshed.AssigneeId, Is.EqualTo(assignee.Id), "AssignTask() - should update Task.AssigneeID to the assignee’s ID.");
+    }
+
+    /* ------------------------------------------------------------------
+       AssignTask – FAILURE scenarios (all should throw InvalidOperation)
+       ------------------------------------------------------------------ */
+    [Test]
+    public void AssignTask_InvalidScenarios_ThrowInvalidOperation()
+    {
+        bool ThrowsInvalidOp(Action act)
+        {
+            try { act(); return false; }
+            catch (InvalidOperationException) { return true; }
+            catch { return false; }
+        }
+
+        TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title_fail", "desc", DateTime.Now.AddDays(1));
+
+        UserBL outsider1 = userFacade.Register("outsider1@mail.com", "Password123");
+        UserBL outsider2 = userFacade.Register("outsider2@mail.com", "Password789");
+
+        Assert.Multiple(() =>
+        {
+            // 1) assignee not a member
+            bool c1 = ThrowsInvalidOp(() => boardFacade.AssignTask(user.Id, outsider1.Id, board.Id, task.Id));
+            Assert.IsTrue(c1, "AssignTask() - Case1 (assignee not member) did not throw");
+
+            // 2) assigner not a member
+            bool c2 = ThrowsInvalidOp(() => boardFacade.AssignTask(outsider1.Id, user.Id, board.Id, task.Id));
+            Assert.IsTrue(c2, "AssignTask() - Case2 (assigner not member) did not throw");
+
+            // 3) task ID does NOT exist
+            long invalidTaskId = long.MinValue;
+            bool c3 = ThrowsInvalidOp(() => boardFacade.AssignTask(user.Id, user.Id, board.Id, invalidTaskId));
+            Assert.IsTrue(c3, "AssignTask() - Case3 (task missing) did not throw");
         });
     }
 }
