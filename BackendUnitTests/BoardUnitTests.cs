@@ -69,7 +69,7 @@ public class BoardUnitTests
      * AddBoard with a fresh name -> should succeed and return a BoardBL
    ------------------------------------------------------------------ */
     [Test]
-    public void AddBoard_ValidInput_BoardCreated()
+    public void AddBoard_ValidInput()
     {
         string uniqueName = "uniqueBoardName";
         BoardBL newBoard = boardFacade.AddBoard(user.Id, uniqueName);
@@ -87,7 +87,7 @@ public class BoardUnitTests
      * AddBoard with a duplicate name for the same user -> should throw
    ------------------------------------------------------------------ */
     [Test]
-    public void AddBoard_DuplicateName_ThrowsInvalidOperation()
+    public void AddBoard_DuplicateName()
     {
         try
         {
@@ -111,7 +111,7 @@ public class BoardUnitTests
      * Owner deletes his board -> board is gone
    ------------------------------------------------------------------ */
     [Test]
-    public void DelBoard_Owner_Succeeds()
+    public void DelBoard_OwnerSucceeds()
     {
         boardFacade.DelBoard(user.Id, board.Id);
 
@@ -135,7 +135,7 @@ public class BoardUnitTests
      * Non-owner attempts deletion -> must throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void DelBoard_NonOwner_ThrowsInvalidOperation()
+    public void DelBoard_NonOwnerAttempt()
     {
         UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
 
@@ -160,7 +160,7 @@ public class BoardUnitTests
      * User is not logged in and attempts deletion -> must throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void DelBoard_NotLoggedIn_ThrowsInvalidOperation()
+    public void DelBoard_NotLoggedIn()
     {
         userFacade.Logout(email);
 
@@ -185,7 +185,7 @@ public class BoardUnitTests
      * List user Boards
    ------------------------------------------------------------------ */
     [Test]
-    public void ListBoards_UserLoggedIn_ReturnsAllBoards()
+    public void ListBoards_UserLoggedIn()
     {
         string uniqueName = "uniqueBoardName";
         BoardBL secondBoard = boardFacade.AddBoard(user.Id, uniqueName);
@@ -206,7 +206,7 @@ public class BoardUnitTests
      * Tries to List user boards while user is logout -> must throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void ListBoards_UserNotLoggedIn_ThrowsInvalidOperation()
+    public void ListBoards_UserNotLoggedIn()
     {
         userFacade.Logout(email);
 
@@ -231,7 +231,7 @@ public class BoardUnitTests
      * Tries to List user boards while user has no boards -> must throw KeyNotFoundException
    ------------------------------------------------------------------ */
     [Test]
-    public void ListBoards_UserGotNoBoards_ThrowsInvalidOperation()
+    public void ListBoards_UserGotNoBoards()
     {
         UserBL user2 = userFacade.Register("user2@mail.com", "Pass123");
         try
@@ -255,7 +255,7 @@ public class BoardUnitTests
      * GetBoard with a valid ID -> returns the exact BoardBL instance
    ------------------------------------------------------------------ */
     [Test]
-    public void GetBoard_ExistingId_ReturnsBoard()
+    public void GetBoard_ExistingId()
     {
         long expectedID = board.Id;
         string expectedName = board.Name;
@@ -273,9 +273,9 @@ public class BoardUnitTests
      * GetBoard with a non-existing ID -> should throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void GetBoard_NonExistingId_ThrowsInvalidOperation()
+    public void GetBoard_NonExistingId()
     {
-        long missingId = board.Id + 9999;
+        long missingId = long.MinValue;
 
         try
         {
@@ -298,7 +298,7 @@ public class BoardUnitTests
      * GetBoardId with an existing board name -> returns correct ID
    ------------------------------------------------------------------ */
     [Test]
-    public void GetBoardId_ExistingName_ReturnsId()
+    public void GetBoardId_ExistingName()
     {
         string existingName = board.Name;
 
@@ -312,7 +312,7 @@ public class BoardUnitTests
      * GetBoardId with a non-existing name -> throws InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void GetBoardId_NonExistingName_ThrowsInvalidOperation()
+    public void GetBoardId_NonExistingName()
     {
         string missingName = "missingName";
 
@@ -337,7 +337,7 @@ public class BoardUnitTests
      Add task with valid inputs - Success case
    ------------------------------------------------------------------ */
     [Test]
-    public void AddTask_ValidInput_TaskCreated()
+    public void AddTask_ValidInput()
     {
         string title = "AddTaskOK";
         string desc = "desc";
@@ -360,7 +360,7 @@ public class BoardUnitTests
      Add task with loggout user - should throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void AddTask_UserNotMember_ThrowsInvalidOperation()
+    public void AddTask_UserNotMember()
     {
         UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
 
@@ -384,7 +384,7 @@ public class BoardUnitTests
      Add task with invalid title (empty) - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void AddTask_EmptyTitle_ThrowsArgumentException()
+    public void AddTask_EmptyTitle()
     {
         string invalidTitle = "";
         try
@@ -408,7 +408,7 @@ public class BoardUnitTests
      Add task with invalid description - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void AddTask_TooLongDescription_ThrowsArgumentException()
+    public void AddTask_TooLongDescription()
     {
         string longDesc = new string('x', 301);   // 301 chars
 
@@ -433,7 +433,7 @@ public class BoardUnitTests
      Add task with invalid dueDate - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void AddTask_PastDueDate_ThrowsArgumentException()
+    public void AddTask_PastDueDate()
     {
         DateTime invalidDue = DateTime.Now.AddDays(-1);
         try
@@ -457,7 +457,7 @@ public class BoardUnitTests
      delete task - success case
    ------------------------------------------------------------------ */
     [Test]
-    public void DelTask_Owner_Succeeds()
+    public void DelTask_OwnerSucceeds()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "toDel", "d", DateTime.Now.AddDays(1));
         boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
@@ -484,9 +484,9 @@ public class BoardUnitTests
      delete task for a task that not in the board - should throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void DelTask_TaskMissing_ThrowsInvalidOperation()
+    public void DelTask_TaskMissing()
     {
-        long missingTaskid = 9999; // guaranteed absent because no task was added
+        long missingTaskid = long.MinValue;
 
         try
         {
@@ -508,7 +508,7 @@ public class BoardUnitTests
      delete task for a user that not a board member - should throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void DelTask_UserMissing_ThrowsInvalidOperation()
+    public void DelTask_UserMissing()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "toDel", "d", DateTime.Now.AddDays(1));
         UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
@@ -556,7 +556,7 @@ public class BoardUnitTests
      edit task on the DONE column - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void EditTask_TaskInDone_ThrowsArgumentException()
+    public void EditTask_TaskInDoneColumn()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "done", "d", DateTime.Now.AddDays(1));
         boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
@@ -584,7 +584,7 @@ public class BoardUnitTests
     Edit task with invalid title (empty) - should throw ArgumentException
   ------------------------------------------------------------------ */
     [Test]
-    public void EditTask_EmptyTitle_ThrowsArgumentException()
+    public void EditTask_EmptyTitle()
     {
         string invalidTitle = "";
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDescription", DateTime.Now.AddDays(1));
@@ -609,7 +609,7 @@ public class BoardUnitTests
      Edit task with invalid description - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void EditTask_TooLongDescription_ThrowsArgumentException()
+    public void EditTask_TooLongDescription()
     {
         string longDesc = new string('x', 301);   // 301 chars
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDesc", DateTime.Now.AddDays(1));
@@ -634,7 +634,7 @@ public class BoardUnitTests
      Edit task with invalid dueDate - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void EditTask_PastDueDate_ThrowsArgumentException()
+    public void EditTask_PastDueDate()
     {
         DateTime invalidDue = DateTime.Now.AddDays(-1);
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "validTitle", "validDescription", DateTime.Now.AddDays(1));
@@ -695,7 +695,7 @@ public class BoardUnitTests
      Progress task on the DONE column - should throw ArgumentException
    ------------------------------------------------------------------ */
     [Test]
-    public void ProgressTask_TaskInDone_ThrowsArgumentException()
+    public void ProgressTask_TaskInDoneColumn()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title:_done-task", "desc", DateTime.Now.AddDays(1));
         boardFacade.AssignTask(user.Id, user.Id, board.Id, task.Id);
@@ -723,7 +723,7 @@ public class BoardUnitTests
      Get task - successfull case
    ------------------------------------------------------------------ */
     [Test]
-    public void GetTask_ExistingId_ReturnsTask()
+    public void GetTask_ExistingId()
     {
         TaskBL task = boardFacade.AddTask(user.Id, board.Id, "title:_successfull", "desc", DateTime.Now.AddDays(1));
         long expectedId = task.Id;
@@ -740,9 +740,9 @@ public class BoardUnitTests
      Get task - unuccessfull case - should throw InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void GetTask_TaskMissing_ThrowsInvalidOperation()
+    public void GetTask_TaskMissing()
     {
-        long missingTid = 9999;   // guaranteed absent because no task was added
+        long missingTid = long.MinValue;
 
         try
         {
@@ -764,7 +764,7 @@ public class BoardUnitTests
      * Gets the default col limit and verifies its -1 in all columns
    ------------------------------------------------------------------ */
     [Test]
-    public void GetColLimit_TestDefaultColLim()
+    public void GetColLimit_TestDefaultColLim_IsMinusOne()
     {
         int expectedColLimit = - 1;
         int actualColLimit;
@@ -798,7 +798,7 @@ public class BoardUnitTests
      * Non-owner attempts SetColLimit -> should throw
    ------------------------------------------------------------------ */
     [Test]
-    public void SetColLimit_NonOwner_ThrowsInvalidOperation()
+    public void SetColLimit_NonOwner()
     {
         UserBL stranger = userFacade.Register("Stranger@mail.com", "ValidPass123");
 
@@ -819,7 +819,7 @@ public class BoardUnitTests
      * Owner tries to shrink limit below existing task count -> throws
    ------------------------------------------------------------------ */
     [Test]
-    public void SetColLimit_BelowCurrentTaskCount_ThrowsInvalidOperation()
+    public void SetColLimit_BelowCurrentTaskCount()
     {
         board.AddTask(user.Id, "title1", "description1", DateTime.Now.AddDays(2));
         board.AddTask(user.Id, "title2", "description2", DateTime.Now.AddMonths(1));
@@ -889,7 +889,7 @@ public class BoardUnitTests
      * GetAllInProgress – User logged out -> must throw
    ------------------------------------------------------------------ */
     [Test]
-    public void GetAllInProgress_UserNotLoggedIn_ThrowsInvalidOperation()
+    public void GetAllInProgress_UserNotLoggedIn()
     {
         userFacade.Logout(email);
 
@@ -938,7 +938,7 @@ public class BoardUnitTests
      * ListBoardCol – Not a board member -> must throw
    ------------------------------------------------------------------ */
     [Test]
-    public void ListBoardCol_UserNotMember_ThrowsInvalidOperation()
+    public void ListBoardCol_UserNotMember()
     {
         UserBL stranger = userFacade.Register("Stranger@mail.com", "Pass123");
         boardFacade.AddTask(user.Id, board.Id, "title", "desc", DateTime.Now.AddDays(2));
@@ -962,7 +962,7 @@ public class BoardUnitTests
      * ListBoardCol – Not a valid column number -> must throw
    ------------------------------------------------------------------ */
     [Test]
-    public void ListBoardCol_InvalidColumnNumber_ThrowsInvalidOperation()
+    public void ListBoardCol_InvalidColumnNumber()
     {
         int invalidCol = 3;
         boardFacade.AddTask(user.Id, board.Id, "title", "desc", DateTime.Now.AddDays(2));
@@ -1011,7 +1011,7 @@ public class BoardUnitTests
      * JoinBoard – every failure option throws InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void JoinBoard_InvalidScenarios_ThrowInvalidOperation()
+    public void JoinBoard_InvalidScenarios()
     {
         UserBL stranger = userFacade.Register("Stranger@mail.com", "Pass123");
         UserBL otherOwner = userFacade.Register("otherOwner@mail.com", "Pass123");
@@ -1075,7 +1075,7 @@ public class BoardUnitTests
      * LeaveBoard – every failure option throws InvalidOperationException
    ------------------------------------------------------------------ */
     [Test]
-    public void LeaveBoard_InvalidScenarios_ThrowInvalidOperation()
+    public void LeaveBoard_InvalidScenarios()
     {
         UserBL outsider = userFacade.Register("member@mail.com", "Pass123");
         UserBL otherOwner = userFacade.Register("otherOther@mail.com", "Pass1234");
@@ -1163,7 +1163,7 @@ public class BoardUnitTests
      * TransferBoard – FAILURE scenarios (all must throw InvalidOperation
        ------------------------------------------------------------------ */
     [Test]
-    public void TransferBoard_InvalidScenarios_ThrowInvalidOperation()
+    public void TransferBoard_InvalidScenarios()
     {
         UserBL outsiderNoBoards = userFacade.Register("outsiderNoBoards@mail.com", "Pass1234");
         UserBL outsiderWithBoard = userFacade.Register("outsiderWithBoard@mail.com", "Pass123456");
@@ -1219,7 +1219,7 @@ public class BoardUnitTests
        AssignTask – FAILURE scenarios (all should throw InvalidOperation)
        ------------------------------------------------------------------ */
     [Test]
-    public void AssignTask_InvalidScenarios_ThrowInvalidOperation()
+    public void AssignTask_InvalidScenarios()
     {
         bool ThrowsInvalidOp(Action act)
         {
