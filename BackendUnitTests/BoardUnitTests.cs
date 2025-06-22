@@ -1144,4 +1144,58 @@ public class BoardUnitTests
 
         Assert.That(result.Length, Is.EqualTo(0), "GetUserBoardsIds() - Expected empty array for user with no boards");
     }
+
+
+    /* ------------------------------------------------------------------
+     * TransferBoard – SUCCESS: owner transfers to a board member
+   ------------------------------------------------------------------ */
+    [Test]
+    public void TransferBoard_Success()
+    {
+        UserBL newOwner = userFacade.Register("newOwner@mail.com", "Pass12");
+        boardFacade.JoinBoard(newOwner.Id, board.Id);
+
+        boardFacade.TransferBoard(user.Id, newOwner.Id, board.Id);
+
+        BoardBL refreshed = boardFacade.GetBoard(board.Id);
+        Assert.That(refreshed.OwnerID, Is.EqualTo(newOwner.Id), "TransferBoard() - Ownership was not transferred to the new member.");
+    }
+
+    /* ------------------------------------------------------------------
+     * TransferBoard – FAILURE scenarios (all must throw InvalidOperation
+       ------------------------------------------------------------------ */
+    [Test]
+    public void TransferBoard_InvalidScenarios_ThrowInvalidOperation()
+    {
+        UserBL outsiderNoBoards = userFacade.Register("outsiderNoBoards@mail.com", "Pass1234");
+        UserBL outsiderWithBoard = userFacade.Register("outsiderWithBoard@mail.com", "Pass1");
+
+        // give outsiderWithBoard **a different** board so 'userBoards' will contain his ID
+        boardFacade.AddBoard(outsiderWithBoard.Id, "outsiderBoardName");
+
+        long nonexistentBid = long.MaxValue;
+
+        // helper delegate tester
+        bool ThrowsInvalidOp(Action act)
+        {
+            try { act(); return false; }
+            catch (InvalidOperationException) { return true; }
+            catch { return false; }
+        }
+
+        Assert.Multiple(() =>
+        {
+            // 1) board ID does NOT exist
+            bool c1 = ThrowsInvalidOp(() => boardFacade.TransferBoard(user.Id, outsiderWithBoard.Id, nonexistentBid));
+            Assert.IsTrue(c1, "TransferBoard() - Case1 (board does not exist) did not throw");
+
+            // 2) receiver has boards but is NOT a member of this board
+            bool c2 = ThrowsInvalidOp(() => boardFacade.TransferBoard(user.Id, outsiderWithBoard.Id, board.Id));
+            Assert.IsTrue(c2, "TransferBoard() - Case2 (receiver not a member) did not throw");
+
+            // 3) receiver has NO boards at all ('userBoards' lacks its key)
+            bool c3 = ThrowsInvalidOp(() => boardFacade.TransferBoard(user.Id, outsiderNoBoards.Id, board.Id));
+            Assert.IsTrue(c3, "TransferBoard() - Case3 (receiver has no boards) did not throw");
+        });
+    }
 }
