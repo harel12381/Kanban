@@ -1107,4 +1107,41 @@ public class BoardUnitTests
             Assert.IsTrue(c3, "Case3 (non-member leave) did not throw");
         });
     }
+
+
+    /* ------------------------------------------------------------------
+     * GetUserBoardsIds - Success case
+   ------------------------------------------------------------------ */
+    [Test]
+    public void GetUserBoardsIds_Success()
+    {
+        BoardBL secondBoard = boardFacade.AddBoard(user.Id, "secondBoardName");
+        BoardBL thirdBoard = boardFacade.AddBoard(user.Id, "thirdBoardName");
+
+        long[] expected = { board.Id, secondBoard.Id, thirdBoard.Id };
+
+        long[] result = boardFacade.GetUserBoardsIds(user.Id);
+
+        Array.Sort(expected);
+        Array.Sort(result);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Length, Is.EqualTo(expected.Length), "GetUserBoardsIds() - Board ID array length mismatch");
+            Assert.That(result, Is.EquivalentTo(expected), "GetUserBoardsIds() - Returned board IDs differ from expected array");
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * GetUserBoardsIds – user with NO boards gets empty array
+       ------------------------------------------------------------------ */
+    [Test]
+    public void GetUserBoardsIds_UserWithoutBoards_ReturnsEmptyArray()
+    {
+        UserBL freshUser = userFacade.Register("freshUser@mail.com", "Pass123");
+
+        long[] result = boardFacade.GetUserBoardsIds(freshUser.Id);
+
+        Assert.That(result.Length, Is.EqualTo(0), "GetUserBoardsIds() - Expected empty array for user with no boards");
+    }
 }
