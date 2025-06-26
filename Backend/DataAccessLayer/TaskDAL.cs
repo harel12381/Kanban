@@ -192,21 +192,6 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         }
 
         /// <summary>
-        /// Marks the board as persisted, indicating it has been saved to the database.
-        /// </summary>
-        /// <exception cref="InvalidOperationException"></exception>
-        public void PersistanceTrue()
-        {
-            if (IsPersisted)
-            {
-                Log.Warn($"Attempted to mark Task {Id} as persisted, but it is already persisted.");
-                throw new InvalidOperationException($"Task {Id} is already persisted.");
-            }
-            IsPersisted= true;
-        }
-
-
-        /// <summary>
         /// Deletes the current task from the data source.
         /// </summary>
         public void Delete()
