@@ -185,7 +185,9 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                     {
                         string columnName = reader.GetString(2);
                         Log.Info($"Task column found for TaskId {taskId} in BoardId {boardId}.");
-                        return new TaskColumnDAL(boardId, taskId, columnName);
+                        TaskColumnDAL ret = new TaskColumnDAL(boardId, taskId, columnName);
+                        ret.IsPersisted = true;
+                        return ret;
                     }
                     else
                     {
@@ -209,7 +211,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Deletes all user data from the database.
         /// </summary>
-        public void DeletAllData()
+        public void DeleteAllData()
         {
             using (var connection = new SQLiteConnection(_connectionString))
             {

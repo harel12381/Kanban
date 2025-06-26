@@ -157,6 +157,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
         }
 
         /// <summary>
+        /// Retrieves the unique email associated with the specified id.
+        /// </summary>
+        /// <param name="id">The user's id.</param>
+        /// <returns>The user email.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user does not exist.</exception>
+        public string GetUserEmail(long id)
+        {
+            foreach (var user in users.Values)
+            {
+                if (user.Id == id)
+                    return user.Email;
+            }
+
+                Log.Error($"Critical error: User email retrieval failed: User with id {id} does not exist.");
+                throw new InvalidOperationException("User does not exist");
+        }
+
+        /// <summary>
         /// Loads all users from the database into the in‑memory user registry.
         /// </summary>
         public void LoadAllUser()
@@ -167,10 +185,24 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.User
             {
                 UserBL userBL = new UserBL(userDAL);
                 users[userBL.Email] = userBL;
+                authFacade.AddUser(userBL.Id);
                 if (userBL.Id >= nextID)
                     nextID = userBL.Id + 1;
             }
             Log.Info($"Loaded {users.Count} users from the database.");
+        }
+
+        /// <summary>
+        /// Deletes all user data from the in‑memory registry and clears the authentication state.
+        /// </summary>
+        public void DeleteData()
+        {
+            Log.Info("Deleting all user data from the in-memory registry.");
+            users.Clear();
+            nextID = 0;
+            authFacade.DeleteData();
+            controller.DeleteAllData(); // Clear the database aswell
+            Log.Info("All user data deleted successfully.");
         }
     }
 }

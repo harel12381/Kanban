@@ -16,7 +16,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         private long taskId;
         private string columnName;
 
-        private bool isPersisted = false;
+        public bool IsPersisted { get; set; } = false;
         private readonly TaskColumnController controller = new TaskColumnController();
 
         /// <summary>
@@ -35,7 +35,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => columnName;
             set
             {
-                if (isPersisted)
+                if (IsPersisted)
                 {
                     Log.Info($"TaskColumn is persisted, updated column name for taskId {TaskId} in DB.");
                     controller.UpdateColumnName(BoardId, TaskId, value);
@@ -63,17 +63,17 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
         /// <summary>
         /// Saves the current TaskColumnDAL instance to the database if it has not already been persisted.
-        /// Logs the operation and updates the isPersisted flag accordingly.
+        /// Logs the operation and updates the IsPersisted flag accordingly.
         /// </summary>
         public void Save()
         {
-            if (!isPersisted)
+            if (!IsPersisted)
             {
                 Log.Info($"Saving TaskColumn with TaskId {TaskId} to the database.");
                 if (controller.Insert(this))
                 {
                     Log.Info($"TaskColumn with TaskId {TaskId} saved successfully.");
-                    isPersisted = true;
+                    IsPersisted = true;
                 }
                 else
                 {
@@ -87,18 +87,19 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+
         /// <summary>
         /// Deletes the current TaskColumnDAL instance from the database if it has been persisted.
-        /// Logs the operation and updates the isPersisted flag accordingly.
+        /// Logs the operation and updates the IsPersisted flag accordingly.
         /// </summary>
         public void Delete()
         {
-            if (isPersisted)
+            if (IsPersisted)
             {
                 Log.Info($"Deleting TaskColumn with TaskId {TaskId} from the database.");
                 if (controller.Delete(BoardId, TaskId))
                 {
-                    isPersisted = false;
+                    IsPersisted = false;
                     Log.Info($"TaskColumn with TaskId {TaskId} deleted successfully.");
                 }
                 else

@@ -55,26 +55,6 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
         /// <summary>
         /// Retrieves a single board.
         /// </summary>
-        /// <param name="userID">User identifier.</param>
-        /// <param name="boardID">Board identifier.</param>
-        /// <returns>JSON <see cref="Response{T}"/> with <see cref="BoardSL"/> or an error.</returns>
-        public string GetBoard(long userID, long boardID)
-        {
-            BoardSL ret;
-            try
-            {
-                ret = new BoardSL(boards.GetBoard(userID, boardID));
-            }
-            catch (Exception e)
-            {
-                return JsonSerializer.Serialize(new Response<BoardSL>(e.Message));
-            }
-            return JsonSerializer.Serialize(new Response<BoardSL>(ret));
-        }
-
-        /// <summary>
-        /// Retrieves a single board.
-        /// </summary>
         /// <param name="boardID">Board identifier.</param>
         /// <returns>JSON <see cref="Response{T}"/> with <see cref="BoardSL"/> or an error.</returns>
         public string GetBoard(long boardID)
@@ -200,11 +180,10 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             }
             return JsonSerializer.Serialize(new Response<Dictionary<long, TaskSL>>(list));
         }
-        
+
         /// <summary>
         /// Returns a board's ID by its name.
         /// </summary>
-        /// <param name="uid">User identifier.</param>
         /// <param name="boardName">Board name.</param>
         /// <returns>JSON response containing the board ID.</returns>
         public string GetBoardId(long uid, string boardName)
@@ -212,26 +191,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             long boardId;
             try
             {
-                boardId = boards.GetBoardId(uid,boardName);
-            }
-            catch (Exception ex)
-            {
-                return JsonSerializer.Serialize(new Response<long>(ex.Message));
-            }
-            return JsonSerializer.Serialize(new Response<long>(boardId));
-        }
-
-        /// <summary>
-        /// Returns a board's ID by its name.
-        /// </summary>
-        /// <param name="boardName">Board name.</param>
-        /// <returns>JSON response containing the board ID.</returns>
-        public string GetBoardId(string boardName)
-        {
-            long boardId;
-            try
-            {
-                boardId = boards.GetBoardId(boardName);
+                boardId = boards.GetBoardId(uid, boardName);
             }
             catch (Exception ex)
             {
@@ -250,8 +210,7 @@ namespace IntroSE.Kanban.Backend.ServiceLayer
             long[] boardIDs;
             try
             {
-                Dictionary<long, BoardBL> dict = boards.ListBoards(uid);
-                boardIDs = dict.Keys.ToArray();
+                boardIDs = boards.GetUserBoardsIds(uid);
             }
             catch (Exception e)
             {

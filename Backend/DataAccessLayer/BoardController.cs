@@ -63,6 +63,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
                         (long)reader.GetValue(1),
                         (string)reader.GetValue(2),
                         (long)reader.GetValue(3));
+            ret.IsPersisted = true;
             for (int i = 0; i < BoardDAL.columnNames.Length; i++)
                 ret.Columns[i] = _columnController.Select(ret.Id, BoardDAL.columnNames[i]);
             return ret;
@@ -253,7 +254,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Deletes all user data from the database.
         /// </summary>
-        public void DeletAllData()
+        public void DeleteAllData()
         {
             using (var connection = new SQLiteConnection(_connectionString))
             {

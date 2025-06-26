@@ -16,7 +16,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
 
         private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ColumnController _controller = new ColumnController();
-        private bool isPersisted = false;
+        public bool IsPersisted { get; set; } = false;
 
         private long boardId;
         private int limit;
@@ -56,16 +56,25 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => limit;
             set
             {
-                if (isPersisted)
+                int oldLimit = limit;
+                limit = value;
+                try
                 {
-                    Log.Info($"Updating Limit for Column [Board={BoardId}, Title={Title}]: {limit} -> {value}");
-                    if (!_controller.Update(this)) 
+                    if (IsPersisted)
                     {
-                        Log.Error($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
-                        throw new InvalidOperationException($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                        Log.Info($"Updating Limit for Column [Board={BoardId}, Title={Title}]: {limit} -> {value}");
+                        if (!_controller.Update(this))
+                        {
+                            Log.Error($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                            throw new InvalidOperationException($"Failed to update limit for Column [Board={BoardId}, Title={Title}].");
+                        }
                     }
                 }
-                limit = value;
+                catch (Exception)
+                {
+                    limit = oldLimit; // Revert to old limit on 
+                    throw;
+                }
             }
         }
 
@@ -74,7 +83,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         public void Save()
         {
-            if (isPersisted)
+            if (IsPersisted)
             {
                 Log.Error($"Critical error: Attempt to insert already persisted column [Board={BoardId}, Title={Title}].");
                 throw new InvalidOperationException($"Column [Board={BoardId}, Title={Title}] is already persisted.");
@@ -84,7 +93,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             if (_controller.Insert(this)) 
             {
                 Log.Info("Column inserted successfully.");
-                isPersisted = true;
+                IsPersisted = true;
             }
             else
             {
@@ -93,12 +102,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             }
         }
 
+
         /// <summary>
         /// Deletes this column from the database if persisted.
         /// </summary>
         public void Delete()
         {
-            if (!isPersisted) 
+            if (!IsPersisted) 
             {
                 Log.Error($"Critical error: Attempt to delete non-persisted column [Board={BoardId}, Title={Title}].");
                 throw new InvalidOperationException($"Column [Board={BoardId}, Title={Title}] is not persisted.");
@@ -107,7 +117,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             Log.Info($"Deleting Column [Board={BoardId}, Title={Title}].");
             if(_controller.Remove(BoardId, Title))
             {
-                isPersisted = false;
+                IsPersisted = false;
                Log.Info("Column deleted successfully.");
             }
             else

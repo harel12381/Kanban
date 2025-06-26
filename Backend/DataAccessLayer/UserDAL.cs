@@ -17,7 +17,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         public const string UserPasswordColumnName = "Password";
 
         private readonly UserController controller = new UserController();
-        private bool isPersited = false;
+        public bool IsPersisted { get; set; } = false;
 
         private long id;
         private string email;
@@ -41,7 +41,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
             get => password;
             set
             {
-                if (isPersited)
+                if (IsPersisted)
                 {
                     Log.Info($"User is persisted, updated password for userID {Id} in DB.");
                     controller.UpdatePassword(Id, value);
@@ -69,13 +69,13 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// </summary>
         public void Save()
         {
-            if (!isPersited)
+            if (!IsPersisted)
             {
                 Log.Info($"Saving user with ID {Id} to the database.");
                 if (controller.Insert(this))
                 {
                     Log.Info($"User with ID {Id} saved successfully.");
-                    isPersited = true;
+                    IsPersisted = true;
                 }
                 else 
                 { 

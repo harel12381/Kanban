@@ -72,7 +72,7 @@ namespace BackendTests
         /// <returns> Returns a list of the tasks in the specified column. </returns>
         internal string GetBoardTest(BoardService bs, long uid, long bid)
         {
-            string jsonRes = bs.GetBoard(uid, bid);
+            string jsonRes = bs.GetBoard(bid);
             Response<BoardSL> res = JsonSerializer.Deserialize<Response<BoardSL>>(jsonRes);
             if (res.ErrorMessage != null)
                 return $"FAIL - GetBoard for userID:{uid} and boardID:{bid} Failed with error message: {res.ErrorMessage} ,return value:{res.ReturnValue}";
@@ -259,7 +259,7 @@ namespace BackendTests
             if (joinRes.ErrorMessage != null)
                 return $"FAIL - SuccsessfulJoinBoardTest Failed, Json rsponse was not null,null with errro message {joinRes.ErrorMessage}";
 
-            ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.GetBoard(owner.ReturnValue.Id, ownerBoard.ReturnValue.Id));
+            ownerBoard = JsonSerializer.Deserialize<Response<BoardSL>>(bs.GetBoard(ownerBoard.ReturnValue.Id));
             if (ownerBoard.ErrorMessage != null)
                 return $"Error in SuccsessfulJoinBoardTest in retriving the board with attributes {owner.ReturnValue.Id}, {ownerBoard.ReturnValue.Id}. with error message: {ownerBoard.ErrorMessage}";
 

@@ -64,7 +64,9 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>A BoardMemberDAL object representing the current row in the data reader.</returns>
         private BoardMemberDAL ConvertReaderToBoardMember(SQLiteDataReader dataReader)
         {
-            return new BoardMemberDAL((long)dataReader.GetValue(0), (long)dataReader.GetValue(1));
+            BoardMemberDAL ret = new BoardMemberDAL((long)dataReader.GetValue(0), (long)dataReader.GetValue(1));
+            ret.IsPersisted = true;
+            return ret;
         }
 
 
@@ -281,7 +283,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Deletes all user data from the database.
         /// </summary>
-        public void DeletAllData()
+        public void DeleteAllData()
         {
             using (var connection = new SQLiteConnection(_connectionString))
             {

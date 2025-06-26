@@ -69,9 +69,11 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <returns>UserDAL object based on the DB</returns>
         public UserDAL ConvertReaderToUser(SQLiteDataReader dataReader)
         {
-            return new UserDAL((long)dataReader.GetValue(0),
+            UserDAL ret = new UserDAL((long)dataReader.GetValue(0),
                                (string)dataReader.GetValue(1),
                                (string)dataReader.GetValue(2));
+            ret.IsPersisted = true; // Mark as persisted since it was read from the database
+            return ret;
         }
 
 
@@ -250,7 +252,7 @@ namespace IntroSE.Kanban.Backend.DataAccessLayer
         /// <summary>
         /// Deletes all user data from the database.
         /// </summary>
-        public void DeletAllData()
+        public void DeleteAllData()
         {
             using (var connection = new SQLiteConnection(_connectionString))
             {
