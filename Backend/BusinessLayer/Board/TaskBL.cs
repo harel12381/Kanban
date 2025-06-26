@@ -25,7 +25,7 @@ namespace IntroSE.Kanban.Backend.BusinessLayer.Board
         private readonly long boardId;
         private string title;
         private string description;
-        private long assigneeId; 
+        private long assigneeId = - 1 ; 
         private readonly DateTime creationTime;
         private DateTime dueDate;
 
