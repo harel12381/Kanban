@@ -303,7 +303,7 @@ public class BoardUnitTests
         string existingName = board.Name;
 
         long expectedId = board.Id;
-        long actualId = boardFacade.GetBoardId(existingName);
+        long actualId = boardFacade.GetBoardId(user.Id,existingName);
 
         Assert.That(actualId, Is.EqualTo(expectedId) , $"GetBoardId() - GetBoardId returned {actualId}, expected {expectedId}");
     }
@@ -318,7 +318,7 @@ public class BoardUnitTests
 
         try
         {
-            boardFacade.GetBoardId(missingName);
+            boardFacade.GetBoardId(user.Id,missingName);
             Assert.Fail("GetBoardId() - Expected InvalidOperationException because the board name does not exist," +
                 " but no exception was thrown.");
         }
